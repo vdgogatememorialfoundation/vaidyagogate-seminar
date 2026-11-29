@@ -1,0 +1,3 @@
+{
+  "/(portal)/field-force/[[...rest]]/route": "app/(portal)/field-force/[[...rest]]/route.js"
+}

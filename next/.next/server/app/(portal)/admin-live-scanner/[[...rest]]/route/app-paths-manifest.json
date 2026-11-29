@@ -1,0 +1,3 @@
+{
+  "/(portal)/admin-live-scanner/[[...rest]]/route": "app/(portal)/admin-live-scanner/[[...rest]]/route.js"
+}

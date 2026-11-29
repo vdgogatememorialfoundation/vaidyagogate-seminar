@@ -1,0 +1,3 @@
+{
+  "/(portal)/judge/[[...rest]]/route": "app/(portal)/judge/[[...rest]]/route.js"
+}

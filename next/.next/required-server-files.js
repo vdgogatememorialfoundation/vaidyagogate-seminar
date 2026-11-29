@@ -297,33 +297,32 @@ self.__SERVER_FILES_MANIFEST={
     },
     "distDirRoot": ".next",
     "_originalRewrites": {
-      "beforeFiles": [
-        {
-          "source": "/api/:path*",
-          "destination": "http://127.0.0.1:3000/api/:path*"
-        },
-        {
-          "source": "/uploads/:path*",
-          "destination": "http://127.0.0.1:3000/uploads/:path*"
-        },
-        {
-          "source": "/certificate/:path*",
-          "destination": "http://127.0.0.1:3000/certificate/:path*"
-        },
-        {
-          "source": "/js/:path*",
-          "destination": "http://127.0.0.1:3000/js/:path*"
-        },
-        {
-          "source": "/css/:path*",
-          "destination": "http://127.0.0.1:3000/css/:path*"
-        }
-      ],
+      "beforeFiles": [],
       "afterFiles": [],
       "fallback": [
         {
+          "source": "/api/:path*",
+          "destination": "http://127.0.0.1:3999/api/:path*"
+        },
+        {
+          "source": "/uploads/:path*",
+          "destination": "http://127.0.0.1:3999/uploads/:path*"
+        },
+        {
+          "source": "/certificate/:path*",
+          "destination": "http://127.0.0.1:3999/certificate/:path*"
+        },
+        {
+          "source": "/js/:path*",
+          "destination": "http://127.0.0.1:3999/js/:path*"
+        },
+        {
+          "source": "/css/:path*",
+          "destination": "http://127.0.0.1:3999/css/:path*"
+        },
+        {
           "source": "/:path*",
-          "destination": "http://127.0.0.1:3000/:path*"
+          "destination": "http://127.0.0.1:3999/:path*"
         }
       ]
     },

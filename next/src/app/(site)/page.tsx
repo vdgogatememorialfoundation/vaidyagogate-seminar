@@ -94,11 +94,11 @@ export default async function HomePage() {
     <main className="min-h-screen bg-[#FBF8F1]">
       <SiteLightboxPopup lightbox={cms.lightbox} />
       {/* Moving / Scrolling Announcement Ticker */}
-      <div className="overflow-hidden border-b border-border bg-[#EFF6FF] py-2.5 text-xs font-semibold text-[#0B1F3A]">
+      <div className="overflow-hidden border-b border-gold/30 bg-ink py-2.5 text-xs font-semibold text-white">
         <div className="vgmf-marquee-track items-center gap-10">
           {[...marqueeList, ...marqueeList, ...marqueeList, ...marqueeList].map((msg, i) => (
             <span key={i} className="inline-flex items-center gap-2 whitespace-nowrap px-4">
-              <span className="rounded bg-burgundy px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+              <span className="rounded bg-white px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-ink">
                 Announcement
               </span>
               <span>{msg}</span>

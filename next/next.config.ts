@@ -32,16 +32,17 @@ const nextConfig: NextConfig = {
   },
   async rewrites() {
     return {
-      beforeFiles: [
+      beforeFiles: [],
+      afterFiles: [],
+      // Next.js routes win; everything else (APIs, assets, pages not built in Next.js) goes to the existing server.
+      fallback: [
         { source: "/api/:path*", destination: `${API}/api/:path*` },
         { source: "/uploads/:path*", destination: `${API}/uploads/:path*` },
         { source: "/certificate/:path*", destination: `${API}/certificate/:path*` },
         { source: "/js/:path*", destination: `${API}/js/:path*` },
         { source: "/css/:path*", destination: `${API}/css/:path*` },
+        { source: "/:path*", destination: `${API}/:path*` },
       ],
-      afterFiles: [],
-      // Every page or asset not built in Next.js keeps working from the existing server.
-      fallback: [{ source: "/:path*", destination: `${API}/:path*` }],
     };
   },
 };

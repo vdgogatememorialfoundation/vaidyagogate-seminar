@@ -61,5 +61,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!api|_next|uploads|js|css|certificate|favicon|portal-engine).*)"],
+  matcher: ["/((?!api|_next|uploads|js|css|certificate|favicon|portal-assets|portal-theme.css).*)"],
 };

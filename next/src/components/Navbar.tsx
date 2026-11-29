@@ -24,7 +24,6 @@ export default function Navbar() {
   const pathname = usePathname() || "/";
   const [open, setOpen] = useState(false);
   const [user, setUser] = useState<DoctorUser | null>(null);
-  const [ticker, setTicker] = useState<string[]>([]);
   const [maint, setMaint] = useState<Maint | null>(null);
 
   useEffect(() => {
@@ -33,18 +32,6 @@ export default function Navbar() {
   }, [pathname]);
 
   useEffect(() => {
-    fetch("/api/public/site-cms")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((cms) => {
-        const list = [
-          ...(Array.isArray(cms?.scrollingAnnouncements) ? cms.scrollingAnnouncements : []),
-          ...(cms?.tickerText ? [cms.tickerText] : []),
-        ]
-          .map((t: unknown) => String(t || "").trim())
-          .filter(Boolean);
-        setTicker(list);
-      })
-      .catch(() => {});
     fetch("/api/public/maintenance-status")
       .then((r) => (r.ok ? r.json() : null))
       .then((m) => m && setMaint(m))
@@ -150,23 +137,6 @@ export default function Navbar() {
           </div>
         )}
       </header>
-      {ticker.length > 0 && (
-        <div className="overflow-hidden bg-ink py-2 text-[13px] font-medium text-white">
-          <div className="vgmf-marquee-track">
-            {[0, 1].map((copy) => (
-              <div key={copy} className="flex shrink-0 items-center" aria-hidden={copy === 1}>
-                {ticker.map((t, i) => (
-                  <span key={`${copy}-${i}`} className="flex items-center gap-2 px-6">
-                    <span className="rounded bg-white px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-ink">Seminar</span>
-                    {t}
-                    <span className="text-gold">•</span>
-                  </span>
-                ))}
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
     </div>
   );
 }

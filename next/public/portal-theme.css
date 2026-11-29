@@ -1,0 +1,64 @@
+/* vaidyagogate.org theme applied on top of every legacy portal page. */
+html:root, html:root body {
+  --judge-primary: #8F2D2D !important;
+  --judge-primary-dark: #6A1F1F !important;
+  --judge-primary-mid: #B8953A !important;
+  --judge-accent: #B8953A !important;
+  --judge-bg: #FBF8F1 !important;
+  --judge-text: #0B1F3A !important;
+  --judge-font: "Outfit", system-ui, sans-serif !important;
+  --judge-font-display: "Fraunces", Georgia, serif !important;
+  --jp-border-teal: #E4D8C4 !important;
+  --jp-gold-light: #F3E6D0 !important;
+  --vg-primary: #8F2D2D !important;
+  --vg-primary-dark: #6A1F1F !important;
+  --vg-primary-soft: #F7F3EA !important;
+  --vg-primary-border: #E4D8C4 !important;
+  --vg-canvas: #FBF8F1 !important;
+  --vg-gold: #B8953A !important;
+  --vg-gold-soft: #F7F3EA !important;
+  --vg-sky: #8F2D2D !important;
+  --vg-sky-soft: #F7F3EA !important;
+  --vg-shadow-md: 0 10px 26px -6px rgba(11, 31, 58, 0.10), 0 4px 10px -4px rgba(11, 31, 58, 0.05) !important;
+  --dp-accent: #8F2D2D !important;
+  --dp-accent-dark: #6A1F1F !important;
+  --dp-button: #8F2D2D !important;
+  --dp-button-dark: #6A1F1F !important;
+  --dp-ink: #0B1F3A !important;
+  --dp-page: #FBF8F1 !important;
+  --scan-accent: #0B1F3A !important;
+  --scan-accent-soft: #8F2D2D !important;
+  --scan-bg: #FBF8F1 !important;
+  --scan-font: "Outfit", system-ui, sans-serif !important;
+}
+html body,
+html body button,
+html body input,
+html body select,
+html body textarea {
+  font-family: "Outfit", system-ui, -apple-system, "Segoe UI", sans-serif !important;
+}
+html body h1, html body h2, html body .judge-brand-title, html body .portal-title {
+  font-family: "Fraunces", Georgia, serif !important;
+  letter-spacing: -0.01em;
+}
+html body .fa, html body .fas, html body .far, html body .fab, html body [class^="fa-"], html body [class*=" fa-"] {
+  font-family: "Font Awesome 6 Free", "Font Awesome 6 Brands" !important;
+}
+html body .fab { font-family: "Font Awesome 6 Brands" !important; }
+html body ::selection { background: #F3E6D0; color: #0B1F3A; }
+html body a:not([class]) { color: #8F2D2D; }
+html body input:focus, html body select:focus, html body textarea:focus {
+  outline-color: #B8953A !important;
+  border-color: #B8953A !important;
+  box-shadow: 0 0 0 3px rgba(184, 149, 58, 0.18) !important;
+}
+html body .btn-primary,
+html body button.btn-primary,
+html body #auth-overlay .btn-primary,
+html body #auth-overlay button.btn-primary {
+  background: linear-gradient(135deg, #8F2D2D, #6A1F1F) !important;
+  border-color: #6A1F1F !important;
+  color: #fff !important;
+}
+html body .btn-primary:hover, html body #auth-overlay .btn-primary:hover { background: #6A1F1F !important; }

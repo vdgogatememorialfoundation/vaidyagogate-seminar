@@ -130,43 +130,106 @@
   ],
   "headers": [],
   "rewrites": {
-    "beforeFiles": [
+    "beforeFiles": [],
+    "afterFiles": [],
+    "fallback": [
       {
         "source": "/api/:path*",
-        "destination": "http://127.0.0.1:3000/api/:path*",
+        "destination": "http://127.0.0.1:3999/api/:path*",
         "regex": "^/api(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))?(?:/)?$"
       },
       {
         "source": "/uploads/:path*",
-        "destination": "http://127.0.0.1:3000/uploads/:path*",
+        "destination": "http://127.0.0.1:3999/uploads/:path*",
         "regex": "^/uploads(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))?(?:/)?$"
       },
       {
         "source": "/certificate/:path*",
-        "destination": "http://127.0.0.1:3000/certificate/:path*",
+        "destination": "http://127.0.0.1:3999/certificate/:path*",
         "regex": "^/certificate(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))?(?:/)?$"
       },
       {
         "source": "/js/:path*",
-        "destination": "http://127.0.0.1:3000/js/:path*",
+        "destination": "http://127.0.0.1:3999/js/:path*",
         "regex": "^/js(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))?(?:/)?$"
       },
       {
         "source": "/css/:path*",
-        "destination": "http://127.0.0.1:3000/css/:path*",
+        "destination": "http://127.0.0.1:3999/css/:path*",
         "regex": "^/css(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))?(?:/)?$"
-      }
-    ],
-    "afterFiles": [],
-    "fallback": [
+      },
       {
         "source": "/:path*",
-        "destination": "http://127.0.0.1:3000/:path*",
+        "destination": "http://127.0.0.1:3999/:path*",
         "regex": "^(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))?(?:/)?$"
       }
     ]
   },
   "dynamicRoutes": [
+    {
+      "page": "/admin/[[...rest]]",
+      "regex": "^/admin(?:/(.+?))?(?:/)?$",
+      "routeKeys": {
+        "nxtPrest": "nxtPrest"
+      },
+      "namedRegex": "^/admin(?:/(?<nxtPrest>.+?))?(?:/)?$"
+    },
+    {
+      "page": "/admin-live-scanner/[[...rest]]",
+      "regex": "^/admin\\-live\\-scanner(?:/(.+?))?(?:/)?$",
+      "routeKeys": {
+        "nxtPrest": "nxtPrest"
+      },
+      "namedRegex": "^/admin\\-live\\-scanner(?:/(?<nxtPrest>.+?))?(?:/)?$"
+    },
+    {
+      "page": "/api/public/portal-theme/[portal]",
+      "regex": "^/api/public/portal\\-theme/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPportal": "nxtPportal"
+      },
+      "namedRegex": "^/api/public/portal\\-theme/(?<nxtPportal>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/certificate-scanner/[[...rest]]",
+      "regex": "^/certificate\\-scanner(?:/(.+?))?(?:/)?$",
+      "routeKeys": {
+        "nxtPrest": "nxtPrest"
+      },
+      "namedRegex": "^/certificate\\-scanner(?:/(?<nxtPrest>.+?))?(?:/)?$"
+    },
+    {
+      "page": "/doctor/[[...rest]]",
+      "regex": "^/doctor(?:/(.+?))?(?:/)?$",
+      "routeKeys": {
+        "nxtPrest": "nxtPrest"
+      },
+      "namedRegex": "^/doctor(?:/(?<nxtPrest>.+?))?(?:/)?$"
+    },
+    {
+      "page": "/field-force/[[...rest]]",
+      "regex": "^/field\\-force(?:/(.+?))?(?:/)?$",
+      "routeKeys": {
+        "nxtPrest": "nxtPrest"
+      },
+      "namedRegex": "^/field\\-force(?:/(?<nxtPrest>.+?))?(?:/)?$"
+    },
+    {
+      "page": "/hall/[[...rest]]",
+      "regex": "^/hall(?:/(.+?))?(?:/)?$",
+      "routeKeys": {
+        "nxtPrest": "nxtPrest"
+      },
+      "namedRegex": "^/hall(?:/(?<nxtPrest>.+?))?(?:/)?$"
+    },
+    {
+      "page": "/judge/[[...rest]]",
+      "regex": "^/judge(?:/(.+?))?(?:/)?$",
+      "routeKeys": {
+        "nxtPrest": "nxtPrest"
+      },
+      "namedRegex": "^/judge(?:/(?<nxtPrest>.+?))?(?:/)?$"
+    },
     {
       "page": "/legal/[slug]",
       "regex": "^/legal/([^/]+?)(?:/)?$",
@@ -174,6 +237,78 @@
         "nxtPslug": "nxtPslug"
       },
       "namedRegex": "^/legal/(?<nxtPslug>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/live/[[...rest]]",
+      "regex": "^/live(?:/(.+?))?(?:/)?$",
+      "routeKeys": {
+        "nxtPrest": "nxtPrest"
+      },
+      "namedRegex": "^/live(?:/(?<nxtPrest>.+?))?(?:/)?$"
+    },
+    {
+      "page": "/live-chat/[[...rest]]",
+      "regex": "^/live\\-chat(?:/(.+?))?(?:/)?$",
+      "routeKeys": {
+        "nxtPrest": "nxtPrest"
+      },
+      "namedRegex": "^/live\\-chat(?:/(?<nxtPrest>.+?))?(?:/)?$"
+    },
+    {
+      "page": "/onspot/[[...rest]]",
+      "regex": "^/onspot(?:/(.+?))?(?:/)?$",
+      "routeKeys": {
+        "nxtPrest": "nxtPrest"
+      },
+      "namedRegex": "^/onspot(?:/(?<nxtPrest>.+?))?(?:/)?$"
+    },
+    {
+      "page": "/portal-assets/[...path]",
+      "regex": "^/portal\\-assets/(.+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPpath": "nxtPpath"
+      },
+      "namedRegex": "^/portal\\-assets/(?<nxtPpath>.+?)(?:/)?$"
+    },
+    {
+      "page": "/pos/[[...rest]]",
+      "regex": "^/pos(?:/(.+?))?(?:/)?$",
+      "routeKeys": {
+        "nxtPrest": "nxtPrest"
+      },
+      "namedRegex": "^/pos(?:/(?<nxtPrest>.+?))?(?:/)?$"
+    },
+    {
+      "page": "/scanner/[[...rest]]",
+      "regex": "^/scanner(?:/(.+?))?(?:/)?$",
+      "routeKeys": {
+        "nxtPrest": "nxtPrest"
+      },
+      "namedRegex": "^/scanner(?:/(?<nxtPrest>.+?))?(?:/)?$"
+    },
+    {
+      "page": "/ship-scan/[[...rest]]",
+      "regex": "^/ship\\-scan(?:/(.+?))?(?:/)?$",
+      "routeKeys": {
+        "nxtPrest": "nxtPrest"
+      },
+      "namedRegex": "^/ship\\-scan(?:/(?<nxtPrest>.+?))?(?:/)?$"
+    },
+    {
+      "page": "/staff/[[...rest]]",
+      "regex": "^/staff(?:/(.+?))?(?:/)?$",
+      "routeKeys": {
+        "nxtPrest": "nxtPrest"
+      },
+      "namedRegex": "^/staff(?:/(?<nxtPrest>.+?))?(?:/)?$"
+    },
+    {
+      "page": "/support-rate/[[...rest]]",
+      "regex": "^/support\\-rate(?:/(.+?))?(?:/)?$",
+      "routeKeys": {
+        "nxtPrest": "nxtPrest"
+      },
+      "namedRegex": "^/support\\-rate(?:/(?<nxtPrest>.+?))?(?:/)?$"
     }
   ],
   "staticRoutes": [
@@ -196,28 +331,10 @@
       "namedRegex": "^/_not\\-found(?:/)?$"
     },
     {
-      "page": "/admin",
-      "regex": "^/admin(?:/)?$",
-      "routeKeys": {},
-      "namedRegex": "^/admin(?:/)?$"
-    },
-    {
-      "page": "/admin-live-scanner",
-      "regex": "^/admin\\-live\\-scanner(?:/)?$",
-      "routeKeys": {},
-      "namedRegex": "^/admin\\-live\\-scanner(?:/)?$"
-    },
-    {
       "page": "/agenda",
       "regex": "^/agenda(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/agenda(?:/)?$"
-    },
-    {
-      "page": "/certificate-scanner",
-      "regex": "^/certificate\\-scanner(?:/)?$",
-      "routeKeys": {},
-      "namedRegex": "^/certificate\\-scanner(?:/)?$"
     },
     {
       "page": "/delegates",
@@ -226,52 +343,16 @@
       "namedRegex": "^/delegates(?:/)?$"
     },
     {
-      "page": "/doctor",
-      "regex": "^/doctor(?:/)?$",
-      "routeKeys": {},
-      "namedRegex": "^/doctor(?:/)?$"
-    },
-    {
-      "page": "/field-force",
-      "regex": "^/field\\-force(?:/)?$",
-      "routeKeys": {},
-      "namedRegex": "^/field\\-force(?:/)?$"
-    },
-    {
       "page": "/gallery",
       "regex": "^/gallery(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/gallery(?:/)?$"
     },
     {
-      "page": "/hall",
-      "regex": "^/hall(?:/)?$",
-      "routeKeys": {},
-      "namedRegex": "^/hall(?:/)?$"
-    },
-    {
-      "page": "/judge",
-      "regex": "^/judge(?:/)?$",
-      "routeKeys": {},
-      "namedRegex": "^/judge(?:/)?$"
-    },
-    {
       "page": "/legal",
       "regex": "^/legal(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/legal(?:/)?$"
-    },
-    {
-      "page": "/live",
-      "regex": "^/live(?:/)?$",
-      "routeKeys": {},
-      "namedRegex": "^/live(?:/)?$"
-    },
-    {
-      "page": "/live-chat",
-      "regex": "^/live\\-chat(?:/)?$",
-      "routeKeys": {},
-      "namedRegex": "^/live\\-chat(?:/)?$"
     },
     {
       "page": "/login",
@@ -286,12 +367,6 @@
       "namedRegex": "^/maintenance(?:/)?$"
     },
     {
-      "page": "/onspot",
-      "regex": "^/onspot(?:/)?$",
-      "routeKeys": {},
-      "namedRegex": "^/onspot(?:/)?$"
-    },
-    {
       "page": "/order-tracker",
       "regex": "^/order\\-tracker(?:/)?$",
       "routeKeys": {},
@@ -302,18 +377,6 @@
       "regex": "^/portals(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/portals(?:/)?$"
-    },
-    {
-      "page": "/pos",
-      "regex": "^/pos(?:/)?$",
-      "routeKeys": {},
-      "namedRegex": "^/pos(?:/)?$"
-    },
-    {
-      "page": "/scanner",
-      "regex": "^/scanner(?:/)?$",
-      "routeKeys": {},
-      "namedRegex": "^/scanner(?:/)?$"
     },
     {
       "page": "/seminars",
@@ -328,34 +391,16 @@
       "namedRegex": "^/services(?:/)?$"
     },
     {
-      "page": "/ship-scan",
-      "regex": "^/ship\\-scan(?:/)?$",
-      "routeKeys": {},
-      "namedRegex": "^/ship\\-scan(?:/)?$"
-    },
-    {
       "page": "/speakers",
       "regex": "^/speakers(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/speakers(?:/)?$"
     },
     {
-      "page": "/staff",
-      "regex": "^/staff(?:/)?$",
-      "routeKeys": {},
-      "namedRegex": "^/staff(?:/)?$"
-    },
-    {
       "page": "/support",
       "regex": "^/support(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/support(?:/)?$"
-    },
-    {
-      "page": "/support-rate",
-      "regex": "^/support\\-rate(?:/)?$",
-      "routeKeys": {},
-      "namedRegex": "^/support\\-rate(?:/)?$"
     },
     {
       "page": "/track-book",
