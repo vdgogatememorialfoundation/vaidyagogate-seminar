@@ -206,18 +206,18 @@ export default function LiveChatWidget() {
   return (
     <div className="fixed bottom-5 right-5 z-50 font-sans">
       {open ? (
-        <div className="flex h-[560px] max-h-[calc(100vh-2.5rem)] w-[370px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-3xl border border-border bg-[#FFFDF8] shadow-[0_24px_60px_-12px_rgba(11,31,58,0.35)]">
-          <div className="relative bg-ink px-5 pb-5 pt-4 text-white">
+        <div className="flex h-[560px] max-h-[calc(100vh-2.5rem)] w-[370px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-3xl border border-border bg-[#FFFDF8] shadow-[0_24px_60px_-16px_rgba(143,45,45,0.25)]">
+          <div className="relative border-b border-border bg-gradient-to-br from-white to-[#F7F3EA] px-5 pb-5 pt-4 text-ink">
             <div className="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-burgundy via-gold to-burgundy" />
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-3">
-                <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/10 ring-1 ring-gold/60">
-                  <Headset className="h-5 w-5 text-gold" />
+                <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white shadow-sm ring-1 ring-gold/50">
+                  <Headset className="h-5 w-5 text-burgundy" />
                 </span>
                 <div>
                   <p className="font-serif text-base font-semibold leading-tight">Seminar Help Desk</p>
-                  <p className="mt-0.5 flex items-center gap-1.5 text-[11px] text-white/75">
-                    <span className={`h-2 w-2 rounded-full ${agentsOnline || live?.agent ? "bg-emerald-400" : "bg-white/40"}`} />
+                  <p className="mt-0.5 flex items-center gap-1.5 text-[11px] text-[#5C5648]">
+                    <span className={`h-2 w-2 rounded-full ${agentsOnline || live?.agent ? "bg-emerald-500" : "bg-[#C9BFAE]"}`} />
                     {status}
                   </p>
                 </div>
@@ -225,7 +225,7 @@ export default function LiveChatWidget() {
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-border bg-white text-ink hover:border-burgundy hover:text-burgundy"
                 aria-label="Close chat"
               >
                 <X className="h-4 w-4" />
@@ -245,7 +245,7 @@ export default function LiveChatWidget() {
                 </p>
               ) : (
                 <div key={i} className="flex max-w-[88%] items-end gap-2">
-                  <span className="mb-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-ink text-gold">
+                  <span className="mb-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F3E6D0] text-burgundy">
                     {m.from === "agent" ? <UserRound className="h-3.5 w-3.5" /> : <Headset className="h-3.5 w-3.5" />}
                   </span>
                   <div className="rounded-2xl rounded-bl-md border border-border bg-white px-3.5 py-2.5 text-[13px] leading-relaxed text-ink shadow-sm">
@@ -348,7 +348,7 @@ export default function LiveChatWidget() {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="group flex items-center gap-3 rounded-full bg-ink py-2 pl-2 pr-5 text-white shadow-[0_12px_30px_-8px_rgba(11,31,58,0.55)] ring-1 ring-gold/40 transition hover:-translate-y-0.5"
+          className="group flex items-center gap-3 rounded-full border border-border bg-white py-2 pl-2 pr-5 text-ink shadow-[0_12px_30px_-10px_rgba(143,45,45,0.35)] ring-1 ring-gold/30 transition hover:-translate-y-0.5"
           aria-label="Open seminar help desk"
         >
           <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-burgundy to-burgundy-dark">
@@ -356,7 +356,7 @@ export default function LiveChatWidget() {
           </span>
           <span className="text-left leading-tight">
             <span className="block text-[13px] font-bold">Need help?</span>
-            <span className="block text-[10px] font-medium text-gold">Seminar help desk</span>
+            <span className="block text-[10px] font-medium text-burgundy">Seminar help desk</span>
           </span>
         </button>
       )}
