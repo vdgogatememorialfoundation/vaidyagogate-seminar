@@ -207,9 +207,9 @@ export default function LiveChatWidget({ portal = "website" }: { portal?: "websi
           : "Seminar support";
 
   return (
-    <div className="fixed bottom-5 right-5 z-50 font-sans">
+    <div className={`fixed right-4 z-50 font-sans sm:right-5 ${portal === "doctor" ? "bottom-[calc(6.5rem+env(safe-area-inset-bottom))] lg:bottom-5" : "bottom-5"}`}>
       {open ? (
-        <div className="flex h-[560px] max-h-[calc(100vh-2.5rem)] w-[370px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-3xl border border-border bg-[#FFFDF8] shadow-[0_24px_60px_-16px_rgba(143,45,45,0.25)]">
+        <div className="flex h-[560px] max-h-[calc(100dvh-9rem)] lg:max-h-[calc(100vh-2.5rem)] w-[370px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-3xl border border-border bg-[#FFFDF8] shadow-[0_24px_60px_-16px_rgba(143,45,45,0.25)]">
           <div className="relative border-b border-border bg-gradient-to-br from-white to-[#F7F3EA] px-5 pb-5 pt-4 text-ink">
             <div className="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-burgundy via-gold to-burgundy" />
             <div className="flex items-start justify-between">

@@ -40,11 +40,17 @@ export default function DoctorCaseSubmissionModule({
     const s = cp.registration_start ? new Date(cp.registration_start).getTime() : null;
     const e = cp.registration_end ? new Date(cp.registration_end).getTime() : null;
     if (s && now < s) return { open: false, label: "Opens Soon" };
-    if (e && now > e) return { open: false, label: "Submission Window Closed" };
+    if (e && now > e) return { open: false, label: "Applications Closed" };
     return { open: true, label: "Submissions Open" };
   };
 
+  const openPrograms = casePrograms.filter((cp: any) => isWindowOpen(cp).open && Number(cp.is_active ?? 1) !== 0);
+
   async function openSubmissionForm(cp: any) {
+    if (!cp || !isWindowOpen(cp).open) {
+      setFeedback({ type: "err", text: "Applications are closed for this case presentation program." });
+      return;
+    }
     setSelectedProg(cp);
     setFeedback(null);
     setFiles([]);
@@ -140,10 +146,10 @@ export default function DoctorCaseSubmissionModule({
             Submit your clinical case abstract &amp; PDF directly here or track jury evaluation status.
           </p>
         </div>
-        {casePrograms.length > 0 && !selectedProg && (
+        {openPrograms.length > 0 && !selectedProg && (
           <button
             type="button"
-            onClick={() => openSubmissionForm(casePrograms[0])}
+            onClick={() => openSubmissionForm(openPrograms[0])}
             className="inline-flex items-center gap-1.5 rounded-xl bg-burgundy px-4 py-2.5 text-xs font-bold text-white hover:bg-burgundy-dark"
           >
             <Upload className="h-3.5 w-3.5" /> Submit Case Presentation
@@ -303,13 +309,19 @@ export default function DoctorCaseSubmissionModule({
                   <p className="mt-1 text-xs text-slate-500">
                     Window: {formatSeminarDate(cp.registration_start)} — {formatSeminarDate(cp.registration_end)}
                   </p>
-                  <button
-                    type="button"
-                    onClick={() => openSubmissionForm(cp)}
-                    className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-burgundy px-4 py-2 text-xs font-bold text-white transition hover:bg-burgundy-dark"
-                  >
-                    <Upload className="h-3.5 w-3.5" /> Open Submission Form
-                  </button>
+                  {win.open ? (
+                    <button
+                      type="button"
+                      onClick={() => openSubmissionForm(cp)}
+                      className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-burgundy px-4 py-2 text-xs font-bold text-white transition hover:bg-burgundy-dark"
+                    >
+                      <Upload className="h-3.5 w-3.5" /> Apply Now
+                    </button>
+                  ) : (
+                    <p className="mt-4 inline-flex items-center rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-bold text-red-700">
+                      {win.label === "Opens Soon" ? "Applications open soon" : "Applications closed for this program"}
+                    </p>
+                  )}
                 </div>
               );
             })}

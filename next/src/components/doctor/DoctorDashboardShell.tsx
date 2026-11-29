@@ -82,6 +82,14 @@ interface NavItem {
   badgeKey?: string;
 }
 
+const NAV_GROUPS: { title: string; ids: TabId[] }[] = [
+  { title: "Seminars", ids: ["dashboard", "seminars", "applications", "ticket", "certificate", "feedback"] },
+  { title: "Case Presentation & Volunteer", ids: ["abstract", "case-track", "volunteer"] },
+  { title: "Seminar Videos", ids: ["videos", "video-subscription", "video-devices", "video-license"] },
+  { title: "Orders & Payments", ids: ["orders", "payments", "receipts", "refunds", "transactions"] },
+  { title: "Account & Help", ids: ["profile", "support", "reset-pwd"] },
+];
+
 const NAV_ITEMS: NavItem[] = [
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
   { id: "ticket", label: "Participant Tickets", icon: Ticket, badgeKey: "tickets" },
@@ -820,7 +828,7 @@ export default function DoctorDashboardShell() {
 
   return (
     <div className="min-h-screen bg-[#FBF8F1] text-slate-900">
-      {registerSeminar && user && (
+      {registerSeminar && user && getSeminarRegistrationState(registerSeminar).open && (
         <DoctorSeminarRegistration
           seminar={registerSeminar}
           user={user}
@@ -958,53 +966,85 @@ export default function DoctorDashboardShell() {
           </div>
         </aside>
 
-        {/* Mobile Slide-Over Drawer */}
+        {/* Mobile Menu Sheet */}
         {mobileMenuOpen && (
-          <div className="fixed inset-0 z-50 flex lg:hidden">
-            <div className="fixed inset-0 bg-black/40" onClick={() => setMobileMenuOpen(false)} />
-            <div className="relative z-10 flex w-72 max-w-[85vw] flex-col bg-white shadow-xl">
-              <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3.5">
-                <span className="font-serif text-base font-bold text-ink">Doctor Portal Menu</span>
-                <button
-                  type="button"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600"
-                >
-                  <X className="h-4 w-4" />
-                </button>
+          <div className="fixed inset-0 z-[60] flex lg:hidden">
+            <div className="fixed inset-0 bg-[#0B1F3A]/45 backdrop-blur-[2px]" onClick={() => setMobileMenuOpen(false)} />
+            <div className="relative z-10 flex h-full w-[22rem] max-w-[90vw] flex-col bg-[#FFFDF8] shadow-2xl">
+              <div className="border-b border-border bg-gradient-to-br from-white to-[#F7F3EA] px-4 pb-4 pt-3.5">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2.5">
+                    <img src="/api/branding/logo/file" alt="VGMF Logo" className="h-9 w-9 rounded-xl border border-border bg-white object-contain p-0.5" />
+                    <div>
+                      <p className="font-serif text-base font-bold leading-tight text-ink">Doctor Portal</p>
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-gold">VGMF National Seminar</p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setMobileMenuOpen(false)}
+                    aria-label="Close menu"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-white text-ink"
+                  >
+                    <X className="h-5 w-5" />
+                  </button>
+                </div>
+                {user && (
+                  <div className="mt-3 rounded-2xl border border-border bg-white px-3.5 py-2.5">
+                    <p className="truncate text-sm font-bold text-ink">
+                      Dr. {[user.first_name, user.last_name].filter(Boolean).join(" ") || "Doctor"}
+                    </p>
+                    <p className="truncate text-[11px] text-slate-500">{user.user_id_string || user.email || ""}</p>
+                  </div>
+                )}
               </div>
-              <nav className="flex-1 space-y-0.5 overflow-y-auto p-2.5">
-                {visibleNav.map((item) => {
-                  const Icon = item.icon;
-                  const isActive = activeTab === item.id;
+              <nav className="flex-1 space-y-4 overflow-y-auto px-3.5 py-4">
+                {NAV_GROUPS.map((group) => {
+                  const items = group.ids
+                    .map((id) => visibleNav.find((n) => n.id === id))
+                    .filter(Boolean) as NavItem[];
+                  if (!items.length) return null;
                   return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => switchTab(item.id)}
-                      className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold ${
-                        isActive ? "bg-burgundy text-white" : "text-slate-700 hover:bg-slate-100"
-                      }`}
-                    >
-                      <Icon className="h-4 w-4 shrink-0" />
-                      <span>{item.label}</span>
-                    </button>
+                    <div key={group.title}>
+                      <p className="mb-2 px-1 text-[11px] font-extrabold uppercase tracking-[0.12em] text-gold">{group.title}</p>
+                      <div className="grid grid-cols-2 gap-2">
+                        {items.map((item) => {
+                          const Icon = item.icon;
+                          const isActive = activeTab === item.id;
+                          const badgeVal = item.badgeKey ? badges[item.badgeKey] : 0;
+                          return (
+                            <button
+                              key={item.id}
+                              type="button"
+                              onClick={() => switchTab(item.id)}
+                              className={`relative flex min-h-[64px] flex-col items-start justify-between gap-1.5 rounded-2xl border px-3 py-2.5 text-left text-[13px] font-semibold leading-tight transition ${
+                                isActive
+                                  ? "border-burgundy bg-burgundy text-white shadow-sm"
+                                  : "border-border bg-white text-ink active:bg-[#F7F3EA]"
+                              }`}
+                            >
+                              <Icon className={`h-[18px] w-[18px] ${isActive ? "text-white" : "text-burgundy"}`} />
+                              <span>{item.label}</span>
+                              {badgeVal > 0 && (
+                                <span className={`absolute right-2 top-2 rounded-full px-1.5 py-0.5 text-[10px] font-bold ${isActive ? "bg-white/25 text-white" : "bg-burgundy/10 text-burgundy"}`}>
+                                  {badgeVal}
+                                </span>
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
                   );
                 })}
               </nav>
-              <div className="border-t border-slate-100 p-3 space-y-1.5">
-                <a
-                  href="/doctor"
-                  className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 py-2 text-xs font-bold text-slate-700"
-                >
-                  <ExternalLink className="h-3.5 w-3.5" /> Classic Full Mode
-                </a>
+              <div className="border-t border-border bg-white p-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))]">
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-red-50 py-2 text-xs font-bold text-red-600"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 py-2.5 text-sm font-bold text-red-700"
                 >
-                  <LogOut className="h-3.5 w-3.5" /> Sign Out
+                  <LogOut className="h-4 w-4" /> Sign Out
                 </button>
               </div>
             </div>
@@ -1012,7 +1052,7 @@ export default function DoctorDashboardShell() {
         )}
 
         {/* Main Content Area */}
-        <div className="flex min-w-0 flex-1 flex-col pb-20 lg:pb-8">
+        <div className="flex min-w-0 flex-1 flex-col pb-28 lg:pb-8">
           {/* Compact NON-STICKY Top Header */}
           <header className="border-b border-slate-200 bg-white px-4 py-3 sm:px-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -2287,37 +2327,46 @@ export default function DoctorDashboardShell() {
       </div>
 
       {/* Mobile Bottom Navigation */}
-      <nav className="fixed bottom-0 left-0 right-0 z-40 grid grid-cols-5 border-t border-slate-200 bg-white py-1.5 lg:hidden">
-        {[
-          { id: "dashboard" as TabId, label: "Home", icon: LayoutDashboard },
-          { id: "ticket" as TabId, label: "Tickets", icon: Ticket },
-          { id: "certificate" as TabId, label: "Certs", icon: Award },
-          { id: "seminars" as TabId, label: "Seminars", icon: Calendar },
-        ].map((item) => {
-          const Icon = item.icon;
-          const active = activeTab === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => switchTab(item.id)}
-              className={`flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-bold ${
-                active ? "text-burgundy" : "text-slate-500"
-              }`}
-            >
-              <Icon className="h-4 w-4" />
-              <span>{item.label}</span>
-            </button>
-          );
-        })}
-        <button
-          type="button"
-          onClick={() => setMobileMenuOpen(true)}
-          className="flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-bold text-slate-500"
-        >
-          <Menu className="h-4 w-4" />
-          <span>More</span>
-        </button>
+      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_20px_-12px_rgba(11,31,58,0.25)] backdrop-blur lg:hidden">
+        <div className="grid grid-cols-5">
+          {[
+            { id: "dashboard" as TabId, label: "Home", icon: LayoutDashboard },
+            { id: "seminars" as TabId, label: "Seminars", icon: Calendar },
+            { id: "ticket" as TabId, label: "E-Tickets", icon: Ticket },
+            { id: "certificate" as TabId, label: "Certificates", icon: Award },
+          ]
+            .filter((item) => visibleNav.some((n) => n.id === item.id))
+            .map((item) => {
+              const Icon = item.icon;
+              const active = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => switchTab(item.id)}
+                  className={`relative flex flex-col items-center justify-center gap-1 pb-2 pt-2.5 text-[11px] font-bold ${
+                    active ? "text-burgundy" : "text-slate-500"
+                  }`}
+                >
+                  {active && <span className="absolute inset-x-5 top-0 h-[3px] rounded-b-full bg-burgundy" />}
+                  <span className={`flex h-8 w-12 items-center justify-center rounded-full ${active ? "bg-burgundy/10" : ""}`}>
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(true)}
+            className="flex flex-col items-center justify-center gap-1 pb-2 pt-2.5 text-[11px] font-bold text-ink"
+          >
+            <span className="flex h-8 w-12 items-center justify-center rounded-full bg-[#F7F3EA] ring-1 ring-gold/50">
+              <Menu className="h-5 w-5 text-burgundy" />
+            </span>
+            <span>All Menu</span>
+          </button>
+        </div>
       </nav>
 
       {/* Ticket Preview Modal */}
