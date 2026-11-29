@@ -9,7 +9,8 @@ const TRACK_RE = /\b(SEM-[\w-]+|CASE-[\w-]+|TKT_[\w-]+|LCHAT-\d{12}|\d{12})\b/i;
 
 type Msg = { from: "bot" | "user" | "agent" | "system"; text: string; label?: string };
 type Faq = { q: string; a: string };
-type Hours = { hoursLabel?: string; agentsAvailableNow?: boolean; websiteLiveChatEnabled?: boolean; liveChatEnabled?: boolean };
+type Hours = { hoursLabel?: string; agentsAvailableNow?: boolean; websiteLiveChatEnabled?: boolean;
+  doctorPortalLiveChatEnabled?: boolean; liveChatEnabled?: boolean };
 
 function visitorKey(): string {
   try {
@@ -31,7 +32,7 @@ async function postJson(url: string, body: unknown) {
   return data;
 }
 
-export default function LiveChatWidget() {
+export default function LiveChatWidget({ portal = "website" }: { portal?: "website" | "doctor" } = {}) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [faqs, setFaqs] = useState<Faq[]>([]);
@@ -51,7 +52,9 @@ export default function LiveChatWidget() {
   const since = useRef(0);
   const bottom = useRef<HTMLDivElement>(null);
 
-  const liveEnabled = hours ? (hours.websiteLiveChatEnabled ?? hours.liveChatEnabled) !== false : false;
+  const liveEnabled = hours
+    ? ((portal === "doctor" ? hours.doctorPortalLiveChatEnabled : hours.websiteLiveChatEnabled) ?? hours.liveChatEnabled) !== false
+    : false;
   const agentsOnline = !!(hours?.agentsAvailableNow && liveEnabled);
 
   const add = useCallback((m: Msg) => setMessages((list) => [...list, m]), []);
@@ -64,7 +67,7 @@ export default function LiveChatWidget() {
 
   useEffect(() => {
     if (!open || hours) return;
-    fetch("/api/public/support/hours?portal=website", { cache: "no-store" })
+    fetch(`/api/public/support/hours?portal=${portal}`, { cache: "no-store" })
       .then((r) => r.json())
       .then(setHours)
       .catch(() => setHours({}));
@@ -112,7 +115,7 @@ export default function LiveChatWidget() {
     };
   }, [live?.key, live?.agent, live?.status, add]);
 
-  if (pathname && HIDE_PREFIXES.some((p) => pathname === p || pathname.startsWith(p + "/"))) return null;
+  if (portal !== "doctor" && pathname && HIDE_PREFIXES.some((p) => pathname === p || pathname.startsWith(p + "/"))) return null;
 
   async function startLive(first?: string) {
     if (!agentsOnline) {

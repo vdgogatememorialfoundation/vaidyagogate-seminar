@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import DoctorCaseSubmissionModule from "@/components/doctor/DoctorCaseSubmissionModule";
+import DoctorSeminarRegistration from "@/components/doctor/DoctorSeminarRegistration";
+import { cancelPendingPayment, startSeminarPayment, type PayOutcome } from "@/lib/doctor-payments";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -247,6 +249,10 @@ export default function DoctorDashboardShell() {
   const [pastFeedback, setPastFeedback] = useState<any[]>([]);
   const [bookConfig, setBookConfig] = useState<any>(null);
   const [notices, setNotices] = useState<any[]>([]);
+  const [registerSeminar, setRegisterSeminar] = useState<any | null>(null);
+  const [payingRegId, setPayingRegId] = useState<number | null>(null);
+  const [payQr, setPayQr] = useState<{ regId: number; url: string; amount?: number; message: string } | null>(null);
+  const [allowedTabs, setAllowedTabs] = useState<Set<string> | null>(null);
 
   // Interactive modals & form states
   const [ticketPreviewUrl, setTicketPreviewUrl] = useState<string | null>(null);
@@ -442,6 +448,61 @@ export default function DoctorDashboardShell() {
       loadPortalData(user.id);
     }
   }, [user, loadPortalData]);
+
+  useEffect(() => {
+    if (!user?.id) return;
+    const url = user.user_id_string
+      ? `/api/doctor/portal-access/by-portal-id/${encodeURIComponent(user.user_id_string)}`
+      : `/api/doctor/portal-access/${user.id}`;
+    safeJson(url, null).then((d: any) => {
+      if (d && Array.isArray(d.allowedTabs)) setAllowedTabs(new Set(d.allowedTabs.map(String)));
+    });
+  }, [user]);
+
+  const handlePayOutcome = useCallback(
+    (regId: number, o: PayOutcome) => {
+      setPayingRegId(null);
+      if (o.kind === "qr") {
+        setPayQr({ regId, url: o.qrImageUrl, amount: o.amount, message: o.message });
+        return;
+      }
+      if (o.kind === "opened" || o.kind === "dismissed") return;
+      showToast(o.kind === "error" ? "err" : "ok", o.message);
+      if ((o.kind === "paid" || o.kind === "manual") && user?.id) loadPortalData(user.id);
+    },
+    [showToast, user, loadPortalData]
+  );
+
+  const payForApplication = useCallback(
+    async (app: any) => {
+      if (!user?.id) return;
+      const regId = Number(app.id);
+      setPayingRegId(regId);
+      const o = await startSeminarPayment({
+        registrationId: regId,
+        userId: Number(user.id),
+        applicationNo: app.application_no,
+        amount: Number(app.payment_amount || app.seminar_price || 0),
+        user: user as any,
+        onSettled: (r) => handlePayOutcome(regId, r),
+      });
+      handlePayOutcome(regId, o);
+    },
+    [user, handlePayOutcome]
+  );
+
+  const [payLinkHandled, setPayLinkHandled] = useState(false);
+  useEffect(() => {
+    if (payLinkHandled || !applications.length) return;
+    const regId = Number(searchParams.get("pay_registration") || 0);
+    const appNo = String(searchParams.get("pay_app") || "");
+    if (!regId && !appNo) return;
+    setPayLinkHandled(true);
+    const app = applications.find((a: any) => (regId && Number(a.id) === regId) || (appNo && String(a.application_no) === appNo));
+    setActiveTab("applications");
+    if (app) payForApplication(app);
+    else showToast("err", "This payment link doesn't match any of your applications.");
+  }, [applications, searchParams, payLinkHandled, payForApplication, showToast]);
 
   // Combined all downloadable tickets (participant + volunteer)
   const allTickets = useMemo(() => {
@@ -752,10 +813,51 @@ export default function DoctorDashboardShell() {
     user.name ||
     user.email ||
     "Doctor";
+  const tabKey = (id: string) =>
+    id.startsWith("video-") ? "tab-videos" : id === "transactions" ? "tab-payments" : `tab-${id}`;
+  const visibleNav = allowedTabs ? NAV_ITEMS.filter((n) => n.id === "dashboard" || allowedTabs.has(tabKey(n.id))) : NAV_ITEMS;
   const activeNav = NAV_ITEMS.find((n) => n.id === activeTab) || NAV_ITEMS[0];
 
   return (
     <div className="min-h-screen bg-[#FBF8F1] text-slate-900">
+      {registerSeminar && user && (
+        <DoctorSeminarRegistration
+          seminar={registerSeminar}
+          user={user}
+          onClose={() => setRegisterSeminar(null)}
+          onSubmitted={(r) => {
+            setRegisterSeminar(null);
+            showToast(
+              "ok",
+              r.waitlisted
+                ? `You are on the waiting list (application ${r.applicationNo}). We will email you if a seat opens.`
+                : `Application ${r.applicationNo || ""} submitted. Complete payment below to confirm your seat.`
+            );
+            loadPortalData(Number(user.id));
+            switchTab("applications");
+          }}
+        />
+      )}
+      {payQr && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4 backdrop-blur-sm" onClick={() => setPayQr(null)}>
+          <div className="w-full max-w-sm rounded-3xl border border-[#E4D8C4] bg-[#FFFDF8] p-6 text-center shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <h3 className="font-serif text-xl font-bold text-ink">Scan to pay{payQr.amount ? ` ₹${payQr.amount}` : ""}</h3>
+            <img src={payQr.url} alt="Payment QR" className="mx-auto mt-4 w-56 rounded-xl border border-[#E4D8C4] bg-white p-2" />
+            <p className="mt-3 text-xs text-[#5C5648]">{payQr.message}</p>
+            <button
+              type="button"
+              onClick={() => {
+                setPayQr(null);
+                if (user?.id) loadPortalData(Number(user.id));
+              }}
+              className="mt-4 rounded-full bg-burgundy px-6 py-2.5 text-sm font-bold text-white"
+            >
+              I have paid
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Toast Notification */}
       {toast && (
         <div
@@ -795,7 +897,7 @@ export default function DoctorDashboardShell() {
           </div>
 
           <nav className="flex-1 space-y-0.5 overflow-y-auto p-2">
-            {NAV_ITEMS.map((item) => {
+            {visibleNav.map((item) => {
               const Icon = item.icon;
               const isActive = activeTab === item.id;
               const badgeVal = item.badgeKey ? badges[item.badgeKey] : 0;
@@ -872,7 +974,7 @@ export default function DoctorDashboardShell() {
                 </button>
               </div>
               <nav className="flex-1 space-y-0.5 overflow-y-auto p-2.5">
-                {NAV_ITEMS.map((item) => {
+                {visibleNav.map((item) => {
                   const Icon = item.icon;
                   const isActive = activeTab === item.id;
                   return (
@@ -1402,7 +1504,7 @@ export default function DoctorDashboardShell() {
                           ) : regState.open ? (
                             <button
                               type="button"
-                              onClick={() => showToast("ok", "Online registration is open.")}
+                              onClick={() => setRegisterSeminar(sem)}
                               className="inline-flex items-center gap-1.5 rounded-lg bg-burgundy px-4 py-2 text-xs font-bold text-white hover:bg-burgundy-dark"
                             >
                               Register Now
@@ -1517,6 +1619,45 @@ export default function DoctorDashboardShell() {
                           </div>
 
                           <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 bg-slate-50 px-5 py-3">
+                            {!stepConfirmed &&
+                              !["draft", "rejected", "cancelled", "waitlisted", "refunded", "withdrawn"].includes(st) &&
+                              Number(app.payment_amount ?? app.seminar_price ?? 0) > 0 && (
+                                <>
+                                  <button
+                                    type="button"
+                                    disabled={payingRegId === Number(app.id)}
+                                    onClick={() => payForApplication(app)}
+                                    className="inline-flex items-center gap-1.5 rounded-lg bg-burgundy px-4 py-1.5 text-xs font-bold text-white hover:bg-burgundy-dark disabled:opacity-60"
+                                  >
+                                    {payingRegId === Number(app.id) ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CreditCard className="h-3.5 w-3.5" />}
+                                    Pay ₹{Number(app.payment_amount ?? app.seminar_price ?? 0).toLocaleString("en-IN")}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={async () => {
+                                      if (!user?.id || !window.confirm("Cancel the current payment attempt so you can try again?")) return;
+                                      try {
+                                        showToast("ok", await cancelPendingPayment(Number(app.id), Number(user.id)));
+                                      } catch (e: any) {
+                                        showToast("err", e.message);
+                                      }
+                                    }}
+                                    className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-600 hover:border-burgundy"
+                                  >
+                                    Reset payment
+                                  </button>
+                                </>
+                              )}
+                            {app.whatsapp_group_url && stepConfirmed && (
+                              <a
+                                href={app.whatsapp_group_url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-50 px-3.5 py-1.5 text-xs font-bold text-emerald-800"
+                              >
+                                Join seminar WhatsApp group
+                              </a>
+                            )}
                             <button
                               type="button"
                               onClick={() => switchTab("ticket")}
@@ -2212,7 +2353,7 @@ export default function DoctorDashboardShell() {
             <iframe
               src={ticketPreviewUrl}
               title={ticketPreviewTitle}
-              className="h-full w-full flex-1 border-0 bg-[#F0FDFA]"
+              className="h-full w-full flex-1 border-0 bg-[#FBF8F1]"
             />
           </div>
         </div>
