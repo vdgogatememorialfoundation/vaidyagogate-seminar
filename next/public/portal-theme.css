@@ -64,13 +64,15 @@ html body #auth-overlay button.btn-primary {
 html body .btn-primary:hover, html body #auth-overlay .btn-primary:hover { background: #6A1F1F !important; }
 
 /* Doctor portal: match the Next.js public site */
-html body .announcements-box {
+html body[class] .announcements-box.announcements-box,
+html body[data-portal-theme] .announcements-box.announcements-box {
   background: #FFFDF8 !important;
   border: 1px solid #E4D8C4 !important;
   border-left: 4px solid #B8953A !important;
+  background-image: none !important;
   box-shadow: 0 6px 20px -12px rgba(11, 31, 58, 0.25) !important;
 }
-html body .section-title::before {
+html body[class] .section-title.section-title::before {
   background: linear-gradient(180deg, #8F2D2D, #B8953A) !important;
 }
 html body .top-header {
