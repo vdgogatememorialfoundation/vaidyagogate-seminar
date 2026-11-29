@@ -14174,6 +14174,8 @@ async function loadMaintenanceSettings() {
         if (headlineEl) headlineEl.value = cfg.headline || '';
         if (messageEl) messageEl.value = cfg.message || '';
         if (goLiveEl) goLiveEl.value = isoToDatetimeLocalInput(cfg.go_live_at || '');
+        const startsEl = document.getElementById('maint-starts-at');
+        if (startsEl) startsEl.value = isoToDatetimeLocalInput(cfg.starts_at || '');
         if (data.disabled != null) {
             const sel = document.getElementById('setting-disabled');
             if (sel) sel.value = data.disabled ? '1' : '0';
@@ -14191,6 +14193,10 @@ async function loadMaintenanceSettings() {
                 if (__maintenancePreviewSecret) {
                     lines.push('Use “Preview live site” to browse the real homepage while maintenance stays on for everyone else.');
                 }
+            } else if (data.scheduled_active) {
+                lines.push('Scheduled maintenance is running now — public visitors see the maintenance page until ' + (cfg.go_live_at || 'you end it') + '.');
+            } else if (data.scheduled_upcoming) {
+                lines.push('Maintenance is scheduled from ' + cfg.starts_at + (cfg.go_live_at ? ' to ' + cfg.go_live_at : '') + '. Visitors see an "upcoming maintenance" banner until then.');
             } else {
                 lines.push('Site is live for all visitors.');
             }
@@ -14209,7 +14215,8 @@ async function saveKillSwitchSettings() {
         disabled,
         headline: (document.getElementById('maint-headline') || {}).value.trim(),
         message: (document.getElementById('maint-message') || {}).value.trim(),
-        go_live_at: datetimeLocalInputToIso((document.getElementById('maint-go-live') || {}).value)
+        go_live_at: datetimeLocalInputToIso((document.getElementById('maint-go-live') || {}).value),
+        starts_at: datetimeLocalInputToIso((document.getElementById('maint-starts-at') || {}).value)
     };
     try {
         const res = await fetch('/api/admin/maintenance-settings', {

@@ -14314,11 +14314,14 @@ app.get('/api/public/maintenance-status', (req, res) => {
         siteKillSwitch.loadBrandingForMaintenance(db, (bErr, branding) => {
             const pub = maintenanceSettings.publicMaintenancePayload(bundle.config, branding);
             res.json({
-                disabled: bundle.disabled,
+                disabled: bundle.disabled || maintenanceSettings.isScheduledActive(bundle.config),
                 headline: pub.headline,
                 message: pub.message,
                 go_live_at: pub.go_live_at,
                 go_live_label: pub.go_live_label,
+                starts_at: pub.starts_at,
+                starts_label: pub.starts_label,
+                upcoming: maintenanceSettings.isScheduledUpcoming(bundle.config),
                 site_name: pub.site_name
             });
         });
@@ -14337,6 +14340,8 @@ app.get('/api/admin/maintenance-settings', (req, res) => {
             disabled: bundle.disabled,
             config: bundle.config,
             go_live_due: maintenanceSettings.isGoLiveDue(bundle.config),
+            scheduled_active: maintenanceSettings.isScheduledActive(bundle.config),
+            scheduled_upcoming: maintenanceSettings.isScheduledUpcoming(bundle.config),
             seminar_preview_base: seminarBase || '',
             maintenance_preview_url: '/maintenance-preview'
         });
@@ -14351,6 +14356,10 @@ app.post('/api/admin/maintenance-settings', (req, res) => {
         if (body.headline != null) cfg.headline = String(body.headline).trim();
         if (body.message != null) cfg.message = String(body.message).trim();
         if (body.go_live_at != null) cfg.go_live_at = String(body.go_live_at).trim();
+        if (body.starts_at != null) cfg.starts_at = String(body.starts_at).trim();
+        if (cfg.starts_at && cfg.go_live_at && Date.parse(cfg.go_live_at) <= Date.parse(cfg.starts_at)) {
+            return res.status(400).json({ error: 'The end time must be after the start time.' });
+        }
         if (body.regenerate_preview_secret) {
             cfg.preview_secret = maintenanceSettings.randomPreviewSecret();
         } else if (!cfg.preview_secret) {
