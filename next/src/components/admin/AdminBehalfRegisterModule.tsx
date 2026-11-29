@@ -141,7 +141,7 @@ export default function AdminBehalfRegisterModule({
   return (
     <div className="space-y-6">
       {/* Top Bar: Seminar Picker + Doctor Lookup */}
-      <div className="grid gap-4 rounded-2xl border border-blue-100 bg-white p-5 shadow-xs lg:grid-cols-12">
+      <div className="grid gap-4 rounded-2xl border border-border bg-white p-5 shadow-xs lg:grid-cols-12">
         <div className="lg:col-span-5">
           <label className="text-xs font-bold uppercase tracking-wider text-burgundy">
             {volunteerMode ? "Volunteer Seminar" : "Select Seminar"}
@@ -149,7 +149,7 @@ export default function AdminBehalfRegisterModule({
           <select
             value={seminarId}
             onChange={(e) => setSeminarId(e.target.value)}
-            className="mt-1.5 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5 text-sm font-bold text-ink"
+            className="mt-1.5 w-full rounded-xl border border-slate-200 bg-[#FBF8F1] px-3.5 py-2.5 text-sm font-bold text-ink"
           >
             {seminars.map((s) => (
               <option key={s.id} value={String(s.id)}>
@@ -170,7 +170,7 @@ export default function AdminBehalfRegisterModule({
                 value={lookupQ}
                 onChange={(e) => setLookupQ(e.target.value)}
                 placeholder="Search by name, email, phone, or Portal ID..."
-                className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] py-2.5 pl-9 pr-3 text-xs outline-none focus:border-burgundy focus:bg-white"
+                className="w-full rounded-xl border border-slate-200 bg-[#FBF8F1] py-2.5 pl-9 pr-3 text-xs outline-none focus:border-burgundy focus:bg-white"
               />
             </div>
             <button
@@ -183,13 +183,13 @@ export default function AdminBehalfRegisterModule({
             </button>
           </div>
           {lookupResults.length > 0 && (
-            <div className="mt-2 max-h-44 overflow-y-auto rounded-xl border border-blue-200 bg-[#EFF6FF]/40 divide-y divide-blue-100">
+            <div className="mt-2 max-h-44 overflow-y-auto rounded-xl border border-border bg-[#EFF6FF]/40 divide-y divide-blue-100">
               {lookupResults.slice(0, 8).map((u) => (
                 <button
                   key={u.id}
                   type="button"
                   onClick={() => selectUser(u)}
-                  className="flex w-full items-center justify-between px-3.5 py-2 text-left text-xs hover:bg-blue-100/60"
+                  className="flex w-full items-center justify-between px-3.5 py-2 text-left text-xs hover:bg-paper/60"
                 >
                   <span className="font-bold text-ink">{u.first_name} {u.last_name} ({u.email})</span>
                   <span className="font-mono text-[10px] text-burgundy">{u.phone || `#${u.id}`}</span>
@@ -257,7 +257,7 @@ export default function AdminBehalfRegisterModule({
                     required={Boolean(f.required && !f.onlyWhenAdvancedQual && !f.onlyWhenPgCollege)}
                     value={val}
                     onChange={(e) => setFormData({ ...formData, [f.key]: e.target.value })}
-                    className="mt-1 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2 text-xs text-ink"
+                    className="mt-1 w-full rounded-xl border border-slate-200 bg-[#FBF8F1] px-3 py-2 text-xs text-ink"
                   >
                     <option value="">— Select —</option>
                     {f.options.map((o: any) => (
@@ -270,7 +270,7 @@ export default function AdminBehalfRegisterModule({
                     required={Boolean(f.required)}
                     value={val}
                     onChange={(e) => setFormData({ ...formData, [f.key]: e.target.value })}
-                    className="mt-1 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] p-2.5 text-xs text-ink"
+                    className="mt-1 w-full rounded-xl border border-slate-200 bg-[#FBF8F1] p-2.5 text-xs text-ink"
                   />
                 ) : (
                   <input
@@ -278,7 +278,7 @@ export default function AdminBehalfRegisterModule({
                     required={Boolean(f.required && !f.onlyWhenAdvancedQual && !f.onlyWhenPgCollege)}
                     value={val}
                     onChange={(e) => setFormData({ ...formData, [f.key]: e.target.value })}
-                    className="mt-1 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2 text-xs text-ink outline-none focus:border-burgundy focus:bg-white"
+                    className="mt-1 w-full rounded-xl border border-slate-200 bg-[#FBF8F1] px-3 py-2 text-xs text-ink outline-none focus:border-burgundy focus:bg-white"
                   />
                 )}
               </div>

@@ -45,8 +45,8 @@ export function LegalDocumentView({
     .filter(Boolean);
 
   return (
-    <main className="min-h-screen bg-[#F8FAFC] pb-20">
-      <section className="border-b border-slate-200/80 bg-gradient-to-br from-white via-[#F8FAFC] to-[#EFF6FF] py-12 text-ink">
+    <main className="min-h-screen bg-[#FBF8F1] pb-20">
+      <section className="border-b border-slate-200/80 bg-gradient-to-br from-white via-[#FBF8F1] to-[#EFF6FF] py-12 text-ink">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-500">
             <Link href="/" className="hover:text-burgundy">Home</Link>
@@ -128,7 +128,7 @@ export function LegalDocumentView({
                   return (
                     <h3
                       key={i}
-                      className="pt-3 font-serif text-lg font-bold text-[#0F294D]"
+                      className="pt-3 font-serif text-lg font-bold text-[#0B1F3A]"
                     >
                       {para}
                     </h3>

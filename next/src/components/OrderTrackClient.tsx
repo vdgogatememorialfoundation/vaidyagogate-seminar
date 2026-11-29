@@ -32,8 +32,8 @@ export default function OrderTrackClient({ title, subtitle }: { title: string; s
   }
 
   return (
-    <main className="min-h-screen bg-[#F8FAFC] pb-20">
-      <section className="border-b border-slate-200/80 bg-gradient-to-br from-white via-[#F8FAFC] to-[#EFF6FF] py-12 text-ink">
+    <main className="min-h-screen bg-[#FBF8F1] pb-20">
+      <section className="border-b border-slate-200/80 bg-gradient-to-br from-white via-[#FBF8F1] to-[#EFF6FF] py-12 text-ink">
         <div className="mx-auto max-w-3xl px-4 text-center sm:px-6">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-burgundy/20 bg-burgundy/5 px-3.5 py-1 text-xs font-bold uppercase tracking-widest text-burgundy">
             <Truck className="h-3.5 w-3.5" /> Live Order Tracking

@@ -710,7 +710,7 @@ export default function DoctorDashboardShell() {
 
   if (!authChecked) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F8FAFC] text-slate-500">
+      <div className="flex min-h-screen items-center justify-center bg-[#FBF8F1] text-slate-500">
         <Loader2 className="mr-2 h-5 w-5 animate-spin text-burgundy" /> Checking your Doctor session...
       </div>
     );
@@ -718,7 +718,7 @@ export default function DoctorDashboardShell() {
 
   if (!user) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[#F8FAFC] px-4 py-16 text-center">
+      <div className="flex min-h-screen flex-col items-center justify-center bg-[#FBF8F1] px-4 py-16 text-center">
         <div className="max-w-md rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
           <img src="/api/branding/logo/file" alt="VGMF Logo" className="mx-auto h-16 w-16 rounded-2xl border border-slate-200 bg-white object-contain p-1.5 shadow-xs" />
           <h1 className="mt-4 font-serif text-2xl font-bold text-ink">Doctor Portal Sign In</h1>
@@ -734,11 +734,11 @@ export default function DoctorDashboardShell() {
             </a>
             <Link
               href="/login"
-              className="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-ink transition hover:border-burgundy hover:text-blue-700"
+              className="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-ink transition hover:border-burgundy hover:text-burgundy"
             >
               Sign In with Email / Portal ID
             </Link>
-            <Link href="/" className="mt-2 text-xs font-semibold text-slate-500 hover:text-blue-700">
+            <Link href="/" className="mt-2 text-xs font-semibold text-slate-500 hover:text-burgundy">
               ← Back to Seminar Website
             </Link>
           </div>
@@ -755,7 +755,7 @@ export default function DoctorDashboardShell() {
   const activeNav = NAV_ITEMS.find((n) => n.id === activeTab) || NAV_ITEMS[0];
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-900">
+    <div className="min-h-screen bg-[#FBF8F1] text-slate-900">
       {/* Toast Notification */}
       {toast && (
         <div
@@ -788,7 +788,7 @@ export default function DoctorDashboardShell() {
               type="button"
               onClick={() => setCollapsed(!collapsed)}
               title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-              className="mx-auto inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-blue-700"
+              className="mx-auto inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-burgundy"
             >
               {collapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
             </button>
@@ -942,13 +942,13 @@ export default function DoctorDashboardShell() {
                 <button
                   type="button"
                   onClick={() => loadPortalData(user.id)}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:border-burgundy hover:text-blue-700"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:border-burgundy hover:text-burgundy"
                 >
                   <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} /> Refresh
                 </button>
                 <Link
                   href="/"
-                  className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:border-burgundy hover:text-blue-700"
+                  className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:border-burgundy hover:text-burgundy"
                 >
                   <Home className="h-3.5 w-3.5" /> Site
                 </Link>
@@ -970,7 +970,7 @@ export default function DoctorDashboardShell() {
             {activeTab === "dashboard" && (
               <div className="space-y-6">
                 {/* Bright Welcome Banner */}
-                <div className="flex flex-col justify-between gap-4 rounded-2xl border border-burgundy/15 bg-gradient-to-r from-[#EFF6FF] via-white to-[#F8FAFC] p-5 shadow-xs sm:flex-row sm:items-center">
+                <div className="flex flex-col justify-between gap-4 rounded-2xl border border-burgundy/15 bg-gradient-to-r from-[#EFF6FF] via-white to-[#FBF8F1] p-5 shadow-xs sm:flex-row sm:items-center">
                   <div>
                     <span className="inline-flex items-center gap-1 rounded-full bg-burgundy/10 px-2.5 py-0.5 text-[11px] font-bold text-burgundy">
                       <Sparkles className="h-3 w-3" /> VGMF Doctor Portal
@@ -991,7 +991,7 @@ export default function DoctorDashboardShell() {
                     <button
                       type="button"
                       onClick={() => switchTab("certificate")}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-ink hover:border-burgundy hover:text-blue-700"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-ink hover:border-burgundy hover:text-burgundy"
                     >
                       <Award className="h-4 w-4 text-burgundy" /> Certificates
                     </button>
@@ -1003,7 +1003,7 @@ export default function DoctorDashboardShell() {
                   {[
                     { label: "Registered Seminars", val: stats.registered_seminars ?? applications.length, tab: "applications" as TabId, color: "text-burgundy" },
                     { label: "Participant Tickets", val: stats.participant_tickets ?? allTickets.length, tab: "ticket" as TabId, color: "text-emerald-700" },
-                    { label: "Checked-In Days", val: stats.checked_in_days ?? 0, tab: "certificate" as TabId, color: "text-blue-700" },
+                    { label: "Checked-In Days", val: stats.checked_in_days ?? 0, tab: "certificate" as TabId, color: "text-burgundy" },
                     { label: "Certificates Issued", val: certificates.length + volCertificates.length, tab: "certificate" as TabId, color: "text-amber-700" },
                     { label: "Orders & Payments", val: orders.length, tab: "orders" as TabId, color: "text-slate-800" },
                     { label: "Case Presentations", val: stats.case_presentations ?? caseApps.length, tab: "case-track" as TabId, color: "text-purple-700" },
@@ -1066,7 +1066,7 @@ export default function DoctorDashboardShell() {
                   <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
                     <div className="flex items-center justify-between">
                       <h3 className="font-serif text-lg font-bold text-ink">Quick Portal Modules</h3>
-                      <a href="/doctor" className="text-xs font-bold text-slate-500 hover:text-blue-700">
+                      <a href="/doctor" className="text-xs font-bold text-slate-500 hover:text-burgundy">
                         Classic Mode ↗
                       </a>
                     </div>
@@ -1082,7 +1082,7 @@ export default function DoctorDashboardShell() {
                           key={m.id}
                           type="button"
                           onClick={() => switchTab(m.id)}
-                          className="flex flex-col items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 p-3 text-center text-xs font-bold text-slate-700 transition hover:border-burgundy hover:bg-burgundy/5 hover:text-blue-700"
+                          className="flex flex-col items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 p-3 text-center text-xs font-bold text-slate-700 transition hover:border-burgundy hover:bg-burgundy/5 hover:text-burgundy"
                         >
                           <m.icon className="h-4 w-4 text-burgundy" />
                           <span>{m.label}</span>
@@ -1226,21 +1226,21 @@ export default function DoctorDashboardShell() {
                                   href={docUrl}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-ink hover:border-burgundy hover:text-blue-700"
+                                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-ink hover:border-burgundy hover:text-burgundy"
                                 >
                                   <Printer className="h-3.5 w-3.5" /> Print / Open PDF
                                 </a>
                                 <button
                                   type="button"
                                   onClick={() => downloadTicketHtml(tid)}
-                                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-ink hover:border-burgundy hover:text-blue-700"
+                                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-ink hover:border-burgundy hover:text-burgundy"
                                 >
                                   <Download className="h-3.5 w-3.5" /> Download Ticket
                                 </button>
                                 <a
                                   href={qrImgUrl}
                                   download={`QR-${tid}.png`}
-                                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:text-blue-700"
+                                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:text-burgundy"
                                 >
                                   <QrCode className="h-3.5 w-3.5" /> Save QR
                                 </a>
@@ -1277,7 +1277,7 @@ export default function DoctorDashboardShell() {
                         const doneCount = stages.filter((s) => s.done).length;
                         const pct = Math.round((doneCount / stages.length) * 100);
                         return (
-                          <div key={idx} className="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-4 space-y-4">
+                          <div key={idx} className="rounded-2xl border border-slate-200 bg-[#FBF8F1] p-4 space-y-4">
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <div>
                                 <p className="font-serif text-base font-bold text-ink">{tr.seminarTitle}</p>
@@ -1311,7 +1311,7 @@ export default function DoctorDashboardShell() {
                         ...certificates.map((c) => ({ ...c, _type: "Participant", _q: `uc=${c.id}&uid=${user.id}` })),
                         ...volCertificates.map((c) => ({ ...c, _type: "Volunteer", _q: `vc=${c.id}&uid=${user.id}` })),
                       ].map((cert: any) => (
-                        <div key={`${cert._type}-${cert.id}`} className="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-5">
+                        <div key={`${cert._type}-${cert.id}`} className="rounded-2xl border border-slate-200 bg-[#FBF8F1] p-5">
                           <div className="flex items-start justify-between gap-2">
                             <div>
                               <span className="rounded-full bg-burgundy/10 px-2.5 py-0.5 text-[10px] font-bold uppercase text-burgundy">
@@ -1344,14 +1344,14 @@ export default function DoctorDashboardShell() {
                               href={`/certificate/download.pdf?${cert._q}`}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-ink hover:border-burgundy hover:text-blue-700"
+                              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-ink hover:border-burgundy hover:text-burgundy"
                             >
                               <ExternalLink className="h-3.5 w-3.5" /> Open Full PDF
                             </a>
                             <a
                               href={`/certificate/download.pdf?${cert._q}`}
                               download={`VGMF-${cert._type}-Certificate-${cert.certificate_id_string || cert.id}.pdf`}
-                              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-ink hover:border-burgundy hover:text-blue-700"
+                              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-ink hover:border-burgundy hover:text-burgundy"
                             >
                               <Download className="h-3.5 w-3.5" /> Download PDF
                             </a>
@@ -1487,7 +1487,7 @@ export default function DoctorDashboardShell() {
 
                       return (
                         <div key={app.id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-                          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 bg-[#F8FAFC] px-5 py-4">
+                          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 bg-[#FBF8F1] px-5 py-4">
                             <div>
                               <span className="font-mono text-xs font-bold text-burgundy">Application #{app.application_no || app.id}</span>
                               <h4 className="mt-0.5 font-serif text-xl font-bold text-ink">
@@ -1631,7 +1631,7 @@ export default function DoctorDashboardShell() {
                   ) : (
                     <div className="mt-4 grid gap-4 md:grid-cols-2">
                       {volunteers.map((v: any) => (
-                        <div key={v.id} className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-4">
+                        <div key={v.id} className="rounded-xl border border-slate-200 bg-[#FBF8F1] p-4">
                           <div className="flex items-center justify-between">
                             <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold capitalize text-emerald-800">
                               {v.status || "approved"}
@@ -1761,7 +1761,7 @@ export default function DoctorDashboardShell() {
                                 {episodes.map((ep: any) => {
                                   const allowed = Boolean(ep.access?.allowed);
                                   return (
-                                    <div key={ep.id} className="flex flex-col justify-between gap-3 rounded-xl border border-slate-200 bg-[#F8FAFC] p-4">
+                                    <div key={ep.id} className="flex flex-col justify-between gap-3 rounded-xl border border-slate-200 bg-[#FBF8F1] p-4">
                                       <div>
                                         <div className="flex items-center justify-between gap-2">
                                           <span className="rounded bg-white px-2 py-0.5 text-[10px] font-bold text-slate-600 border border-slate-200">
@@ -1796,7 +1796,7 @@ export default function DoctorDashboardShell() {
                             {standalone.map((v: any) => {
                               const allowed = Boolean(v.access?.allowed);
                               return (
-                                <div key={v.id} className="flex flex-col justify-between gap-3 rounded-xl border border-slate-200 bg-[#F8FAFC] p-4">
+                                <div key={v.id} className="flex flex-col justify-between gap-3 rounded-xl border border-slate-200 bg-[#FBF8F1] p-4">
                                   <div>
                                     <p className="font-serif text-base font-bold text-ink">{v.title}</p>
                                     <p className="text-xs text-slate-500">{v.seminarTitle || yr.title}</p>
@@ -1831,7 +1831,7 @@ export default function DoctorDashboardShell() {
                 ) : (
                   <div className="grid gap-4 md:grid-cols-2">
                     {videoLibrary.map((yr: any) => (
-                      <div key={yr.year} className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-4">
+                      <div key={yr.year} className="rounded-xl border border-slate-200 bg-[#FBF8F1] p-4">
                         <div className="flex items-center justify-between">
                           <h4 className="font-serif text-base font-bold text-ink">{yr.title || `Seminar ${yr.year}`}</h4>
                           <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${yr.allAllowed ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}>
@@ -1881,7 +1881,7 @@ export default function DoctorDashboardShell() {
               <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
                 <h3 className="font-serif text-xl font-bold text-ink">My Video License ID &amp; Portal Account</h3>
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="rounded-xl border border-burgundy/20 bg-[#F8FAFC] p-5">
+                  <div className="rounded-xl border border-burgundy/20 bg-[#FBF8F1] p-5">
                     <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">DRM Video License ID</p>
                     <p className="mt-2 font-mono text-2xl font-bold tracking-widest text-burgundy">{videoLicense || "Not Generated"}</p>
                     {videoLicense && (
@@ -1965,7 +1965,7 @@ export default function DoctorDashboardShell() {
                               <button
                                 type="button"
                                 onClick={() => setReceiptOrder(o)}
-                                className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-bold text-ink hover:border-burgundy hover:text-blue-700"
+                                className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-bold text-ink hover:border-burgundy hover:text-burgundy"
                               >
                                 <Receipt className="h-3.5 w-3.5" /> Receipt
                               </button>
@@ -2057,7 +2057,7 @@ export default function DoctorDashboardShell() {
                   )}
 
                   {selectedSupportTicket && (
-                    <div className="mt-5 rounded-xl border border-burgundy/20 bg-[#F8FAFC] p-4">
+                    <div className="mt-5 rounded-xl border border-burgundy/20 bg-[#FBF8F1] p-4">
                       <div className="flex items-center justify-between">
                         <h4 className="font-bold text-ink">
                           Ticket #{selectedSupportTicket.id || selectedSupportTicket.ticket?.id}:{" "}

@@ -1,0 +1,16 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/(site)/layout,_N_T_/(site)/track-shipment/layout,_N_T_/(site)/track-shipment/page,_N_T_/track-shipment"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/!KHNpdGUp/track-shipment/__PAGE__",
+    "/!KHNpdGUp/track-shipment",
+    "/!KHNpdGUp",
+    "/_index",
+    "/_head"
+  ]
+}

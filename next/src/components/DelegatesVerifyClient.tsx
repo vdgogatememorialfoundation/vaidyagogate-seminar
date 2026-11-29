@@ -104,9 +104,9 @@ export default function DelegatesVerifyClient() {
   }
 
   return (
-    <main className="min-h-screen bg-[#F8FAFC] pb-20">
+    <main className="min-h-screen bg-[#FBF8F1] pb-20">
       {/* Header */}
-      <section className="border-b border-slate-200/80 bg-gradient-to-br from-white via-[#F8FAFC] to-[#EFF6FF] py-12 text-ink">
+      <section className="border-b border-slate-200/80 bg-gradient-to-br from-white via-[#FBF8F1] to-[#EFF6FF] py-12 text-ink">
         <div className="mx-auto max-w-5xl px-4 sm:px-6">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-burgundy/20 bg-burgundy/5 px-3.5 py-1 text-xs font-bold uppercase tracking-widest text-burgundy">
             <ShieldCheck className="h-3.5 w-3.5" /> Official Delegate Registry
@@ -161,7 +161,7 @@ export default function DelegatesVerifyClient() {
                   id="verify-seminar"
                   value={selectedId}
                   onChange={(e) => setSelectedId(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5 text-sm font-medium text-ink outline-none transition focus:border-burgundy focus:bg-white"
+                  className="mt-1.5 w-full rounded-xl border border-slate-200 bg-[#FBF8F1] px-3.5 py-2.5 text-sm font-medium text-ink outline-none transition focus:border-burgundy focus:bg-white"
                 >
                   <option value="">— Select seminar —</option>
                   {seminars.map((s) => (
@@ -182,7 +182,7 @@ export default function DelegatesVerifyClient() {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Application no., name, or portal ID"
-                  className="mt-1.5 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-ink outline-none transition focus:border-burgundy focus:bg-white"
+                  className="mt-1.5 w-full rounded-xl border border-slate-200 bg-[#FBF8F1] px-3.5 py-2.5 text-sm text-ink outline-none transition focus:border-burgundy focus:bg-white"
                 />
               </div>
 
@@ -224,7 +224,7 @@ export default function DelegatesVerifyClient() {
                 ) : (
                   <div className="mt-4 overflow-x-auto rounded-2xl border border-slate-200">
                     <table className="w-full text-left text-sm">
-                      <thead className="bg-[#0F294D] text-xs uppercase tracking-wider text-white">
+                      <thead className="bg-[#0B1F3A] text-xs uppercase tracking-wider text-white">
                         <tr>
                           <th className="px-4 py-3 font-bold">Application</th>
                           <th className="px-4 py-3 font-bold">Delegate Name</th>
@@ -270,7 +270,7 @@ export default function DelegatesVerifyClient() {
                               </td>
                               <td className="whitespace-nowrap px-4 py-3 text-xs font-bold">
                                 {r.isVolunteer ? (
-                                  <span className="text-blue-700">Volunteer</span>
+                                  <span className="text-burgundy">Volunteer</span>
                                 ) : isPaid ? (
                                   <span className="text-emerald-700">Paid / Confirmed</span>
                                 ) : (

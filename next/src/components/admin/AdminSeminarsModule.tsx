@@ -233,7 +233,7 @@ export default function AdminSeminarsModule({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search seminars or categories..."
-            className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] py-2 pl-9 pr-3 text-xs outline-none focus:border-burgundy focus:bg-white"
+            className="w-full rounded-xl border border-slate-200 bg-[#FBF8F1] py-2 pl-9 pr-3 text-xs outline-none focus:border-burgundy focus:bg-white"
           />
         </div>
         <div className="flex items-center gap-3">
@@ -253,7 +253,7 @@ export default function AdminSeminarsModule({
       {/* Seminars Table */}
       <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-xs">
         <table className="w-full text-left text-xs">
-          <thead className="bg-[#0F294D] text-[11px] uppercase tracking-wider text-white">
+          <thead className="bg-[#0B1F3A] text-[11px] uppercase tracking-wider text-white">
             <tr>
               <th className="px-4 py-3.5 font-bold">ID</th>
               <th className="px-4 py-3.5 font-bold">Title &amp; Category</th>
@@ -296,7 +296,7 @@ export default function AdminSeminarsModule({
                     <button
                       type="button"
                       onClick={() => openEdit(s)}
-                      className="inline-flex items-center gap-1 rounded-lg bg-[#0F294D] px-2.5 py-1.5 text-[11px] font-bold text-white hover:bg-[#091B36]"
+                      className="inline-flex items-center gap-1 rounded-lg bg-[#0B1F3A] px-2.5 py-1.5 text-[11px] font-bold text-white hover:bg-[#081A31]"
                     >
                       <Edit3 className="h-3 w-3" /> Edit
                     </button>
@@ -338,7 +338,7 @@ export default function AdminSeminarsModule({
 
       {/* Create / Edit Seminar Modal */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#091B36]/70 p-4 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#081A31]/70 p-4 backdrop-blur-xs">
           <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-100 pb-4">
               <h2 className="font-serif text-xl font-bold text-ink">
@@ -356,7 +356,7 @@ export default function AdminSeminarsModule({
                   required
                   value={form.title}
                   onChange={(e) => setForm({ ...form, title: e.target.value })}
-                  className="mt-1 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2 text-sm outline-none focus:border-burgundy focus:bg-white"
+                  className="mt-1 w-full rounded-xl border border-slate-200 bg-[#FBF8F1] px-3.5 py-2 text-sm outline-none focus:border-burgundy focus:bg-white"
                 />
               </div>
 
@@ -366,7 +366,7 @@ export default function AdminSeminarsModule({
                   <select
                     value={form.event_category}
                     onChange={(e) => setForm({ ...form, event_category: e.target.value })}
-                    className="mt-1 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2 text-sm"
+                    className="mt-1 w-full rounded-xl border border-slate-200 bg-[#FBF8F1] px-3 py-2 text-sm"
                   >
                     {categories.map((c) => (
                       <option key={c} value={c}>{c}</option>
@@ -387,7 +387,7 @@ export default function AdminSeminarsModule({
                         setForm((p) => ({ ...p, event_category: newCat.trim() }));
                         setNewCat("");
                       }}
-                      className="rounded-lg bg-[#EFF6FF] px-2.5 py-1 text-xs font-bold text-burgundy hover:bg-blue-100"
+                      className="rounded-lg bg-[#EFF6FF] px-2.5 py-1 text-xs font-bold text-burgundy hover:bg-paper"
                     >
                       + Add
                     </button>
@@ -399,7 +399,7 @@ export default function AdminSeminarsModule({
                   <select
                     value={form.delivery_mode}
                     onChange={(e) => setForm({ ...form, delivery_mode: e.target.value })}
-                    className="mt-1 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2 text-sm"
+                    className="mt-1 w-full rounded-xl border border-slate-200 bg-[#FBF8F1] px-3 py-2 text-sm"
                   >
                     <option value="in_person">In-Person / Venue</option>
                     <option value="online">Online Seminar</option>
@@ -414,7 +414,7 @@ export default function AdminSeminarsModule({
                   value={form.location_text}
                   onChange={(e) => setForm({ ...form, location_text: e.target.value })}
                   placeholder="e.g., Modern College Auditorium, Pune"
-                  className="mt-1 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2 text-sm"
+                  className="mt-1 w-full rounded-xl border border-slate-200 bg-[#FBF8F1] px-3.5 py-2 text-sm"
                 />
               </div>
 
@@ -424,38 +424,38 @@ export default function AdminSeminarsModule({
                   rows={2}
                   value={form.description}
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
-                  className="mt-1 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] p-3 text-sm"
+                  className="mt-1 w-full rounded-xl border border-slate-200 bg-[#FBF8F1] p-3 text-sm"
                 />
               </div>
 
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
                   <label className="text-xs font-bold text-slate-600">Registration Start</label>
-                  <input type="datetime-local" value={form.registration_start} onChange={(e) => setForm({ ...form, registration_start: e.target.value })} className="mt-1 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2 text-xs" />
+                  <input type="datetime-local" value={form.registration_start} onChange={(e) => setForm({ ...form, registration_start: e.target.value })} className="mt-1 w-full rounded-xl border border-slate-200 bg-[#FBF8F1] px-3 py-2 text-xs" />
                 </div>
                 <div>
                   <label className="text-xs font-bold text-slate-600">Registration End</label>
-                  <input type="datetime-local" value={form.registration_end} onChange={(e) => setForm({ ...form, registration_end: e.target.value })} className="mt-1 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2 text-xs" />
+                  <input type="datetime-local" value={form.registration_end} onChange={(e) => setForm({ ...form, registration_end: e.target.value })} className="mt-1 w-full rounded-xl border border-slate-200 bg-[#FBF8F1] px-3 py-2 text-xs" />
                 </div>
                 <div>
                   <label className="text-xs font-bold text-slate-600">Event Start</label>
-                  <input type="datetime-local" value={form.event_date} onChange={(e) => setForm({ ...form, event_date: e.target.value })} className="mt-1 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2 text-xs" />
+                  <input type="datetime-local" value={form.event_date} onChange={(e) => setForm({ ...form, event_date: e.target.value })} className="mt-1 w-full rounded-xl border border-slate-200 bg-[#FBF8F1] px-3 py-2 text-xs" />
                 </div>
                 <div>
                   <label className="text-xs font-bold text-slate-600">Event End</label>
-                  <input type="datetime-local" value={form.event_end_date} onChange={(e) => setForm({ ...form, event_end_date: e.target.value })} className="mt-1 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2 text-xs" />
+                  <input type="datetime-local" value={form.event_end_date} onChange={(e) => setForm({ ...form, event_end_date: e.target.value })} className="mt-1 w-full rounded-xl border border-slate-200 bg-[#FBF8F1] px-3 py-2 text-xs" />
                 </div>
                 <div>
                   <label className="text-xs font-bold text-slate-600">Registration Fee (₹)</label>
-                  <input type="number" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} className="mt-1 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2 text-sm" />
+                  <input type="number" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} className="mt-1 w-full rounded-xl border border-slate-200 bg-[#FBF8F1] px-3 py-2 text-sm" />
                 </div>
                 <div>
                   <label className="text-xs font-bold text-slate-600">Seat Capacity</label>
-                  <input type="number" value={form.capacity} onChange={(e) => setForm({ ...form, capacity: e.target.value })} className="mt-1 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2 text-sm" />
+                  <input type="number" value={form.capacity} onChange={(e) => setForm({ ...form, capacity: e.target.value })} className="mt-1 w-full rounded-xl border border-slate-200 bg-[#FBF8F1] px-3 py-2 text-sm" />
                 </div>
               </div>
 
-              <div className="flex flex-wrap gap-5 rounded-xl border border-slate-100 bg-[#F8FAFC] p-3 text-xs font-bold text-ink">
+              <div className="flex flex-wrap gap-5 rounded-xl border border-slate-100 bg-[#FBF8F1] p-3 text-xs font-bold text-ink">
                 <label className="flex items-center gap-2">
                   <input type="checkbox" checked={form.is_active} onChange={(e) => setForm({ ...form, is_active: e.target.checked })} />
                   Active / Visible
@@ -476,7 +476,7 @@ export default function AdminSeminarsModule({
                   rows={3}
                   value={form.terms_conditions}
                   onChange={(e) => setForm({ ...form, terms_conditions: e.target.value })}
-                  className="mt-1 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] p-3 text-xs"
+                  className="mt-1 w-full rounded-xl border border-slate-200 bg-[#FBF8F1] p-3 text-xs"
                 />
               </div>
 
@@ -500,7 +500,7 @@ export default function AdminSeminarsModule({
 
       {/* Manage Schedule Modal */}
       {schedSeminar && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#091B36]/70 p-4 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#081A31]/70 p-4 backdrop-blur-xs">
           <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-100 pb-4">
               <div>
@@ -512,7 +512,7 @@ export default function AdminSeminarsModule({
               </button>
             </div>
 
-            <form onSubmit={addSession} className="mt-4 grid gap-3 rounded-2xl border border-blue-100 bg-[#EFF6FF]/40 p-4 sm:grid-cols-2">
+            <form onSubmit={addSession} className="mt-4 grid gap-3 rounded-2xl border border-border bg-[#EFF6FF]/40 p-4 sm:grid-cols-2">
               <input required placeholder="Day / Session Title" value={newSession.title} onChange={(e) => setNewSession({ ...newSession, title: e.target.value })} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs" />
               <input required placeholder="Speaker / Activity Name" value={newSession.speaker_name} onChange={(e) => setNewSession({ ...newSession, speaker_name: e.target.value })} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs" />
               <input required type="datetime-local" value={newSession.start_time} onChange={(e) => setNewSession({ ...newSession, start_time: e.target.value })} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs" />
@@ -530,7 +530,7 @@ export default function AdminSeminarsModule({
                 <p className="py-6 text-center text-xs text-slate-500">No sessions scheduled yet.</p>
               ) : (
                 schedules.map((sc) => (
-                  <div key={sc.id} className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-[#F8FAFC] px-4 py-2.5 text-xs">
+                  <div key={sc.id} className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-[#FBF8F1] px-4 py-2.5 text-xs">
                     <div>
                       <p className="font-bold text-ink">{sc.speaker_name || sc.title}</p>
                       <p className="text-slate-500">{sc.title} · {sc.start_time ? new Date(sc.start_time).toLocaleString("en-IN") : ""}</p>

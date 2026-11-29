@@ -88,20 +88,20 @@ export default function HeroBannerSlider({ banners, autoSlideMs = 5500 }: Props)
 
             {/* Optional text/CTA overlay only if configured in CMS */}
             {hasOverlayCopy && (
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-[#091B36]/95 via-[#091B36]/70 to-transparent px-6 pb-12 pt-14 text-white sm:px-10">
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-[#081A31]/95 via-[#081A31]/70 to-transparent px-6 pb-12 pt-14 text-white sm:px-10">
                 {current.subtitle && (
-                  <p className="text-xs font-bold uppercase tracking-widest text-blue-200">{current.subtitle}</p>
+                  <p className="text-xs font-bold uppercase tracking-widest text-[#E9D9A6]">{current.subtitle}</p>
                 )}
                 {current.title && (
                   <h2 className="mt-1 font-serif text-xl font-bold sm:text-3xl">{current.title}</h2>
                 )}
                 {current.description && (
-                  <p className="mt-1.5 max-w-2xl text-xs text-blue-100 sm:text-sm">{current.description}</p>
+                  <p className="mt-1.5 max-w-2xl text-xs text-[#F3EAD0] sm:text-sm">{current.description}</p>
                 )}
                 {current.ctaText && current.ctaUrl && (
                   <a
                     href={current.ctaUrl}
-                    className="pointer-events-auto mt-3 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2 text-xs font-bold text-[#0F294D] shadow-md transition hover:bg-blue-50"
+                    className="pointer-events-auto mt-3 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2 text-xs font-bold text-[#0B1F3A] shadow-md transition hover:bg-paper"
                   >
                     {current.ctaText} <ArrowRight className="h-3.5 w-3.5" />
                   </a>
@@ -116,7 +116,7 @@ export default function HeroBannerSlider({ banners, autoSlideMs = 5500 }: Props)
                   type="button"
                   onClick={prev}
                   aria-label="Previous banner"
-                  className="absolute left-3 top-1/2 z-30 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-[#091B36]/75 text-white backdrop-blur-md transition hover:bg-white hover:text-[#0F294D] sm:left-4 sm:h-11 sm:w-11"
+                  className="absolute left-3 top-1/2 z-30 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-[#081A31]/75 text-white backdrop-blur-md transition hover:bg-white hover:text-[#0B1F3A] sm:left-4 sm:h-11 sm:w-11"
                 >
                   <ChevronLeft className="h-5 w-5" />
                 </button>
@@ -124,7 +124,7 @@ export default function HeroBannerSlider({ banners, autoSlideMs = 5500 }: Props)
                   type="button"
                   onClick={next}
                   aria-label="Next banner"
-                  className="absolute right-3 top-1/2 z-30 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-[#091B36]/75 text-white backdrop-blur-md transition hover:bg-white hover:text-[#0F294D] sm:right-4 sm:h-11 sm:w-11"
+                  className="absolute right-3 top-1/2 z-30 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-[#081A31]/75 text-white backdrop-blur-md transition hover:bg-white hover:text-[#0B1F3A] sm:right-4 sm:h-11 sm:w-11"
                 >
                   <ChevronRight className="h-5 w-5" />
                 </button>
@@ -134,11 +134,11 @@ export default function HeroBannerSlider({ banners, autoSlideMs = 5500 }: Props)
             {/* Bottom bar: slide counter, dots, pause toggle */}
             {slides.length > 1 && (
               <div className="absolute inset-x-0 bottom-3 z-30 flex items-center justify-between px-4 sm:px-6">
-                <span className="rounded-full border border-white/20 bg-[#091B36]/75 px-3 py-1 text-[11px] font-bold text-white/90 backdrop-blur-md">
+                <span className="rounded-full border border-white/20 bg-[#081A31]/75 px-3 py-1 text-[11px] font-bold text-white/90 backdrop-blur-md">
                   {idx + 1} / {slides.length}
                 </span>
 
-                <div className="flex items-center gap-1.5 rounded-full border border-white/20 bg-[#091B36]/75 px-3 py-1.5 backdrop-blur-md">
+                <div className="flex items-center gap-1.5 rounded-full border border-white/20 bg-[#081A31]/75 px-3 py-1.5 backdrop-blur-md">
                   {slides.map((_, i) => (
                     <button
                       key={i}
@@ -156,7 +156,7 @@ export default function HeroBannerSlider({ banners, autoSlideMs = 5500 }: Props)
                   type="button"
                   onClick={() => setPaused((p) => !p)}
                   aria-label={paused ? "Resume slideshow" : "Pause slideshow"}
-                  className="flex h-7 w-7 items-center justify-center rounded-full border border-white/20 bg-[#091B36]/75 text-white/90 backdrop-blur-md transition hover:bg-white hover:text-[#0F294D]"
+                  className="flex h-7 w-7 items-center justify-center rounded-full border border-white/20 bg-[#081A31]/75 text-white/90 backdrop-blur-md transition hover:bg-white hover:text-[#0B1F3A]"
                 >
                   {paused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
                 </button>

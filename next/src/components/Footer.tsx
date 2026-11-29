@@ -1,61 +1,81 @@
-"use client";
-
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 
-const PORTAL_PREFIXES = ["/doctor", "/judge", "/scanner", "/staff", "/support", "/admin", "/hall"];
+const EXPLORE = [
+  { href: "/seminars", label: "Seminars" },
+  { href: "/agenda", label: "Agenda" },
+  { href: "/speakers", label: "Speakers" },
+  { href: "/gallery", label: "Gallery & archives" },
+  { href: "/delegates", label: "Participant verification" },
+  { href: "/verify", label: "Verify e-certificate" },
+];
+const PORTALS = [
+  { href: "/doctor", label: "Doctor portal" },
+  { href: "/login?mode=signup", label: "Create account" },
+  { href: "/support", label: "Help & support" },
+  { href: "/track-shipment", label: "Track shipment" },
+];
+const LEGAL = [
+  { href: "/legal/terms", label: "Terms" },
+  { href: "/legal/privacy", label: "Privacy" },
+  { href: "/legal/refund", label: "Refund policy" },
+  { href: "/legal/cancellation", label: "Cancellation policy" },
+];
 
 export default function Footer() {
-  const pathname = usePathname();
-  if (pathname && PORTAL_PREFIXES.some((p) => pathname === p || pathname.startsWith(p + "/"))) return null;
-
   return (
-    <footer className="border-t border-slate-200 bg-[#F8FAFC] text-slate-700">
-      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-4">
-        <div className="md:col-span-2">
+    <footer className="relative overflow-hidden border-t border-gold/40 bg-paper text-ink">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-ink via-gold to-burgundy" />
+      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[1.4fr_1fr_1fr]">
+        <div>
           <div className="flex items-center gap-3">
-            <img
-              src="/api/branding/logo/file"
-              alt="Vaidya Gogate Memorial Foundation"
-              className="h-10 w-10 rounded-xl border border-slate-200 bg-white object-contain p-0.5"
-            />
-            <p className="font-serif text-xl font-bold text-ink">Vaidya Gogate Memorial Foundation</p>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/api/branding/logo/file" alt="" className="h-11 w-auto max-w-[140px] object-contain" />
+            <div>
+              <p className="font-serif text-2xl font-medium leading-none tracking-tight">Vaidya Gogate</p>
+              <p className="mt-1 font-serif text-sm italic text-gold">Memorial Foundation</p>
+            </div>
           </div>
-          <p className="mt-3 max-w-md text-sm leading-relaxed text-slate-600">
-            Official National Ayurvedic Seminar, Case Presentation, Clinical Video Library, and Verified E-Certificate platform.
+          <p className="mt-4 max-w-md font-serif text-lg leading-7 text-ink/80">
+            National Ayurvedic seminars, case presentations, clinical video library and verified e-certificates.
           </p>
           <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold">
-            <a href="https://vaidyagogate.org" className="rounded-full border border-slate-200 bg-white px-3 py-1 hover:border-burgundy hover:text-blue-700">vaidyagogate.org</a>
-            <a href="https://autism.vaidyagogate.org" className="rounded-full border border-slate-200 bg-white px-3 py-1 hover:border-burgundy hover:text-blue-700">autism.vaidyagogate.org</a>
-            <a href="https://fellowship.vaidyagogate.org" className="rounded-full border border-slate-200 bg-white px-3 py-1 hover:border-burgundy hover:text-blue-700">fellowship.vaidyagogate.org</a>
+            {["vaidyagogate.org", "autism.vaidyagogate.org", "fellowship.vaidyagogate.org"].map((d) => (
+              <a key={d} href={`https://${d}`} className="rounded-full border border-gold/40 bg-white px-4 py-2 text-burgundy transition hover:border-gold hover:bg-gold/15">
+                {d}
+              </a>
+            ))}
           </div>
         </div>
-        <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-ink">Seminar Links</p>
-          <ul className="mt-3 space-y-2 text-sm">
-            <li><Link href="/#about" className="hover:text-blue-700">About Foundation</Link></li>
-            <li><Link href="/agenda" className="hover:text-blue-700">Agenda</Link></li>
-            <li><Link href="/#contact" className="hover:text-blue-700">Contact</Link></li>
-            <li><Link href="/speakers" className="hover:text-blue-700">Distinguished Speakers</Link></li>
-            <li><Link href="/gallery" className="hover:text-blue-700">Gallery &amp; Archives</Link></li>
-            <li><Link href="/delegates" className="hover:text-blue-700">Participant Verification</Link></li>
-            <li><Link href="/verify" className="hover:text-blue-700">Verify E-Certificate</Link></li>
+        <nav aria-label="Footer explore">
+          <p className="font-serif text-xl">Explore</p>
+          <ul className="mt-3 space-y-1.5">
+            {EXPLORE.map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} className="text-sm text-muted transition hover:text-burgundy">{l.label}</Link>
+              </li>
+            ))}
           </ul>
-        </div>
-        <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-ink">Delegate Support</p>
-          <ul className="mt-3 space-y-2 text-sm">
-            <li><Link href="/doctor" className="hover:text-blue-700">Doctor&apos;s Portal</Link></li>
-            <li><Link href="/login?mode=signup" className="hover:text-blue-700">Create Account</Link></li>
-            <li><Link href="/legal/terms" className="hover:text-blue-700">Terms &amp; Conditions</Link></li>
-            <li><Link href="/legal/privacy" className="hover:text-blue-700">Privacy Policy</Link></li>
-            <li><Link href="/legal/refund" className="hover:text-blue-700">Refund Policy</Link></li>
-            <li><Link href="/legal/cancellation" className="hover:text-blue-700">Cancellation Policy</Link></li>
+        </nav>
+        <nav aria-label="Footer portals">
+          <p className="font-serif text-xl">Delegates</p>
+          <ul className="mt-3 space-y-1.5">
+            {PORTALS.map((l) => (
+              <li key={l.href}>
+                <a href={l.href} className="text-sm text-muted transition hover:text-burgundy">{l.label}</a>
+              </li>
+            ))}
           </ul>
-        </div>
+        </nav>
       </div>
-      <div className="border-t border-slate-200 bg-white py-4 text-center text-xs text-slate-500">
-        © {new Date().getFullYear()} Vaidya Gogate Memorial Foundation, Pune. All rights reserved.
+      <div className="border-t border-gold/30 bg-white/60">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4 text-xs text-muted sm:px-6">
+          <p>© {new Date().getFullYear()} Vaidya Gogate Memorial Foundation, Pune. All rights reserved.</p>
+          <div className="flex flex-wrap gap-4">
+            {LEGAL.map((l) => (
+              <Link key={l.href} href={l.href} className="transition hover:text-burgundy">{l.label}</Link>
+            ))}
+          </div>
+        </div>
       </div>
     </footer>
   );

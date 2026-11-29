@@ -71,7 +71,7 @@ export default function GalleryClient({ groups }: { groups: GalleryYearGroup[] }
           <section key={group.year + group.title} className="space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4">
               <div>
-                <span className="inline-block rounded-full bg-gold/15 px-3 py-0.5 text-xs font-bold text-[#1D4ED8]">
+                <span className="inline-block rounded-full bg-gold/15 px-3 py-0.5 text-xs font-bold text-[#8F2D2D]">
                   Year {group.year}
                 </span>
                 <h2 className="mt-1.5 font-serif text-2xl font-bold text-ink sm:text-3xl">{group.title}</h2>

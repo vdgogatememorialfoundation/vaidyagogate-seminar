@@ -44,7 +44,7 @@ function parseApp(raw: any) {
 function statusPill(status?: string) {
   const s = String(status || "").toLowerCase();
   if (s.includes("certificate")) return { label: "Certificate Issued", cls: "bg-emerald-50 text-emerald-700 border-emerald-200" };
-  if (s.includes("confirm") || s.includes("approv") || s.includes("paid") || s.includes("check")) return { label: status || "Confirmed", cls: "bg-blue-50 text-blue-700 border-blue-200" };
+  if (s.includes("confirm") || s.includes("approv") || s.includes("paid") || s.includes("check")) return { label: status || "Confirmed", cls: "bg-paper text-burgundy border-border" };
   if (s.includes("cancel") || s.includes("reject")) return { label: "Cancelled", cls: "bg-red-50 text-red-700 border-red-200" };
   if (s.includes("expir")) return { label: "Expired", cls: "bg-slate-100 text-slate-600 border-slate-200" };
   return { label: status || "Pending", cls: "bg-amber-50 text-amber-700 border-amber-200" };
@@ -174,7 +174,7 @@ export default function AdminApplicationsModule({
                   <button
                     type="button"
                     onClick={() => setCityFilter("ALL")}
-                    className="rounded-full bg-[#EFF6FF] px-3 py-1 text-[11px] font-bold text-burgundy hover:bg-blue-100"
+                    className="rounded-full bg-[#EFF6FF] px-3 py-1 text-[11px] font-bold text-burgundy hover:bg-paper"
                   >
                     Reset to Venue
                   </button>
@@ -205,7 +205,7 @@ export default function AdminApplicationsModule({
                         type="button"
                         onClick={() => setCityFilter(active ? "ALL" : city)}
                         className={`w-full rounded-xl border px-3 py-2 text-left transition ${
-                          active ? "border-burgundy bg-[#EFF6FF]" : "border-slate-100 bg-[#F8FAFC] hover:border-blue-200"
+                          active ? "border-burgundy bg-[#EFF6FF]" : "border-slate-100 bg-[#FBF8F1] hover:border-gold/60"
                         }`}
                       >
                         <div className="flex items-center justify-between text-xs font-bold">
@@ -213,7 +213,7 @@ export default function AdminApplicationsModule({
                           <span className="text-burgundy">{count} delegates</span>
                         </div>
                         <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
-                          <div className="h-full rounded-full bg-[#0F294D]" style={{ width: `${pct}%` }} />
+                          <div className="h-full rounded-full bg-[#0B1F3A]" style={{ width: `${pct}%` }} />
                         </div>
                       </button>
                     );
@@ -245,14 +245,14 @@ export default function AdminApplicationsModule({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search name, app #, phone, email, city..."
-              className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] py-2 pl-9 pr-3 text-xs outline-none focus:border-burgundy focus:bg-white"
+              className="w-full rounded-xl border border-slate-200 bg-[#FBF8F1] py-2 pl-9 pr-3 text-xs outline-none focus:border-burgundy focus:bg-white"
             />
           </div>
 
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2 text-xs font-semibold text-ink"
+            className="rounded-xl border border-slate-200 bg-[#FBF8F1] px-3 py-2 text-xs font-semibold text-ink"
           >
             <option value="ALL">All Statuses</option>
             <option value="certificate_issued">Certificate Issued</option>
@@ -275,7 +275,7 @@ export default function AdminApplicationsModule({
       {/* Clean Structured Applications Table (ZERO raw JSON!) */}
       <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-xs">
         <table className="w-full text-left text-xs">
-          <thead className="bg-[#0F294D] text-[11px] uppercase tracking-wider text-white">
+          <thead className="bg-[#0B1F3A] text-[11px] uppercase tracking-wider text-white">
             <tr>
               <th className="px-4 py-3.5 font-bold">App #</th>
               <th className="px-4 py-3.5 font-bold">Applicant</th>
@@ -305,7 +305,7 @@ export default function AdminApplicationsModule({
                   </td>
                   <td className="px-4 py-3">
                     <p className="font-semibold text-ink">{item.city}{item.state ? `, ${item.state}` : ""}</p>
-                    <span className="text-[10px] font-semibold text-blue-700">{item.qual}</span>
+                    <span className="text-[10px] font-semibold text-burgundy">{item.qual}</span>
                   </td>
                   <td className="whitespace-nowrap px-4 py-3">
                     <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-bold ${st.cls}`}>
@@ -333,7 +333,7 @@ export default function AdminApplicationsModule({
 
       {/* Structured Applicant Detail Modal */}
       {selected && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#091B36]/70 p-4 backdrop-blur-xs" onClick={() => setSelected(null)}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#081A31]/70 p-4 backdrop-blur-xs" onClick={() => setSelected(null)}>
           <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between border-b border-slate-100 pb-4">
               <div>
@@ -346,35 +346,35 @@ export default function AdminApplicationsModule({
             </div>
 
             <div className="mt-5 grid gap-3 sm:grid-cols-2 text-xs">
-              <div className="rounded-xl border border-slate-100 bg-[#F8FAFC] p-3">
+              <div className="rounded-xl border border-slate-100 bg-[#FBF8F1] p-3">
                 <p className="text-slate-500">Email</p>
                 <p className="mt-0.5 font-bold text-ink">{selected.email}</p>
               </div>
-              <div className="rounded-xl border border-slate-100 bg-[#F8FAFC] p-3">
+              <div className="rounded-xl border border-slate-100 bg-[#FBF8F1] p-3">
                 <p className="text-slate-500">Phone</p>
                 <p className="mt-0.5 font-bold text-ink">{selected.phone}</p>
               </div>
-              <div className="rounded-xl border border-slate-100 bg-[#F8FAFC] p-3">
+              <div className="rounded-xl border border-slate-100 bg-[#FBF8F1] p-3">
                 <p className="text-slate-500">Qualification &amp; NCISM</p>
                 <p className="mt-0.5 font-bold text-ink">{selected.qual} {selected.ncism ? `· ${selected.ncism}` : ""}</p>
               </div>
-              <div className="rounded-xl border border-slate-100 bg-[#F8FAFC] p-3">
+              <div className="rounded-xl border border-slate-100 bg-[#FBF8F1] p-3">
                 <p className="text-slate-500">City / State / PIN</p>
                 <p className="mt-0.5 font-bold text-ink">{selected.city}{selected.state ? `, ${selected.state}` : ""} {selected.fd.pin ? `(${selected.fd.pin})` : ""}</p>
               </div>
               {selected.fd.address && (
-                <div className="rounded-xl border border-slate-100 bg-[#F8FAFC] p-3 sm:col-span-2">
+                <div className="rounded-xl border border-slate-100 bg-[#FBF8F1] p-3 sm:col-span-2">
                   <p className="text-slate-500">Address</p>
                   <p className="mt-0.5 font-semibold text-ink">{selected.fd.address}</p>
                 </div>
               )}
               {selected.fd.college && (
-                <div className="rounded-xl border border-slate-100 bg-[#F8FAFC] p-3 sm:col-span-2">
+                <div className="rounded-xl border border-slate-100 bg-[#FBF8F1] p-3 sm:col-span-2">
                   <p className="text-slate-500">College / Institution</p>
                   <p className="mt-0.5 font-semibold text-ink">{selected.fd.college} {selected.fd.ccity ? `(${selected.fd.ccity})` : ""}</p>
                 </div>
               )}
-              <div className="rounded-xl border border-blue-100 bg-[#EFF6FF]/60 p-3 sm:col-span-2">
+              <div className="rounded-xl border border-border bg-[#EFF6FF]/60 p-3 sm:col-span-2">
                 <p className="font-bold text-burgundy">Review Decision &amp; Status</p>
                 <p className="mt-1 text-slate-700">
                   Status: <strong>{selected.raw.status}</strong> · Review:{" "}

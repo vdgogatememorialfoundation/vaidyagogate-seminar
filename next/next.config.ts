@@ -1,7 +1,10 @@
 import type { NextConfig } from "next";
 
+const API = process.env.SEMINAR_API_ORIGIN || "http://127.0.0.1:3000";
+
 const nextConfig: NextConfig = {
   compress: true,
+  turbopack: { root: __dirname },
   poweredByHeader: false,
   images: { unoptimized: true },
   async redirects() {
@@ -28,11 +31,18 @@ const nextConfig: NextConfig = {
     ];
   },
   async rewrites() {
-    return [
-      { source: "/api/:path*", destination: "http://127.0.0.1:3000/api/:path*" },
-      { source: "/uploads/:path*", destination: "http://127.0.0.1:3000/uploads/:path*" },
-      { source: "/certificate/:path*", destination: "http://127.0.0.1:3000/certificate/:path*" },
-    ];
+    return {
+      beforeFiles: [
+        { source: "/api/:path*", destination: `${API}/api/:path*` },
+        { source: "/uploads/:path*", destination: `${API}/uploads/:path*` },
+        { source: "/certificate/:path*", destination: `${API}/certificate/:path*` },
+        { source: "/js/:path*", destination: `${API}/js/:path*` },
+        { source: "/css/:path*", destination: `${API}/css/:path*` },
+      ],
+      afterFiles: [],
+      // Every page or asset not built in Next.js keeps working from the existing server.
+      fallback: [{ source: "/:path*", destination: `${API}/:path*` }],
+    };
   },
 };
 

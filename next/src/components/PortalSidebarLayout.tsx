@@ -61,7 +61,7 @@ export default function PortalSidebarLayout({
   const activeItem = groups.flatMap((g) => g.items).find((i) => i.id === activeId);
 
   const SidebarBody = (
-    <div className="flex h-full flex-col bg-[#0F294D] text-white">
+    <div className="flex h-full flex-col bg-[#0B1F3A] text-white">
       {/* Brand header */}
       <div className="flex items-center justify-between gap-2 border-b border-white/10 px-4 py-4">
         <div className="flex items-center gap-2.5 min-w-0">
@@ -72,14 +72,14 @@ export default function PortalSidebarLayout({
           />
           <div className="min-w-0">
             <p className="truncate font-serif text-sm font-bold leading-tight text-white">{portalName}</p>
-            <p className="truncate text-[10px] font-semibold uppercase tracking-widest text-blue-200">{portalBadge}</p>
+            <p className="truncate text-[10px] font-semibold uppercase tracking-widest text-[#E9D9A6]">{portalBadge}</p>
           </div>
         </div>
         <button
           type="button"
           onClick={() => setDrawerOpen(false)}
           aria-label="Close sidebar"
-          className="rounded-lg p-1.5 text-blue-200 hover:bg-white/10 lg:hidden"
+          className="rounded-lg p-1.5 text-[#E9D9A6] hover:bg-white/10 lg:hidden"
         >
           <X className="h-5 w-5" />
         </button>
@@ -89,13 +89,13 @@ export default function PortalSidebarLayout({
       {searchable && (
         <div className="border-b border-white/10 px-3 py-2.5">
           <div className="relative">
-            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-blue-200/70" />
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#E9D9A6]/70" />
             <input
               type="text"
               value={navSearch}
               onChange={(e) => setNavSearch(e.target.value)}
               placeholder="Filter modules..."
-              className="w-full rounded-lg border border-white/15 bg-white/10 py-1.5 pl-8 pr-3 text-xs text-white placeholder:text-blue-200/70 outline-none focus:border-blue-300 focus:bg-white/15"
+              className="w-full rounded-lg border border-white/15 bg-white/10 py-1.5 pl-8 pr-3 text-xs text-white placeholder:text-[#E9D9A6]/70 outline-none focus:border-gold/60 focus:bg-white/15"
             />
           </div>
         </div>
@@ -105,7 +105,7 @@ export default function PortalSidebarLayout({
       <nav className="flex-1 overflow-y-auto px-3 py-3 space-y-4">
         {filteredGroups.map((g) => (
           <div key={g.group}>
-            <p className="px-2.5 pb-1.5 text-[10px] font-bold uppercase tracking-widest text-blue-200/70">
+            <p className="px-2.5 pb-1.5 text-[10px] font-bold uppercase tracking-widest text-[#E9D9A6]/70">
               {g.group}
             </p>
             <div className="space-y-0.5">
@@ -122,18 +122,18 @@ export default function PortalSidebarLayout({
                     }}
                     className={`flex w-full items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-semibold transition ${
                       active
-                        ? "bg-white text-[#0F294D] shadow-xs"
-                        : "text-blue-100/90 hover:bg-white/10 hover:text-white"
+                        ? "bg-white text-[#0B1F3A] shadow-xs"
+                        : "text-[#F3EAD0]/90 hover:bg-white/10 hover:text-white"
                     }`}
                   >
                     <span className="flex items-center gap-2.5 min-w-0">
-                      <Icon className={`h-4 w-4 shrink-0 ${active ? "text-[#0F294D]" : "text-blue-300"}`} />
+                      <Icon className={`h-4 w-4 shrink-0 ${active ? "text-[#0B1F3A]" : "text-gold"}`} />
                       <span className="truncate">{item.label}</span>
                     </span>
                     {item.badge !== undefined && item.badge !== "" && (
                       <span
                         className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                          active ? "bg-[#EFF6FF] text-[#0F294D]" : "bg-white/15 text-white"
+                          active ? "bg-[#EFF6FF] text-[#0B1F3A]" : "bg-white/15 text-white"
                         }`}
                       >
                         {item.badge}
@@ -151,7 +151,7 @@ export default function PortalSidebarLayout({
       <div className="border-t border-white/10 p-3">
         <div className="mb-2.5 rounded-xl bg-white/10 px-3 py-2">
           <p className="truncate text-xs font-bold text-white">{userName}</p>
-          {userSub && <p className="truncate text-[10px] text-blue-200">{userSub}</p>}
+          {userSub && <p className="truncate text-[10px] text-[#E9D9A6]">{userSub}</p>}
         </div>
         <button
           type="button"
@@ -165,7 +165,7 @@ export default function PortalSidebarLayout({
   );
 
   return (
-    <div className="flex min-h-screen bg-[#F8FAFC] text-slate-900">
+    <div className="flex min-h-screen bg-[#FBF8F1] text-slate-900">
       {/* Desktop Left Sidebar */}
       <aside className="sticky top-0 hidden h-screen w-68 shrink-0 border-r border-slate-200 lg:block">
         {SidebarBody}
@@ -174,7 +174,7 @@ export default function PortalSidebarLayout({
       {/* Mobile Drawer */}
       {drawerOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
-          <div className="fixed inset-0 bg-[#091B36]/60 backdrop-blur-xs" onClick={() => setDrawerOpen(false)} />
+          <div className="fixed inset-0 bg-[#081A31]/60 backdrop-blur-xs" onClick={() => setDrawerOpen(false)} />
           <div className="relative z-10 h-full w-72 max-w-[85vw] shadow-2xl">{SidebarBody}</div>
         </div>
       )}

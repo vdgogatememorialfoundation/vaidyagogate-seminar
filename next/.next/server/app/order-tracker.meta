@@ -1,0 +1,16 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/(site)/layout,_N_T_/(site)/order-tracker/layout,_N_T_/(site)/order-tracker/page,_N_T_/order-tracker"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/!KHNpdGUp/order-tracker/__PAGE__",
+    "/!KHNpdGUp/order-tracker",
+    "/!KHNpdGUp",
+    "/_index",
+    "/_head"
+  ]
+}

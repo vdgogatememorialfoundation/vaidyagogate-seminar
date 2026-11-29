@@ -64,7 +64,7 @@ export default function PortalLoginCard({
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#F8FAFC] px-4 py-12">
+    <div className="flex min-h-screen items-center justify-center bg-[#FBF8F1] px-4 py-12">
       <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-7 shadow-sm">
         <div className="flex items-center gap-3">
           <img src="/api/branding/logo/file" alt="VGMF Logo" className="h-12 w-12 rounded-2xl border border-slate-200 bg-white object-contain p-1 shadow-xs" />
@@ -117,14 +117,14 @@ export default function PortalLoginCard({
         {showGoogleSso && (
           <a
             href={`/api/auth/google?subPortal=${portalKey}&returnTo=${encodeURIComponent(returnTo)}`}
-            className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-ink transition hover:border-burgundy hover:text-blue-700"
+            className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-ink transition hover:border-burgundy hover:text-burgundy"
           >
             <KeyRound className="h-3.5 w-3.5" /> Continue with Google / VGMF SSO
           </a>
         )}
 
         <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4 text-xs">
-          <Link href="/" className="font-semibold text-slate-500 hover:text-blue-700">
+          <Link href="/" className="font-semibold text-slate-500 hover:text-burgundy">
             ← Seminar Website
           </Link>
           <Link href="/portals" className="font-semibold text-burgundy hover:underline">

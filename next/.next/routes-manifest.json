@@ -1,0 +1,397 @@
+{
+  "version": 3,
+  "pages404": true,
+  "appType": "app",
+  "caseSensitive": false,
+  "basePath": "",
+  "redirects": [
+    {
+      "source": "/:path+/",
+      "destination": "/:path+",
+      "internal": true,
+      "priority": true,
+      "statusCode": 308,
+      "regex": "^(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))/$"
+    },
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/index\\.html(?:/)?$"
+    },
+    {
+      "source": "/doctor.html",
+      "destination": "/doctor",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/doctor\\.html(?:/)?$"
+    },
+    {
+      "source": "/admin.html",
+      "destination": "/admin",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/admin\\.html(?:/)?$"
+    },
+    {
+      "source": "/judge.html",
+      "destination": "/judge",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/judge\\.html(?:/)?$"
+    },
+    {
+      "source": "/scanner.html",
+      "destination": "/scanner",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/scanner\\.html(?:/)?$"
+    },
+    {
+      "source": "/staff.html",
+      "destination": "/staff",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/staff\\.html(?:/)?$"
+    },
+    {
+      "source": "/support.html",
+      "destination": "/support",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/support\\.html(?:/)?$"
+    },
+    {
+      "source": "/hall.html",
+      "destination": "/hall",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/hall\\.html(?:/)?$"
+    },
+    {
+      "source": "/live.html",
+      "destination": "/live",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/live\\.html(?:/)?$"
+    },
+    {
+      "source": "/services.html",
+      "destination": "/services",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/services\\.html(?:/)?$"
+    },
+    {
+      "source": "/legal.html",
+      "destination": "/legal",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/legal\\.html(?:/)?$"
+    },
+    {
+      "source": "/verify-certificate.html",
+      "destination": "/verify",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/verify-certificate\\.html(?:/)?$"
+    },
+    {
+      "source": "/certificate-scanner.html",
+      "destination": "/certificate-scanner",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/certificate-scanner\\.html(?:/)?$"
+    },
+    {
+      "source": "/track-book.html",
+      "destination": "/track-book",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/track-book\\.html(?:/)?$"
+    },
+    {
+      "source": "/track-shipment.html",
+      "destination": "/track-shipment",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/track-shipment\\.html(?:/)?$"
+    },
+    {
+      "source": "/order-tracker.html",
+      "destination": "/order-tracker",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/order-tracker\\.html(?:/)?$"
+    },
+    {
+      "source": "/live-chat.html",
+      "destination": "/live-chat",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/live-chat\\.html(?:/)?$"
+    },
+    {
+      "source": "/onspot.html",
+      "destination": "/onspot",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/onspot\\.html(?:/)?$"
+    },
+    {
+      "source": "/pos.html",
+      "destination": "/pos",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/pos\\.html(?:/)?$"
+    }
+  ],
+  "headers": [],
+  "rewrites": {
+    "beforeFiles": [
+      {
+        "source": "/api/:path*",
+        "destination": "http://127.0.0.1:3000/api/:path*",
+        "regex": "^/api(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))?(?:/)?$"
+      },
+      {
+        "source": "/uploads/:path*",
+        "destination": "http://127.0.0.1:3000/uploads/:path*",
+        "regex": "^/uploads(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))?(?:/)?$"
+      },
+      {
+        "source": "/certificate/:path*",
+        "destination": "http://127.0.0.1:3000/certificate/:path*",
+        "regex": "^/certificate(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))?(?:/)?$"
+      },
+      {
+        "source": "/js/:path*",
+        "destination": "http://127.0.0.1:3000/js/:path*",
+        "regex": "^/js(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))?(?:/)?$"
+      },
+      {
+        "source": "/css/:path*",
+        "destination": "http://127.0.0.1:3000/css/:path*",
+        "regex": "^/css(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))?(?:/)?$"
+      }
+    ],
+    "afterFiles": [],
+    "fallback": [
+      {
+        "source": "/:path*",
+        "destination": "http://127.0.0.1:3000/:path*",
+        "regex": "^(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))?(?:/)?$"
+      }
+    ]
+  },
+  "dynamicRoutes": [
+    {
+      "page": "/legal/[slug]",
+      "regex": "^/legal/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPslug": "nxtPslug"
+      },
+      "namedRegex": "^/legal/(?<nxtPslug>[^/]+?)(?:/)?$"
+    }
+  ],
+  "staticRoutes": [
+    {
+      "page": "/",
+      "regex": "^/(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/(?:/)?$"
+    },
+    {
+      "page": "/_global-error",
+      "regex": "^/_global\\-error(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/_global\\-error(?:/)?$"
+    },
+    {
+      "page": "/_not-found",
+      "regex": "^/_not\\-found(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/_not\\-found(?:/)?$"
+    },
+    {
+      "page": "/admin",
+      "regex": "^/admin(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/admin(?:/)?$"
+    },
+    {
+      "page": "/admin-live-scanner",
+      "regex": "^/admin\\-live\\-scanner(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/admin\\-live\\-scanner(?:/)?$"
+    },
+    {
+      "page": "/agenda",
+      "regex": "^/agenda(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/agenda(?:/)?$"
+    },
+    {
+      "page": "/certificate-scanner",
+      "regex": "^/certificate\\-scanner(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/certificate\\-scanner(?:/)?$"
+    },
+    {
+      "page": "/delegates",
+      "regex": "^/delegates(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/delegates(?:/)?$"
+    },
+    {
+      "page": "/doctor",
+      "regex": "^/doctor(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/doctor(?:/)?$"
+    },
+    {
+      "page": "/field-force",
+      "regex": "^/field\\-force(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/field\\-force(?:/)?$"
+    },
+    {
+      "page": "/gallery",
+      "regex": "^/gallery(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/gallery(?:/)?$"
+    },
+    {
+      "page": "/hall",
+      "regex": "^/hall(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/hall(?:/)?$"
+    },
+    {
+      "page": "/judge",
+      "regex": "^/judge(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/judge(?:/)?$"
+    },
+    {
+      "page": "/legal",
+      "regex": "^/legal(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/legal(?:/)?$"
+    },
+    {
+      "page": "/live",
+      "regex": "^/live(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/live(?:/)?$"
+    },
+    {
+      "page": "/live-chat",
+      "regex": "^/live\\-chat(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/live\\-chat(?:/)?$"
+    },
+    {
+      "page": "/login",
+      "regex": "^/login(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/login(?:/)?$"
+    },
+    {
+      "page": "/maintenance",
+      "regex": "^/maintenance(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/maintenance(?:/)?$"
+    },
+    {
+      "page": "/onspot",
+      "regex": "^/onspot(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/onspot(?:/)?$"
+    },
+    {
+      "page": "/order-tracker",
+      "regex": "^/order\\-tracker(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/order\\-tracker(?:/)?$"
+    },
+    {
+      "page": "/portals",
+      "regex": "^/portals(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/portals(?:/)?$"
+    },
+    {
+      "page": "/pos",
+      "regex": "^/pos(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/pos(?:/)?$"
+    },
+    {
+      "page": "/scanner",
+      "regex": "^/scanner(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/scanner(?:/)?$"
+    },
+    {
+      "page": "/seminars",
+      "regex": "^/seminars(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/seminars(?:/)?$"
+    },
+    {
+      "page": "/services",
+      "regex": "^/services(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/services(?:/)?$"
+    },
+    {
+      "page": "/ship-scan",
+      "regex": "^/ship\\-scan(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/ship\\-scan(?:/)?$"
+    },
+    {
+      "page": "/speakers",
+      "regex": "^/speakers(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/speakers(?:/)?$"
+    },
+    {
+      "page": "/staff",
+      "regex": "^/staff(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/staff(?:/)?$"
+    },
+    {
+      "page": "/support",
+      "regex": "^/support(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/support(?:/)?$"
+    },
+    {
+      "page": "/support-rate",
+      "regex": "^/support\\-rate(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/support\\-rate(?:/)?$"
+    },
+    {
+      "page": "/track-book",
+      "regex": "^/track\\-book(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/track\\-book(?:/)?$"
+    },
+    {
+      "page": "/track-shipment",
+      "regex": "^/track\\-shipment(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/track\\-shipment(?:/)?$"
+    },
+    {
+      "page": "/verify",
+      "regex": "^/verify(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/verify(?:/)?$"
+    }
+  ],
+  "dataRoutes": [],
+  "rsc": {
+    "header": "rsc",
+    "varyHeader": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch",
+    "prefetchHeader": "next-router-prefetch",
+    "didPostponeHeader": "x-nextjs-postponed",
+    "contentTypeHeader": "text/x-component",
+    "suffix": ".rsc",
+    "prefetchSegmentHeader": "next-router-segment-prefetch",
+    "prefetchSegmentSuffix": ".segment.rsc",
+    "prefetchSegmentDirSuffix": ".segments",
+    "clientParamParsing": false,
+    "dynamicRSCPrerender": false
+  },
+  "rewriteHeaders": {
+    "pathHeader": "x-nextjs-rewritten-path",
+    "queryHeader": "x-nextjs-rewritten-query"
+  }
+}

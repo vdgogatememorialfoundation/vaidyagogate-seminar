@@ -1,0 +1,3 @@
+{
+  "/(site)/verify/page": "app/(site)/verify/page.js"
+}

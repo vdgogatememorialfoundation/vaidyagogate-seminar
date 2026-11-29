@@ -62,7 +62,7 @@ export default function LiveEventsSlider({
 
   if (!ordered.length) {
     return (
-      <div className="rounded-3xl border border-blue-100 bg-white p-6 shadow-lg shadow-[#0F294D]/10">
+      <div className="rounded-3xl border border-border bg-white p-6 shadow-lg shadow-[#0B1F3A]/10">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EFF6FF] px-3 py-1 text-xs font-bold text-burgundy">
           <Sparkles className="h-3.5 w-3.5" /> Upcoming Events
         </span>
@@ -100,12 +100,12 @@ export default function LiveEventsSlider({
 
   return (
     <div
-      className="overflow-hidden rounded-3xl border border-blue-100 bg-white shadow-lg shadow-[#0F294D]/10"
+      className="overflow-hidden rounded-3xl border border-border bg-white shadow-lg shadow-[#0B1F3A]/10"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
       {/* Top dynamic header bar */}
-      <div className="flex items-center justify-between gap-2 border-b border-blue-100 bg-[#0F294D] px-5 py-3 text-white">
+      <div className="flex items-center justify-between gap-2 border-b border-border bg-[#0B1F3A] px-5 py-3 text-white">
         <div className="flex items-center gap-2">
           <span className="h-2 w-2 rounded-full bg-emerald-400" />
           <span className="text-[11px] font-bold uppercase tracking-widest">
@@ -124,7 +124,7 @@ export default function LiveEventsSlider({
               type="button"
               onClick={prev}
               aria-label="Previous event"
-              className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white hover:text-[#0F294D]"
+              className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white hover:text-[#0B1F3A]"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -132,7 +132,7 @@ export default function LiveEventsSlider({
               type="button"
               onClick={next}
               aria-label="Next event"
-              className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white hover:text-[#0F294D]"
+              className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white hover:text-[#0B1F3A]"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
@@ -142,7 +142,7 @@ export default function LiveEventsSlider({
 
       {/* Optional event image */}
       {evImg && (
-        <div className="relative border-b border-blue-100 bg-[#F8FAFC]">
+        <div className="relative border-b border-border bg-[#FBF8F1]">
           <img
             src={resolveMediaUrl(evImg)}
             alt={ev.title || "VGMF Event Banner"}
@@ -162,7 +162,7 @@ export default function LiveEventsSlider({
             {reg.open ? <CheckCircle2 className="h-3.5 w-3.5" /> : <XCircle className="h-3.5 w-3.5" />}
             {reg.label}
           </span>
-          <span className="rounded-full border border-blue-200 bg-[#EFF6FF] px-2.5 py-0.5 text-[11px] font-bold text-burgundy">
+          <span className="rounded-full border border-border bg-[#EFF6FF] px-2.5 py-0.5 text-[11px] font-bold text-burgundy">
             {category}
           </span>
         </div>
@@ -175,7 +175,7 @@ export default function LiveEventsSlider({
           {ev.description || "Official academic programme hosted by Vaidya Gogate Memorial Foundation."}
         </p>
 
-        <div className="mt-4 grid grid-cols-2 gap-3 rounded-2xl border border-slate-100 bg-[#F8FAFC] p-3.5 text-xs">
+        <div className="mt-4 grid grid-cols-2 gap-3 rounded-2xl border border-slate-100 bg-[#FBF8F1] p-3.5 text-xs">
           <div>
             <p className="flex items-center gap-1 text-slate-500">
               <Calendar className="h-3.5 w-3.5 text-burgundy" /> Event Date
@@ -203,7 +203,7 @@ export default function LiveEventsSlider({
               </Link>
               <Link
                 href="/agenda"
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-ink transition hover:border-burgundy hover:text-blue-700"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-ink transition hover:border-burgundy hover:text-burgundy"
               >
                 <Calendar className="h-4 w-4 text-burgundy" /> Event Agenda
               </Link>
@@ -212,7 +212,7 @@ export default function LiveEventsSlider({
             <>
               <Link
                 href="/doctor?tab=videos"
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-ink transition hover:border-burgundy hover:text-blue-700"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-ink transition hover:border-burgundy hover:text-burgundy"
               >
                 <Video className="h-4 w-4 text-burgundy" /> Recordings
               </Link>

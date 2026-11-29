@@ -166,7 +166,7 @@ export default function DoctorCaseSubmissionModule({
 
       {/* Native Case Submission Form & File Uploader */}
       {selectedProg ? (
-        <form onSubmit={handleSubmit} className="rounded-2xl border border-blue-200 bg-white p-6 shadow-sm">
+        <form onSubmit={handleSubmit} className="rounded-2xl border border-border bg-white p-6 shadow-sm">
           <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
             <div>
               <span className="rounded-full bg-[#EFF6FF] px-3 py-0.5 text-[10px] font-bold uppercase text-burgundy">
@@ -207,14 +207,14 @@ export default function DoctorCaseSubmissionModule({
                           required={Boolean(f.required)}
                           value={val}
                           onChange={(e) => setFormValues({ ...formValues, [f.key]: e.target.value })}
-                          className="mt-1 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] p-3 text-xs text-ink outline-none focus:border-burgundy focus:bg-white"
+                          className="mt-1 w-full rounded-xl border border-slate-200 bg-[#FBF8F1] p-3 text-xs text-ink outline-none focus:border-burgundy focus:bg-white"
                         />
                       ) : f.type === "select" && Array.isArray(f.options) ? (
                         <select
                           required={Boolean(f.required)}
                           value={val}
                           onChange={(e) => setFormValues({ ...formValues, [f.key]: e.target.value })}
-                          className="mt-1 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2 text-xs text-ink"
+                          className="mt-1 w-full rounded-xl border border-slate-200 bg-[#FBF8F1] px-3 py-2 text-xs text-ink"
                         >
                           <option value="">— Select —</option>
                           {f.options.map((o: any) => (
@@ -229,7 +229,7 @@ export default function DoctorCaseSubmissionModule({
                           required={Boolean(f.required)}
                           value={val}
                           onChange={(e) => setFormValues({ ...formValues, [f.key]: e.target.value })}
-                          className="mt-1 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2 text-xs text-ink outline-none focus:border-burgundy focus:bg-white"
+                          className="mt-1 w-full rounded-xl border border-slate-200 bg-[#FBF8F1] px-3 py-2 text-xs text-ink outline-none focus:border-burgundy focus:bg-white"
                         />
                       )}
                     </div>
@@ -238,7 +238,7 @@ export default function DoctorCaseSubmissionModule({
               </div>
 
               {/* File Uploader */}
-              <div className="rounded-2xl border border-dashed border-blue-300 bg-[#EFF6FF]/40 p-5">
+              <div className="rounded-2xl border border-dashed border-gold/60 bg-[#EFF6FF]/40 p-5">
                 <p className="text-xs font-bold text-burgundy">
                   {fileFields.length > 0
                     ? fileFields.map((f) => f.label).join(" · ")
@@ -251,7 +251,7 @@ export default function DoctorCaseSubmissionModule({
                   type="file"
                   multiple
                   onChange={(e) => setFiles(Array.from(e.target.files || []))}
-                  className="mt-3 block w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-[#0F294D] file:px-3.5 file:py-2 file:text-xs file:font-bold file:text-white hover:file:bg-[#091B36]"
+                  className="mt-3 block w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-[#0B1F3A] file:px-3.5 file:py-2 file:text-xs file:font-bold file:text-white hover:file:bg-[#081A31]"
                 />
                 {files.length > 0 && (
                   <ul className="mt-2.5 space-y-1 text-xs text-slate-700">
@@ -327,7 +327,7 @@ export default function DoctorCaseSubmissionModule({
         ) : (
           <div className="mt-3 space-y-2.5">
             {caseApps.map((c: any) => (
-              <div key={c.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-100 bg-[#F8FAFC] p-3.5 text-xs">
+              <div key={c.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-100 bg-[#FBF8F1] p-3.5 text-xs">
                 <div>
                   <p className="font-bold text-ink">{c.title || c.case_title || `Case Submission #${c.id}`}</p>
                   <p className="text-slate-500">

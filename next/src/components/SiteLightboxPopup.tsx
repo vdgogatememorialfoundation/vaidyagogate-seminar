@@ -143,7 +143,7 @@ export default function SiteLightboxPopup({ lightbox }: { lightbox?: SiteLightbo
             setIdx(0);
             setOpen(true);
           }}
-          className="fixed bottom-5 left-5 z-40 inline-flex items-center gap-2 rounded-full border border-blue-200 bg-white/95 px-4 py-2.5 text-xs font-bold text-[#0F294D] shadow-lg backdrop-blur-md transition hover:bg-[#0F294D] hover:text-white"
+          className="fixed bottom-5 left-5 z-40 inline-flex items-center gap-2 rounded-full border border-border bg-white/95 px-4 py-2.5 text-xs font-bold text-[#0B1F3A] shadow-lg backdrop-blur-md transition hover:bg-[#0B1F3A] hover:text-white"
         >
           <ImageIcon className="h-4 w-4" />
           Official Flyer
@@ -155,24 +155,24 @@ export default function SiteLightboxPopup({ lightbox }: { lightbox?: SiteLightbo
           role="dialog"
           aria-modal="true"
           aria-label="Official Seminar Flyer"
-          className="fixed inset-0 z-[9999] flex items-center justify-center bg-[#091B36]/80 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-[9999] flex items-center justify-center bg-[#081A31]/80 p-4 backdrop-blur-xs"
           onClick={handleClose}
         >
           <div
-            className="relative max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-blue-100 bg-white shadow-2xl"
+            className="relative max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-border bg-white shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <button
               type="button"
               onClick={handleClose}
               aria-label="Close flyer popup"
-              className="absolute right-3 top-3 z-20 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/95 text-[#0F294D] shadow-md transition hover:bg-[#0F294D] hover:text-white"
+              className="absolute right-3 top-3 z-20 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/95 text-[#0B1F3A] shadow-md transition hover:bg-[#0B1F3A] hover:text-white"
             >
               <X className="h-5 w-5" />
             </button>
 
             {imgUrl && (
-              <div className="relative bg-[#F8FAFC]">
+              <div className="relative bg-[#FBF8F1]">
                 <img
                   src={imgUrl}
                   alt={current.heading || "VGMF Official Seminar Flyer"}
@@ -184,7 +184,7 @@ export default function SiteLightboxPopup({ lightbox }: { lightbox?: SiteLightbo
                       type="button"
                       onClick={() => setIdx((i) => (i - 1 + slides.length) % slides.length)}
                       aria-label="Previous flyer"
-                      className="absolute left-2 top-1/2 -translate-y-1/2 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-[#0F294D] shadow"
+                      className="absolute left-2 top-1/2 -translate-y-1/2 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-[#0B1F3A] shadow"
                     >
                       <ChevronLeft className="h-5 w-5" />
                     </button>
@@ -192,7 +192,7 @@ export default function SiteLightboxPopup({ lightbox }: { lightbox?: SiteLightbo
                       type="button"
                       onClick={() => setIdx((i) => (i + 1) % slides.length)}
                       aria-label="Next flyer"
-                      className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-[#0F294D] shadow"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-[#0B1F3A] shadow"
                     >
                       <ChevronRight className="h-5 w-5" />
                     </button>
@@ -209,7 +209,7 @@ export default function SiteLightboxPopup({ lightbox }: { lightbox?: SiteLightbo
                   {current.ctaText && current.ctaUrl && (
                     <a
                       href={current.ctaUrl}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-[#0F294D] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#091B36]"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#0B1F3A] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#081A31]"
                     >
                       {current.ctaText} <ExternalLink className="h-3.5 w-3.5" />
                     </a>
@@ -217,7 +217,7 @@ export default function SiteLightboxPopup({ lightbox }: { lightbox?: SiteLightbo
                   {current.cta2Text && current.cta2Url && (
                     <a
                       href={current.cta2Url}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-5 py-2.5 text-xs font-bold text-ink hover:border-[#0F294D]"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-5 py-2.5 text-xs font-bold text-ink hover:border-[#0B1F3A]"
                     >
                       {current.cta2Text}
                     </a>

@@ -88,13 +88,13 @@ export default function LiveChatWidget() {
           </div>
 
           {faqs.length > 0 && (
-            <div className="flex gap-1.5 overflow-x-auto border-b border-slate-100 bg-[#F8FAFC] px-3 py-2">
+            <div className="flex gap-1.5 overflow-x-auto border-b border-slate-100 bg-[#FBF8F1] px-3 py-2">
               {faqs.slice(0, 5).map((f: any, i: number) => (
                 <button
                   key={i}
                   type="button"
                   onClick={() => ask(f.question || f.q || f.title)}
-                  className="shrink-0 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:border-burgundy hover:text-blue-700"
+                  className="shrink-0 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:border-burgundy hover:text-burgundy"
                 >
                   {f.question || f.q || f.title}
                 </button>

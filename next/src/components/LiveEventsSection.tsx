@@ -100,8 +100,8 @@ function TimerTile({
     <div
       className={`rounded-lg border px-2.5 py-2 ${
         isFuture
-          ? "border-blue-200 bg-[#EFF6FF]/70"
-          : "border-slate-200/80 bg-[#F8FAFC]"
+          ? "border-border bg-[#EFF6FF]/70"
+          : "border-slate-200/80 bg-[#FBF8F1]"
       }`}
     >
       <div className="flex items-center justify-between gap-1">
@@ -109,7 +109,7 @@ function TimerTile({
           {label}
         </span>
         {isFuture ? (
-          <span className="inline-flex items-center gap-0.5 rounded bg-blue-100 px-1 py-0.5 text-[8px] font-bold uppercase text-blue-800">
+          <span className="inline-flex items-center gap-0.5 rounded bg-gold/15 px-1 py-0.5 text-[8px] font-bold uppercase text-burgundy-dark">
             <Timer className="h-2.5 w-2.5" /> Live
           </span>
         ) : targetMs ? (
@@ -119,7 +119,7 @@ function TimerTile({
         ) : null}
       </div>
       {isFuture && cd ? (
-        <p className="mt-1 font-mono text-xs font-extrabold text-[#0F294D]">
+        <p className="mt-1 font-mono text-xs font-extrabold text-[#0B1F3A]">
           {cd.days}d {cd.hours}h {cd.minutes}m {cd.seconds}s
         </p>
       ) : (
@@ -139,16 +139,16 @@ function EventCompactBox({ ev, nowMs }: { ev: DynamicSeminar; nowMs: number }) {
   let primaryPhase: { label: string; targetMs: number | null; tone: string } = {
     label: "Event Completed",
     targetMs: null,
-    tone: "bg-[#0F294D]",
+    tone: "bg-[#0B1F3A]",
   };
   if (regStartMs && nowMs < regStartMs) {
-    primaryPhase = { label: "Reg. Opens In", targetMs: regStartMs, tone: "bg-[#0F294D]" };
+    primaryPhase = { label: "Reg. Opens In", targetMs: regStartMs, tone: "bg-[#0B1F3A]" };
   } else if (regEndMs && nowMs < regEndMs && reg.open) {
     primaryPhase = { label: "Reg. Ends In", targetMs: regEndMs, tone: "bg-emerald-700" };
   } else if (evStartMs && nowMs < evStartMs) {
-    primaryPhase = { label: "Event Starts In", targetMs: evStartMs, tone: "bg-[#0F294D]" };
+    primaryPhase = { label: "Event Starts In", targetMs: evStartMs, tone: "bg-[#0B1F3A]" };
   } else if (evEndMs && nowMs < evEndMs) {
-    primaryPhase = { label: "Live · Ends In", targetMs: evEndMs, tone: "bg-blue-700" };
+    primaryPhase = { label: "Live · Ends In", targetMs: evEndMs, tone: "bg-burgundy" };
   }
 
   const primaryCd = getCountdown(primaryPhase.targetMs, nowMs);
@@ -158,7 +158,7 @@ function EventCompactBox({ ev, nowMs }: { ev: DynamicSeminar; nowMs: number }) {
   const evImg = ev.hero_image_path || ev.flyer_path || ev.banner_image || "";
 
   return (
-    <article className="flex w-full max-w-md flex-col overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-sm transition hover:border-burgundy/40 hover:shadow-md">
+    <article className="flex w-full max-w-md flex-col overflow-hidden rounded-2xl border border-border bg-white shadow-sm transition hover:border-burgundy/40 hover:shadow-md">
       {/* Compact Top Bar */}
       <div className={`px-4 py-2.5 text-white ${primaryPhase.tone}`}>
         <div className="flex items-center justify-between gap-2">
@@ -166,7 +166,7 @@ function EventCompactBox({ ev, nowMs }: { ev: DynamicSeminar; nowMs: number }) {
             {primaryCd && primaryCd.msLeft > 0 ? (
               <Radio className="h-3 w-3 animate-pulse text-emerald-300" />
             ) : (
-              <Clock className="h-3 w-3 text-blue-200" />
+              <Clock className="h-3 w-3 text-[#E9D9A6]" />
             )}
             {primaryPhase.label}
           </span>
@@ -193,7 +193,7 @@ function EventCompactBox({ ev, nowMs }: { ev: DynamicSeminar; nowMs: number }) {
       </div>
 
       {evImg && (
-        <div className="border-b border-slate-100 bg-[#F8FAFC]">
+        <div className="border-b border-slate-100 bg-[#FBF8F1]">
           <img src={resolveMediaUrl(evImg)} alt={ev.title} className="h-36 w-full object-cover" />
         </div>
       )}
@@ -210,7 +210,7 @@ function EventCompactBox({ ev, nowMs }: { ev: DynamicSeminar; nowMs: number }) {
             {reg.label}
           </span>
           <span className="inline-flex max-w-[175px] items-center gap-1 truncate text-[11px] font-semibold text-slate-500">
-            {isOnline ? <Globe className="h-3 w-3 shrink-0 text-blue-700" /> : <MapPin className="h-3 w-3 shrink-0 text-burgundy" />}
+            {isOnline ? <Globe className="h-3 w-3 shrink-0 text-burgundy" /> : <MapPin className="h-3 w-3 shrink-0 text-burgundy" />}
             <span className="truncate">{isOnline ? "Online" : venue || "In-Person"}</span>
           </span>
         </div>
@@ -242,7 +242,7 @@ function EventCompactBox({ ev, nowMs }: { ev: DynamicSeminar; nowMs: number }) {
               </Link>
               <Link
                 href="/agenda"
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-ink transition hover:border-burgundy hover:text-blue-700"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-ink transition hover:border-burgundy hover:text-burgundy"
               >
                 <Calendar className="h-3.5 w-3.5 text-burgundy" /> Agenda
               </Link>
@@ -251,7 +251,7 @@ function EventCompactBox({ ev, nowMs }: { ev: DynamicSeminar; nowMs: number }) {
             <>
               <Link
                 href="/doctor?tab=videos"
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-ink transition hover:border-burgundy hover:text-blue-700"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-ink transition hover:border-burgundy hover:text-burgundy"
               >
                 <Video className="h-3.5 w-3.5 text-burgundy" /> Recordings
               </Link>
@@ -313,7 +313,7 @@ export default function LiveEventsSection({
   if (!ordered.length) return null;
 
   return (
-    <section id="live-events" className="scroll-mt-28 border-b border-slate-200/80 bg-[#F8FAFC] py-12">
+    <section id="live-events" className="scroll-mt-28 border-b border-slate-200/80 bg-[#FBF8F1] py-12">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -326,7 +326,7 @@ export default function LiveEventsSection({
           </div>
           <Link
             href="/agenda"
-            className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-ink shadow-2xs transition hover:border-burgundy hover:text-blue-700"
+            className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-ink shadow-2xs transition hover:border-burgundy hover:text-burgundy"
           >
             <Calendar className="h-3.5 w-3.5 text-burgundy" /> Full Agenda
           </Link>

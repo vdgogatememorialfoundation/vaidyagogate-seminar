@@ -94,7 +94,7 @@ export default function AdminOnlineSeminarsModule({
                 type="number"
                 value={s.hall.joinEarlyMinutes}
                 onChange={(e) => setS({ ...s, hall: { ...s.hall, joinEarlyMinutes: Number(e.target.value) } })}
-                className="mt-1 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-xl border border-slate-200 bg-[#FBF8F1] px-3 py-2 text-sm"
               />
             </div>
             <div>
@@ -103,7 +103,7 @@ export default function AdminOnlineSeminarsModule({
                 type="number"
                 value={s.hall.maxDirectViewers}
                 onChange={(e) => setS({ ...s, hall: { ...s.hall, maxDirectViewers: Number(e.target.value) } })}
-                className="mt-1 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-xl border border-slate-200 bg-[#FBF8F1] px-3 py-2 text-sm"
               />
             </div>
           </div>
@@ -120,9 +120,9 @@ export default function AdminOnlineSeminarsModule({
             </span>
           </div>
           <div className="mt-4 space-y-2.5">
-            <input placeholder="Zoom Account ID" value={s.zoom.accountId} onChange={(e) => setS({ ...s, zoom: { ...s.zoom, accountId: e.target.value } })} className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2 text-xs" />
-            <input placeholder="Zoom Client ID" value={s.zoom.clientId} onChange={(e) => setS({ ...s, zoom: { ...s.zoom, clientId: e.target.value } })} className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2 text-xs" />
-            <input type="password" placeholder="Zoom Client Secret" value={s.zoom.clientSecret} onChange={(e) => setS({ ...s, zoom: { ...s.zoom, clientSecret: e.target.value } })} className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2 text-xs" />
+            <input placeholder="Zoom Account ID" value={s.zoom.accountId} onChange={(e) => setS({ ...s, zoom: { ...s.zoom, accountId: e.target.value } })} className="w-full rounded-xl border border-slate-200 bg-[#FBF8F1] px-3 py-2 text-xs" />
+            <input placeholder="Zoom Client ID" value={s.zoom.clientId} onChange={(e) => setS({ ...s, zoom: { ...s.zoom, clientId: e.target.value } })} className="w-full rounded-xl border border-slate-200 bg-[#FBF8F1] px-3 py-2 text-xs" />
+            <input type="password" placeholder="Zoom Client Secret" value={s.zoom.clientSecret} onChange={(e) => setS({ ...s, zoom: { ...s.zoom, clientSecret: e.target.value } })} className="w-full rounded-xl border border-slate-200 bg-[#FBF8F1] px-3 py-2 text-xs" />
           </div>
         </div>
 
@@ -135,10 +135,10 @@ export default function AdminOnlineSeminarsModule({
             </span>
           </div>
           <div className="mt-4 space-y-2.5">
-            <input placeholder="Google Workspace Email" value={s.google.email} onChange={(e) => setS({ ...s, google: { ...s.google, email: e.target.value } })} className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2 text-xs" />
-            <input placeholder="Google Client ID" value={s.google.clientId} onChange={(e) => setS({ ...s, google: { ...s.google, clientId: e.target.value } })} className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2 text-xs" />
-            <input type="password" placeholder="Google Client Secret" value={s.google.clientSecret} onChange={(e) => setS({ ...s, google: { ...s.google, clientSecret: e.target.value } })} className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2 text-xs" />
-            <input type="password" placeholder="Google Refresh Token" value={s.google.refreshToken} onChange={(e) => setS({ ...s, google: { ...s.google, refreshToken: e.target.value } })} className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2 text-xs" />
+            <input placeholder="Google Workspace Email" value={s.google.email} onChange={(e) => setS({ ...s, google: { ...s.google, email: e.target.value } })} className="w-full rounded-xl border border-slate-200 bg-[#FBF8F1] px-3 py-2 text-xs" />
+            <input placeholder="Google Client ID" value={s.google.clientId} onChange={(e) => setS({ ...s, google: { ...s.google, clientId: e.target.value } })} className="w-full rounded-xl border border-slate-200 bg-[#FBF8F1] px-3 py-2 text-xs" />
+            <input type="password" placeholder="Google Client Secret" value={s.google.clientSecret} onChange={(e) => setS({ ...s, google: { ...s.google, clientSecret: e.target.value } })} className="w-full rounded-xl border border-slate-200 bg-[#FBF8F1] px-3 py-2 text-xs" />
+            <input type="password" placeholder="Google Refresh Token" value={s.google.refreshToken} onChange={(e) => setS({ ...s, google: { ...s.google, refreshToken: e.target.value } })} className="w-full rounded-xl border border-slate-200 bg-[#FBF8F1] px-3 py-2 text-xs" />
           </div>
         </div>
 
@@ -151,17 +151,17 @@ export default function AdminOnlineSeminarsModule({
             </span>
           </div>
           <div className="mt-4 grid grid-cols-2 gap-2.5">
-            <input placeholder="Zoho DC (in/com)" value={s.zohoWebinar.dc} onChange={(e) => setS({ ...s, zohoWebinar: { ...s.zohoWebinar, dc: e.target.value } })} className="rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2 text-xs" />
-            <input placeholder="Zoho Org ID (zsoid)" value={s.zohoWebinar.zsoid} onChange={(e) => setS({ ...s, zohoWebinar: { ...s.zohoWebinar, zsoid: e.target.value } })} className="rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2 text-xs" />
-            <input placeholder="Zoho Client ID" value={s.zohoWebinar.clientId} onChange={(e) => setS({ ...s, zohoWebinar: { ...s.zohoWebinar, clientId: e.target.value } })} className="col-span-2 rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2 text-xs" />
-            <input type="password" placeholder="Zoho Client Secret" value={s.zohoWebinar.clientSecret} onChange={(e) => setS({ ...s, zohoWebinar: { ...s.zohoWebinar, clientSecret: e.target.value } })} className="col-span-2 rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2 text-xs" />
-            <input placeholder="Backstage Portal ID" value={s.zohoBackstage.portalId} onChange={(e) => setS({ ...s, zohoBackstage: { ...s.zohoBackstage, portalId: e.target.value } })} className="col-span-2 rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2 text-xs" />
+            <input placeholder="Zoho DC (in/com)" value={s.zohoWebinar.dc} onChange={(e) => setS({ ...s, zohoWebinar: { ...s.zohoWebinar, dc: e.target.value } })} className="rounded-xl border border-slate-200 bg-[#FBF8F1] px-3 py-2 text-xs" />
+            <input placeholder="Zoho Org ID (zsoid)" value={s.zohoWebinar.zsoid} onChange={(e) => setS({ ...s, zohoWebinar: { ...s.zohoWebinar, zsoid: e.target.value } })} className="rounded-xl border border-slate-200 bg-[#FBF8F1] px-3 py-2 text-xs" />
+            <input placeholder="Zoho Client ID" value={s.zohoWebinar.clientId} onChange={(e) => setS({ ...s, zohoWebinar: { ...s.zohoWebinar, clientId: e.target.value } })} className="col-span-2 rounded-xl border border-slate-200 bg-[#FBF8F1] px-3 py-2 text-xs" />
+            <input type="password" placeholder="Zoho Client Secret" value={s.zohoWebinar.clientSecret} onChange={(e) => setS({ ...s, zohoWebinar: { ...s.zohoWebinar, clientSecret: e.target.value } })} className="col-span-2 rounded-xl border border-slate-200 bg-[#FBF8F1] px-3 py-2 text-xs" />
+            <input placeholder="Backstage Portal ID" value={s.zohoBackstage.portalId} onChange={(e) => setS({ ...s, zohoBackstage: { ...s.zohoBackstage, portalId: e.target.value } })} className="col-span-2 rounded-xl border border-slate-200 bg-[#FBF8F1] px-3 py-2 text-xs" />
           </div>
         </div>
       </div>
 
       {initialSettings?.oauthRedirect && (
-        <div className="rounded-xl border border-blue-100 bg-[#EFF6FF]/60 px-4 py-3 text-xs text-slate-700">
+        <div className="rounded-xl border border-border bg-[#EFF6FF]/60 px-4 py-3 text-xs text-slate-700">
           <strong className="text-burgundy">OAuth Redirect URI:</strong>{" "}
           <code className="rounded bg-white px-2 py-0.5 font-mono text-[11px]">{initialSettings.oauthRedirect}</code>
         </div>

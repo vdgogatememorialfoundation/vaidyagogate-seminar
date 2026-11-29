@@ -1,0 +1,18 @@
+{
+  "status": 307,
+  "headers": {
+    "location": "/doctor",
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/(site)/layout,_N_T_/(site)/portals/layout,_N_T_/(site)/portals/page,_N_T_/portals"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/!KHNpdGUp/portals/__PAGE__",
+    "/!KHNpdGUp/portals",
+    "/!KHNpdGUp",
+    "/_index",
+    "/_head"
+  ]
+}

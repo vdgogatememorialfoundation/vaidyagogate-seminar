@@ -1,0 +1,16 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/(site)/layout,_N_T_/(site)/delegates/layout,_N_T_/(site)/delegates/page,_N_T_/delegates"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/!KHNpdGUp/delegates/__PAGE__",
+    "/!KHNpdGUp/delegates",
+    "/!KHNpdGUp",
+    "/_index",
+    "/_head"
+  ]
+}

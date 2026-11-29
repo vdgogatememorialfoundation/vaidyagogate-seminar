@@ -3,173 +3,170 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Menu, X, LayoutDashboard, ExternalLink, UserPlus, LogIn } from "lucide-react";
+import { CalendarClock, LayoutDashboard, Menu, UserRound, X } from "lucide-react";
 import { readDoctorUser, type DoctorUser } from "@/lib/seminar-api";
 
 const NAV_LINKS = [
   { href: "/", label: "Home" },
-  { href: "/#about", label: "About Foundation" },
-  { href: "/#gallery", label: "Gallery" },
-  { href: "/#contact", label: "Contact" },
+  { href: "/seminars", label: "Seminars" },
   { href: "/agenda", label: "Agenda" },
+  { href: "/speakers", label: "Speakers" },
+  { href: "/gallery", label: "Gallery" },
   { href: "/delegates", label: "Delegates" },
-  { href: "/verify", label: "Certificate" },
-  { href: "/legal", label: "Legal" },
+  { href: "/verify", label: "Certificates" },
+  { href: "/support", label: "Support" },
+  { href: "/#contact", label: "Contact" },
 ];
 
-const PORTAL_PREFIXES = ["/doctor", "/judge", "/scanner", "/staff", "/support", "/admin"];
+type Maint = { upcoming?: boolean; starts_label?: string; go_live_label?: string };
 
 export default function Navbar() {
-  const pathname = usePathname();
+  const pathname = usePathname() || "/";
   const [open, setOpen] = useState(false);
   const [user, setUser] = useState<DoctorUser | null>(null);
+  const [ticker, setTicker] = useState<string[]>([]);
+  const [maint, setMaint] = useState<Maint | null>(null);
 
   useEffect(() => {
     setUser(readDoctorUser());
+    setOpen(false);
   }, [pathname]);
 
-  if (pathname && PORTAL_PREFIXES.some((p) => pathname === p || pathname.startsWith(p + "/"))) {
-    return null;
-  }
+  useEffect(() => {
+    fetch("/api/public/site-cms")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((cms) => {
+        const list = [
+          ...(Array.isArray(cms?.scrollingAnnouncements) ? cms.scrollingAnnouncements : []),
+          ...(cms?.tickerText ? [cms.tickerText] : []),
+        ]
+          .map((t: unknown) => String(t || "").trim())
+          .filter(Boolean);
+        setTicker(list);
+      })
+      .catch(() => {});
+    fetch("/api/public/maintenance-status")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((m) => m && setMaint(m))
+      .catch(() => {});
+  }, []);
+
+  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
-      <div className="border-b border-[#0F294D] bg-[#0F294D] text-[11px] text-white/90">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-1.5 sm:px-6">
-          <p className="font-medium tracking-wide">
-            Vaidya Gogate Memorial Foundation · National Seminar Portal
+    <div className="sticky top-0 z-40">
+      {maint?.upcoming && maint.starts_label ? (
+        <div className="bg-burgundy text-white">
+          <p className="mx-auto flex max-w-7xl items-center justify-center gap-2 px-4 py-1.5 text-center text-xs font-medium">
+            <CalendarClock className="h-3.5 w-3.5 shrink-0" />
+            Scheduled maintenance from {maint.starts_label}
+            {maint.go_live_label ? ` to ${maint.go_live_label}` : ""}. The portal will be unavailable during this time.
           </p>
-          <div className="hidden items-center gap-4 sm:flex">
-            <a href="https://vaidyagogate.org" className="inline-flex items-center gap-1 transition hover:text-blue-200">
-              Main Foundation <ExternalLink className="h-3 w-3" />
-            </a>
-            <a href="https://autism.vaidyagogate.org" className="transition hover:text-blue-200">
-              Autism Portal
-            </a>
-            <a href="https://fellowship.vaidyagogate.org" className="transition hover:text-blue-200">
-              Fellowship
-            </a>
-          </div>
         </div>
-      </div>
+      ) : null}
+      <header className="border-b border-gold/40 bg-white shadow-[0_8px_24px_rgba(11,31,58,0.06)]">
+        <div className="mx-auto flex h-[78px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
+          <Link href="/" className="flex min-w-0 items-center gap-2 sm:gap-3" aria-label="Vaidya Gogate Memorial Foundation — Seminar home">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/api/branding/logo/file" alt="" className="h-12 w-auto max-w-[150px] shrink-0 object-contain" />
+            <span className="hidden h-10 w-px bg-gold/50 sm:block" aria-hidden />
+            <span className="min-w-0">
+              <span className="block truncate font-serif text-[14px] font-semibold leading-tight text-ink sm:text-base">Vaidya Gogate</span>
+              <span className="block truncate text-[10px] font-medium uppercase tracking-[0.16em] text-gold sm:text-[11px]">National Seminar</span>
+            </span>
+          </Link>
 
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <Link href="/" className="flex shrink-0 items-center gap-2.5">
-          <img
-            src="/api/branding/logo/file"
-            alt="Vaidya Gogate Memorial Foundation"
-            className="h-10 w-10 rounded-xl border border-slate-200 bg-white object-contain p-0.5 shadow-xs"
-          />
-          <div>
-            <p className="font-serif text-sm font-bold leading-tight text-ink sm:text-base">
-              Vaidya Gogate Memorial Foundation
-            </p>
-            <p className="text-[10px] font-semibold uppercase tracking-widest text-gold">
-              National Seminar Portal
-            </p>
-          </div>
-        </Link>
-
-        <nav className="hidden items-center gap-0.5 xl:flex">
-          {NAV_LINKS.map((item) => {
-            const active = pathname === item.href;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`whitespace-nowrap rounded-lg px-2.5 py-2 text-[13px] font-semibold transition ${
-                  active ? "bg-burgundy/10 text-burgundy" : "text-slate-700 hover:bg-slate-100 hover:text-ink"
-                }`}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
-
-        <div className="hidden shrink-0 items-center gap-2 sm:flex">
-          {user ? (
-            <Link
-              href="/doctor"
-              className="inline-flex items-center gap-2 rounded-full bg-burgundy px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-burgundy-dark"
-            >
-              <LayoutDashboard className="h-3.5 w-3.5" />
-              <span>Dr. {user.first_name || "Dashboard"}</span>
-            </Link>
-          ) : (
-            <>
-              <Link
-                href="/login"
-                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-ink transition hover:border-burgundy hover:text-blue-700"
-              >
-                <LogIn className="h-3.5 w-3.5" /> Sign In
-              </Link>
-              <Link
-                href="/login?mode=signup"
-                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-burgundy px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-burgundy-dark"
-              >
-                <UserPlus className="h-3.5 w-3.5" /> Sign Up
-              </Link>
-            </>
-          )}
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setOpen(!open)}
-          aria-label="Toggle menu"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-ink xl:hidden"
-        >
-          {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
-      </div>
-
-      {open && (
-        <div className="border-t border-slate-100 bg-white px-4 pb-5 pt-3 xl:hidden">
-          <div className="grid grid-cols-2 gap-1 sm:grid-cols-4">
+          <nav aria-label="Main navigation" className="hidden items-center gap-5 lg:flex xl:gap-6">
             {NAV_LINKS.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                onClick={() => setOpen(false)}
-                className={`rounded-lg px-3 py-2.5 text-sm font-semibold ${
-                  pathname === item.href ? "bg-burgundy/10 text-burgundy" : "text-slate-700 hover:bg-slate-50"
+                className={`whitespace-nowrap text-[12px] font-medium tracking-wide transition xl:text-[13px] ${
+                  isActive(item.href) ? "text-burgundy" : "text-ink hover:text-burgundy"
                 }`}
               >
                 {item.label}
               </Link>
             ))}
-          </div>
-          <div className="mt-4 flex flex-col gap-2 border-t border-slate-100 pt-4 sm:hidden">
+          </nav>
+
+          <div className="flex shrink-0 items-center gap-2">
             {user ? (
-              <Link
+              <a
                 href="/doctor"
-                onClick={() => setOpen(false)}
-                className="flex items-center justify-center gap-2 rounded-xl bg-burgundy px-4 py-2.5 text-sm font-bold text-white"
+                className="inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-xs font-semibold text-white transition hover:bg-burgundy"
               >
-                <LayoutDashboard className="h-4 w-4" /> Open Doctor Dashboard
-              </Link>
+                <LayoutDashboard className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Dr. {user.first_name || "Dashboard"}</span>
+              </a>
             ) : (
               <>
                 <Link
-                  href="/login"
-                  onClick={() => setOpen(false)}
-                  className="flex items-center justify-center gap-2 rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-bold text-ink"
+                  href="/login?mode=signup"
+                  className="hidden rounded-full bg-ink px-4 py-2 text-xs font-semibold text-white transition hover:bg-burgundy sm:inline-flex"
                 >
-                  <LogIn className="h-4 w-4" /> Sign In
+                  Register
                 </Link>
                 <Link
-                  href="/login?mode=signup"
-                  onClick={() => setOpen(false)}
-                  className="flex items-center justify-center gap-2 rounded-xl bg-burgundy px-4 py-2.5 text-sm font-bold text-white"
+                  href="/login"
+                  aria-label="Sign in"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-full text-ink transition hover:bg-paper hover:text-burgundy"
                 >
-                  <UserPlus className="h-4 w-4" /> Sign Up
+                  <UserRound className="h-5 w-5" />
                 </Link>
               </>
             )}
+            <button
+              type="button"
+              onClick={() => setOpen(!open)}
+              aria-label="Toggle menu"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border text-ink lg:hidden"
+            >
+              {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
+          </div>
+        </div>
+
+        {open && (
+          <div className="border-t border-border bg-white px-4 pb-5 pt-3 lg:hidden">
+            <div className="grid grid-cols-2 gap-1 sm:grid-cols-3">
+              {NAV_LINKS.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`rounded-xl px-3 py-2.5 text-sm font-medium ${
+                    isActive(item.href) ? "bg-paper text-burgundy" : "text-ink hover:bg-paper"
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </div>
+            {!user && (
+              <Link href="/login?mode=signup" className="mt-3 flex items-center justify-center rounded-full bg-ink px-4 py-2.5 text-sm font-semibold text-white">
+                Register
+              </Link>
+            )}
+          </div>
+        )}
+      </header>
+      {ticker.length > 0 && (
+        <div className="overflow-hidden bg-ink py-2 text-[13px] font-medium text-white">
+          <div className="vgmf-marquee-track">
+            {[0, 1].map((copy) => (
+              <div key={copy} className="flex shrink-0 items-center" aria-hidden={copy === 1}>
+                {ticker.map((t, i) => (
+                  <span key={`${copy}-${i}`} className="flex items-center gap-2 px-6">
+                    <span className="rounded bg-white px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-ink">Seminar</span>
+                    {t}
+                    <span className="text-gold">•</span>
+                  </span>
+                ))}
+              </div>
+            ))}
           </div>
         </div>
       )}
-    </header>
+    </div>
   );
 }

@@ -116,9 +116,9 @@ export default function AgendaClient({
   );
 
   return (
-    <main className="min-h-screen bg-[#F8FAFC] pb-20">
+    <main className="min-h-screen bg-[#FBF8F1] pb-20">
       {/* Header */}
-      <section className="border-b border-slate-200/80 bg-gradient-to-br from-white via-[#F8FAFC] to-[#EFF6FF] py-12 text-ink">
+      <section className="border-b border-slate-200/80 bg-gradient-to-br from-white via-[#FBF8F1] to-[#EFF6FF] py-12 text-ink">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-burgundy/20 bg-burgundy/5 px-3.5 py-1 text-xs font-bold uppercase tracking-widest text-burgundy">
             <Sparkles className="h-3.5 w-3.5" /> Official Programme &amp; Schedule
@@ -131,16 +131,16 @@ export default function AgendaClient({
           </p>
 
           {/* Summary pills */}
-          <div className="mt-6 flex flex-wrap gap-3 text-xs font-bold text-[#0F294D]">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-white px-3.5 py-1.5 shadow-2xs">
-              <Calendar className="h-3.5 w-3.5 text-blue-700" /> {dayKeys.length} Programme Days
+          <div className="mt-6 flex flex-wrap gap-3 text-xs font-bold text-[#0B1F3A]">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-white px-3.5 py-1.5 shadow-2xs">
+              <Calendar className="h-3.5 w-3.5 text-burgundy" /> {dayKeys.length} Programme Days
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-white px-3.5 py-1.5 shadow-2xs">
-              <Clock className="h-3.5 w-3.5 text-blue-700" /> {sessions.length} Scheduled Sessions
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-white px-3.5 py-1.5 shadow-2xs">
+              <Clock className="h-3.5 w-3.5 text-burgundy" /> {sessions.length} Scheduled Sessions
             </span>
             {sessions[0]?.location && (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-white px-3.5 py-1.5 shadow-2xs">
-                <MapPin className="h-3.5 w-3.5 text-blue-700" /> {sessions[0].location}
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-white px-3.5 py-1.5 shadow-2xs">
+                <MapPin className="h-3.5 w-3.5 text-burgundy" /> {sessions[0].location}
               </span>
             )}
           </div>
@@ -212,7 +212,7 @@ export default function AgendaClient({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search speaker, workshop, or venue..."
-                className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] py-2.5 pl-10 pr-4 text-sm text-ink outline-none transition focus:border-burgundy focus:bg-white"
+                className="w-full rounded-xl border border-slate-200 bg-[#FBF8F1] py-2.5 pl-10 pr-4 text-sm text-ink outline-none transition focus:border-burgundy focus:bg-white"
               />
             </div>
 
@@ -220,7 +220,7 @@ export default function AgendaClient({
               value={selectedSessionId}
               onChange={(e) => setSelectedSessionId(e.target.value)}
               aria-label="Select a session detail"
-              className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-ink outline-none transition focus:border-burgundy focus:bg-white"
+              className="w-full rounded-xl border border-slate-200 bg-[#FBF8F1] px-3.5 py-2.5 text-sm text-ink outline-none transition focus:border-burgundy focus:bg-white"
             >
               <option value="">Quick jump: Select a session for details…</option>
               {sessions.map((s) => (
@@ -232,9 +232,9 @@ export default function AgendaClient({
           </div>
 
           {pickedSession && (
-            <div className="mt-4 rounded-xl border border-blue-200 bg-[#EFF6FF] p-4">
+            <div className="mt-4 rounded-xl border border-border bg-[#EFF6FF] p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-blue-800">
+                <span className="text-xs font-bold uppercase tracking-wider text-burgundy-dark">
                   {pickedSession.title} · {formatTimeRange(pickedSession.start_time, pickedSession.end_time)}
                 </span>
                 <button
@@ -277,21 +277,21 @@ export default function AgendaClient({
                     <h2 className="mt-2 font-serif text-2xl font-bold text-ink">{group.dayLabel}</h2>
                   </div>
                   {group.location && (
-                    <span className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2 text-xs font-semibold text-slate-700">
+                    <span className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-[#FBF8F1] px-3.5 py-2 text-xs font-semibold text-slate-700">
                       <MapPin className="h-4 w-4 text-burgundy" /> {group.location}
                     </span>
                   )}
                 </div>
 
-                <div className="relative mt-6 space-y-4 before:absolute before:bottom-3 before:left-[15px] before:top-3 before:w-0.5 before:bg-blue-100 sm:before:left-[175px]">
+                <div className="relative mt-6 space-y-4 before:absolute before:bottom-3 before:left-[15px] before:top-3 before:w-0.5 before:bg-gold/15 sm:before:left-[175px]">
                   {group.items.map((item) => {
                     const isBreak = isBreakSession(item.speaker_name);
                     return (
                       <div key={item.id} className="relative flex flex-col gap-2 pl-10 sm:flex-row sm:items-start sm:gap-8 sm:pl-0">
                         {/* Time column */}
                         <div className="shrink-0 sm:w-40 sm:text-right sm:pr-4">
-                          <span className="inline-flex items-center gap-1 rounded-lg bg-[#EFF6FF] px-2.5 py-1 text-xs font-bold text-[#0F294D]">
-                            <Clock className="h-3 w-3 text-blue-700" />
+                          <span className="inline-flex items-center gap-1 rounded-lg bg-[#EFF6FF] px-2.5 py-1 text-xs font-bold text-[#0B1F3A]">
+                            <Clock className="h-3 w-3 text-burgundy" />
                             {formatTimeRange(item.start_time, item.end_time)}
                           </span>
                         </div>
@@ -307,8 +307,8 @@ export default function AgendaClient({
                         <div
                           className={`flex-1 rounded-2xl border p-4 transition ${
                             isBreak
-                              ? "border-slate-200/80 bg-[#F8FAFC]"
-                              : "border-blue-100 bg-white hover:border-burgundy/40 hover:shadow-xs"
+                              ? "border-slate-200/80 bg-[#FBF8F1]"
+                              : "border-border bg-white hover:border-burgundy/40 hover:shadow-xs"
                           }`}
                         >
                           <div className="flex items-start justify-between gap-3">
@@ -325,7 +325,7 @@ export default function AgendaClient({
                                   {item.speaker_name || item.title}
                                 </h3>
                                 {item.speaker_bio && (
-                                  <p className="mt-0.5 text-xs font-medium text-blue-800">{item.speaker_bio}</p>
+                                  <p className="mt-0.5 text-xs font-medium text-burgundy-dark">{item.speaker_bio}</p>
                                 )}
                                 {item.description && (
                                   <p className="mt-1.5 text-sm text-slate-600">{item.description}</p>
@@ -346,7 +346,7 @@ export default function AgendaClient({
           <div className="mt-8 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xs">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-slate-200 bg-[#0F294D] text-xs uppercase tracking-wider text-white">
+                <thead className="border-b border-slate-200 bg-[#0B1F3A] text-xs uppercase tracking-wider text-white">
                   <tr>
                     <th className="px-5 py-3.5 font-bold">Date / Day</th>
                     <th className="px-5 py-3.5 font-bold">Time (IST)</th>

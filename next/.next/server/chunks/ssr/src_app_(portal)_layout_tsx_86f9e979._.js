@@ -1,0 +1,3 @@
+module.exports=[39621,a=>{"use strict";var b=a.i(7997);function c({children:a}){return(0,b.jsxs)("html",{lang:"en",suppressHydrationWarning:!0,children:[(0,b.jsx)("head",{children:(0,b.jsx)("meta",{charSet:"utf-8"})}),(0,b.jsx)("body",{suppressHydrationWarning:!0,children:a})]})}a.s(["default",()=>c,"viewport",0,{width:"device-width",initialScale:1,themeColor:"#8F2D2D"}])}];
+
+//# sourceMappingURL=src_app_%28portal%29_layout_tsx_86f9e979._.js.map

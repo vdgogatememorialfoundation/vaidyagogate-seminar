@@ -121,13 +121,13 @@ export default function AdminRegFormModule({
   return (
     <div className="space-y-5">
       {/* Event Selector & Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-blue-100 bg-[#EFF6FF]/60 p-5 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-[#EFF6FF]/60 p-5 shadow-xs">
         <div className="flex flex-wrap items-center gap-3">
           <label className="text-xs font-bold uppercase tracking-wider text-burgundy">Form Scope:</label>
           <select
             value={selectedId}
             onChange={(e) => setSelectedId(e.target.value)}
-            className="rounded-xl border border-blue-200 bg-white px-3.5 py-2 text-sm font-bold text-ink"
+            className="rounded-xl border border-border bg-white px-3.5 py-2 text-sm font-bold text-ink"
           >
             <option value="">Global Form (Default for all events)</option>
             {seminars.map((s) => (
@@ -136,7 +136,7 @@ export default function AdminRegFormModule({
               </option>
             ))}
           </select>
-          <span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-burgundy border border-blue-200">
+          <span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-burgundy border border-border">
             {fields.length} Fields Loaded
           </span>
         </div>
@@ -178,7 +178,7 @@ export default function AdminRegFormModule({
             value={qualText}
             onChange={(e) => setQualText(e.target.value)}
             placeholder="Practitioner, PG, Practicing Vaidya, PG Student, Faculty, UG Student"
-            className="mt-1.5 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2 text-xs font-medium text-ink"
+            className="mt-1.5 w-full rounded-xl border border-slate-200 bg-[#FBF8F1] px-3.5 py-2 text-xs font-medium text-ink"
           />
         </div>
         <div className="grid grid-cols-2 gap-3 lg:col-span-4">
@@ -188,7 +188,7 @@ export default function AdminRegFormModule({
               type="number"
               value={birthYearMin}
               onChange={(e) => setBirthYearMin(Number(e.target.value))}
-              className="mt-1.5 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2 text-xs"
+              className="mt-1.5 w-full rounded-xl border border-slate-200 bg-[#FBF8F1] px-3 py-2 text-xs"
             />
           </div>
           <div>
@@ -197,7 +197,7 @@ export default function AdminRegFormModule({
               type="number"
               value={birthYearMax}
               onChange={(e) => setBirthYearMax(Number(e.target.value))}
-              className="mt-1.5 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2 text-xs"
+              className="mt-1.5 w-full rounded-xl border border-slate-200 bg-[#FBF8F1] px-3 py-2 text-xs"
             />
           </div>
         </div>
@@ -211,7 +211,7 @@ export default function AdminRegFormModule({
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-xs">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#0F294D] text-[11px] uppercase tracking-wider text-white">
+            <thead className="bg-[#0B1F3A] text-[11px] uppercase tracking-wider text-white">
               <tr>
                 <th className="px-4 py-3 font-bold">Field Key</th>
                 <th className="px-4 py-3 font-bold">Label (Shown to Doctor)</th>
@@ -233,7 +233,7 @@ export default function AdminRegFormModule({
                         next[i] = { ...f, key: e.target.value };
                         setFields(next);
                       }}
-                      className="w-36 rounded-lg border border-slate-200 bg-[#F8FAFC] px-2.5 py-1.5 font-mono text-[11px] font-bold text-burgundy"
+                      className="w-36 rounded-lg border border-slate-200 bg-[#FBF8F1] px-2.5 py-1.5 font-mono text-[11px] font-bold text-burgundy"
                     />
                   </td>
                   <td className="px-4 py-2.5">
@@ -244,7 +244,7 @@ export default function AdminRegFormModule({
                         next[i] = { ...f, label: e.target.value };
                         setFields(next);
                       }}
-                      className="w-full min-w-[180px] rounded-lg border border-slate-200 bg-[#F8FAFC] px-2.5 py-1.5 text-xs font-semibold text-ink"
+                      className="w-full min-w-[180px] rounded-lg border border-slate-200 bg-[#FBF8F1] px-2.5 py-1.5 text-xs font-semibold text-ink"
                     />
                   </td>
                   <td className="px-4 py-2.5">
@@ -255,7 +255,7 @@ export default function AdminRegFormModule({
                         next[i] = { ...f, type: e.target.value };
                         setFields(next);
                       }}
-                      className="rounded-lg border border-slate-200 bg-[#F8FAFC] px-2 py-1.5 text-xs"
+                      className="rounded-lg border border-slate-200 bg-[#FBF8F1] px-2 py-1.5 text-xs"
                     >
                       <option value="text">text</option>
                       <option value="email">email</option>
@@ -276,7 +276,7 @@ export default function AdminRegFormModule({
                         next[i] = { ...f, step: Number(e.target.value) };
                         setFields(next);
                       }}
-                      className="rounded-lg border border-slate-200 bg-[#F8FAFC] px-2 py-1.5 text-xs font-bold"
+                      className="rounded-lg border border-slate-200 bg-[#FBF8F1] px-2 py-1.5 text-xs font-bold"
                     >
                       <option value={1}>Step 1</option>
                       <option value={2}>Step 2</option>
@@ -293,7 +293,7 @@ export default function AdminRegFormModule({
                         next[i] = { ...f, enabled: e.target.checked };
                         setFields(next);
                       }}
-                      className="h-4 w-4 accent-[#0F294D]"
+                      className="h-4 w-4 accent-[#0B1F3A]"
                     />
                   </td>
                   <td className="px-4 py-2.5 text-center">
@@ -305,7 +305,7 @@ export default function AdminRegFormModule({
                         next[i] = { ...f, required: e.target.checked };
                         setFields(next);
                       }}
-                      className="h-4 w-4 accent-[#0F294D]"
+                      className="h-4 w-4 accent-[#0B1F3A]"
                     />
                   </td>
                   <td className="px-4 py-2.5 text-right">

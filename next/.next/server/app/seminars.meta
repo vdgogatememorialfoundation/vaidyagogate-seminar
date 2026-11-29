@@ -1,0 +1,18 @@
+{
+  "status": 307,
+  "headers": {
+    "location": "/",
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/(site)/layout,_N_T_/(site)/seminars/layout,_N_T_/(site)/seminars/page,_N_T_/seminars"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/!KHNpdGUp/seminars/__PAGE__",
+    "/!KHNpdGUp/seminars",
+    "/!KHNpdGUp",
+    "/_index",
+    "/_head"
+  ]
+}
