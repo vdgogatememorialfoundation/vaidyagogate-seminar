@@ -15,7 +15,7 @@ const GROUPS: [string, string[]][] = [
   [BURGUNDY_DARK, ["#115e59", "#134e4a", "#1e40af", "#6d28d9", "#5b21b6", "#3730a3", "#064e3b", "#065f46"]],
   [INK, ["#1e3a8a", "#0c4a6e", "#0b3a63", "#172c6b", "#0f4c81", "#1a237e", "#0f172a", "#111827", "#1e293b", "#1e1b4b", "#1e3a5f"]],
   [INK_SOFT, ["#334155", "#374151"]],
-  [GOLD, ["#22d3ee", "#c9a227", "#a78bfa"]],
+  [GOLD, ["#22d3ee", "#c9a227", "#a78bfa", "#38bdf8", "#7dd3fc"]],
   [BORDER, ["#99f6e4", "#5eead4", "#a5f3fc", "#93c5fd", "#bfdbfe", "#c7d2fe", "#bae6fd", "#e2e8f0", "#e6ecf2"]],
   [BORDER_STRONG, ["#cbd5e1"]],
   [SOFT, ["#ccfbf1", "#dbeafe", "#e0f2fe"]],

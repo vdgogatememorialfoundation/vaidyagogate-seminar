@@ -55,6 +55,8 @@ async function fetchMarketingData(): Promise<{ banners: MarketingBannerSlide[]; 
   }
 }
 
+type TickerItem = { text: string; link?: string; pdf?: string };
+
 export default async function HomePage() {
   const [cmsRaw, semData, marketingData] = await Promise.all([fetchSiteCms(), fetchSeminars(), fetchMarketingData()]);
   const cms: any = cmsRaw || {};
@@ -65,12 +67,25 @@ export default async function HomePage() {
   const galleryGroups = getGalleryGroups(cms);
   const firstGallery = galleryGroups[0];
 
-  const tickerItems: string[] = [
-    ...(Array.isArray(cms.scrollingAnnouncements) ? cms.scrollingAnnouncements.filter(Boolean) : []),
-    ...(cms.tickerText ? [cms.tickerText] : []),
-    ...(Array.isArray(cms.publicNotices) ? cms.publicNotices.map((n: any) => n?.title).filter(Boolean) : []),
-  ];
-  const marqueeList = tickerItems.length > 0 ? tickerItems : ["Vaidya Gogate Memorial Foundation · National Ayurvedic Seminar Portal"];
+  const now = Date.now();
+  const seminarAnnouncements: TickerItem[] = (Array.isArray(cms.scrollingAnnouncements) ? cms.scrollingAnnouncements : [])
+    .filter((x: any) => {
+      if (!x || (typeof x !== "string" && !x.title && !x.body)) return false;
+      if (x.enabled === false || x.enabled === "0") return false;
+      const ex = x.expiresAt || x.expiry;
+      return !(ex && new Date(String(ex)).getTime() < now);
+    })
+    .sort((x: any, y: any) => (Number(y?.priority) || 0) - (Number(x?.priority) || 0))
+    .map((x: any) => (typeof x === "string" ? { text: x } : { text: x.title || x.body, link: x.link, pdf: x.pdf }));
+  const tickerList: TickerItem[] =
+    seminarAnnouncements.length > 0
+      ? seminarAnnouncements
+      : [
+          ...(cms.tickerText ? [{ text: String(cms.tickerText) }] : []),
+          ...(Array.isArray(cms.publicNotices) ? cms.publicNotices : [])
+            .filter((n: any) => n?.title)
+            .map((n: any) => ({ text: String(n.title).trim(), pdf: n.pdf })),
+        ];
 
   const aboutSections = cms.aboutSections || [];
   const faqs = cms.faq || [];
@@ -93,19 +108,39 @@ export default async function HomePage() {
   return (
     <main className="min-h-screen bg-[#FBF8F1]">
       <SiteLightboxPopup lightbox={cms.lightbox} />
-      {/* Moving / Scrolling Announcement Ticker */}
-      <div className="overflow-hidden border-b border-gold/30 bg-ink py-2.5 text-xs font-semibold text-white">
-        <div className="vgmf-marquee-track items-center gap-10">
-          {[...marqueeList, ...marqueeList, ...marqueeList, ...marqueeList].map((msg, i) => (
-            <span key={i} className="inline-flex items-center gap-2 whitespace-nowrap px-4">
-              <span className="rounded bg-white px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-ink">
-                Announcement
-              </span>
-              <span>{msg}</span>
+      {tickerList.length > 0 && (
+        <div className="overflow-hidden border-b border-border bg-gradient-to-r from-[#F7F3EA] to-[#FFFBEB]" aria-label="Seminar announcements">
+          <div className="mx-auto flex max-w-7xl items-center gap-4 px-5 py-2.5">
+            <span className="shrink-0 rounded-lg bg-burgundy px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.1em] text-white">
+              Live
             </span>
-          ))}
+            <div className="flex-1 overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_4%,#000_96%,transparent)]">
+              <div className="vgmf-marquee-track gap-8">
+                {[...tickerList, ...tickerList].map((it, i) => (
+                  <span key={i} className="shrink-0 whitespace-nowrap text-sm font-semibold text-ink" aria-hidden={i >= tickerList.length}>
+                    {it.link ? (
+                      <a href={it.link} className="text-burgundy hover:underline">{it.text}</a>
+                    ) : (
+                      it.text
+                    )}
+                    {it.pdf && (
+                      <a
+                        href={it.pdf.startsWith("/") || it.pdf.startsWith("http") ? it.pdf : `/uploads/${it.pdf}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="ml-2 text-xs font-bold text-burgundy hover:underline"
+                      >
+                        PDF
+                      </a>
+                    )}
+                    <span className="ml-8 text-gold">•</span>
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Official Seminar Banner Slideshow (from /api/public/marketing) */}
       <HeroBannerSlider

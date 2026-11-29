@@ -53,6 +53,7 @@ export default function PortalLoginCard({
         if (portalKey === "doctor") {
           window.localStorage.setItem("doctorUser", JSON.stringify(u));
           window.localStorage.setItem("user", JSON.stringify(u));
+          window.localStorage.setItem("seminar_doctor_user", JSON.stringify({ ...u, login_at: u.login_at || new Date().toISOString() }));
         }
       } catch {}
       onSuccess(u);

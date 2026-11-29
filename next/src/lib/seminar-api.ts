@@ -171,7 +171,7 @@ export function formatSeminarDate(dateStr?: string): string {
 
 export function readDoctorUser(): DoctorUser | null {
   if (typeof window === "undefined") return null;
-  const keys = ["doctorUser", "vgmf_doctor_user", "user"];
+  const keys = ["seminar_doctor_user"];
   for (const k of keys) {
     try {
       const raw = window.localStorage.getItem(k);
@@ -194,12 +194,18 @@ export function saveDoctorUser(user: DoctorUser | null) {
     window.localStorage.removeItem("doctorUser");
     window.localStorage.removeItem("vgmf_doctor_user");
     window.localStorage.removeItem("user");
+    window.localStorage.removeItem("seminar_doctor_user");
     return;
   }
-  const normalized = { ...user, id: Number(user.id || user.user_id) };
+  const normalized = {
+    ...user,
+    id: Number(user.id || user.user_id),
+    login_at: (user as any).login_at || (user as any).last_login_at || new Date().toISOString(),
+  };
   const str = JSON.stringify(normalized);
   window.localStorage.setItem("doctorUser", str);
   window.localStorage.setItem("user", str);
+  window.localStorage.setItem("seminar_doctor_user", str);
 }
 
 export function getSeminarRegistrationState(sem?: Partial<Seminar> | null): {

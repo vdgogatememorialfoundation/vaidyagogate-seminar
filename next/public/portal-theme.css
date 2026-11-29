@@ -62,3 +62,22 @@ html body #auth-overlay button.btn-primary {
   color: #fff !important;
 }
 html body .btn-primary:hover, html body #auth-overlay .btn-primary:hover { background: #6A1F1F !important; }
+
+/* Doctor portal: match the Next.js public site */
+html body .announcements-box {
+  background: #FFFDF8 !important;
+  border: 1px solid #E4D8C4 !important;
+  border-left: 4px solid #B8953A !important;
+  box-shadow: 0 6px 20px -12px rgba(11, 31, 58, 0.25) !important;
+}
+html body .section-title::before {
+  background: linear-gradient(180deg, #8F2D2D, #B8953A) !important;
+}
+html body .top-header {
+  border-bottom: 1px solid #E4D8C4 !important;
+  box-shadow: 0 1px 0 rgba(184, 149, 58, 0.15) !important;
+}
+html body h1, html body h2, html body h3, html body .section-title {
+  font-family: "Fraunces", Georgia, serif !important;
+  letter-spacing: -0.01em;
+}

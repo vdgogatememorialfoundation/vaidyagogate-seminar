@@ -5,7 +5,7 @@ const ORIGIN = process.env.SEMINAR_API_ORIGIN || "http://127.0.0.1:3000";
 const THEME =
   '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>' +
   '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Outfit:wght@400;500;600;700;800&display=swap">' +
-  '<link rel="stylesheet" href="/portal-theme.css?v=5">';
+  '<link rel="stylesheet" href="/portal-theme.css?v=6">';
 
 /**
  * Serves a legacy portal page (admin, doctor, judge, …) from Next.js: the existing server renders it,

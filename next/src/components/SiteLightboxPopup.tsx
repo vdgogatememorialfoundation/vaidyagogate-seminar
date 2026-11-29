@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight, ExternalLink, Image as ImageIcon, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, ExternalLink, X } from "lucide-react";
 import { resolveMediaUrl } from "@/lib/seminar-api";
 
 export interface LightboxSlide {
@@ -50,8 +50,6 @@ function extractSlides(cfg?: SiteLightboxConfig | null): LightboxSlide[] {
   });
 }
 
-const DISMISS_KEY = "vgmf_flyer_popup_dismissed_v2";
-
 export default function SiteLightboxPopup({ lightbox }: { lightbox?: SiteLightboxConfig | null }) {
   const [config, setConfig] = useState<SiteLightboxConfig | null>(lightbox || null);
   const [open, setOpen] = useState(false);
@@ -79,12 +77,7 @@ export default function SiteLightboxPopup({ lightbox }: { lightbox?: SiteLightbo
 
   const slides = extractSlides(config);
 
-  const handleClose = () => {
-    setOpen(false);
-    try {
-      window.sessionStorage.setItem(DISMISS_KEY, "1");
-    } catch {}
-  };
+  const handleClose = () => setOpen(false);
 
   useEffect(() => {
     const onManualOpen = () => {
@@ -99,18 +92,12 @@ export default function SiteLightboxPopup({ lightbox }: { lightbox?: SiteLightbo
 
   useEffect(() => {
     if (!config?.enabled || slides.length === 0) return;
-    const mode = config.showMode || "once_session";
-    if (mode === "once_session") {
-      try {
-        if (window.sessionStorage.getItem(DISMISS_KEY) === "1") return;
-      } catch {}
-    }
     const delay = Math.max(250, Number(config.delaySeconds || 0) * 1000);
     const timer = setTimeout(() => {
       setOpen(true);
     }, delay);
     return () => clearTimeout(timer);
-  }, [config?.enabled, config?.showMode, config?.delaySeconds, slides.length]);
+  }, [config?.enabled, config?.delaySeconds, slides.length]);
 
   useEffect(() => {
     if (!open || slides.length <= 1) return;
@@ -135,21 +122,6 @@ export default function SiteLightboxPopup({ lightbox }: { lightbox?: SiteLightbo
 
   return (
     <>
-      {/* Quick reopen pill when popup is dismissed */}
-      {!open && config?.enabled && (
-        <button
-          type="button"
-          onClick={() => {
-            setIdx(0);
-            setOpen(true);
-          }}
-          className="fixed bottom-5 left-5 z-40 inline-flex items-center gap-2 rounded-full border border-border bg-white/95 px-4 py-2.5 text-xs font-bold text-[#0B1F3A] shadow-lg backdrop-blur-md transition hover:bg-[#0B1F3A] hover:text-white"
-        >
-          <ImageIcon className="h-4 w-4" />
-          Official Flyer
-        </button>
-      )}
-
       {open && (
         <div
           role="dialog"
