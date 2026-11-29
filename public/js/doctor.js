@@ -763,7 +763,14 @@ function resolveDoctorAllowedTabsClient(category, globalRegular, globalVolunteer
     const userMap = parseDoctorModulesMap(userModulesRaw);
     if (!userMap || !Object.keys(userMap).length) return expandDoctorRefundTabAccess(allowed);
     const hasExplicitOff = Object.keys(userMap).some((k) => userMap[k] === false);
-    if (!hasExplicitOff) return expandDoctorRefundTabAccess(modulesMapToAllowedSetClient(userMap));
+    if (!hasExplicitOff) {
+        const userAllowed = modulesMapToAllowedSetClient(userMap);
+        if (allowed === null) return expandDoctorRefundTabAccess(userAllowed);
+        if (!userAllowed) return expandDoctorRefundTabAccess(allowed);
+        const merged = new Set(allowed);
+        userAllowed.forEach((tabId) => merged.add(tabId));
+        return expandDoctorRefundTabAccess(merged);
+    }
     const out = new Set();
     const tabIds = [
         'tab-dashboard',
@@ -780,6 +787,7 @@ function resolveDoctorAllowedTabsClient(category, globalRegular, globalVolunteer
         'tab-receipts',
         'tab-payments',
         'tab-books',
+        'tab-videos',
         'tab-ticket',
         'tab-certificate',
         'tab-reset-pwd'
@@ -803,6 +811,37 @@ function allowedTabsArrayToSet(allowedTabs) {
     if (allowedTabs == null) return null;
     if (!Array.isArray(allowedTabs)) return null;
     return new Set(allowedTabs);
+}
+
+/** Admin-defined sidebar order and nesting (portal_auth_config.doctorPortalMenu). */
+function applyDoctorMenuLayout(menu) {
+    const container = document.querySelector('.sidebar .menu-items');
+    if (!container || !menu) return;
+    const items = Array.from(container.querySelectorAll('.menu-item[data-tab]'));
+    if (!items.length) return;
+    const byTab = new Map(items.map((el) => [el.getAttribute('data-tab'), el]));
+    const parents = menu.parents && typeof menu.parents === 'object' ? menu.parents : {};
+    const order = Array.isArray(menu.order) ? menu.order.filter((id) => byTab.has(id)) : [];
+    items.forEach((el) => {
+        const id = el.getAttribute('data-tab');
+        if (!order.includes(id)) order.push(id);
+    });
+    const tops = order.filter((id) => !parents[id] || !byTab.has(parents[id]));
+    const frag = document.createDocumentFragment();
+    tops.forEach((id) => {
+        const el = byTab.get(id);
+        el.classList.remove('menu-sub');
+        el.removeAttribute('data-menu-parent');
+        frag.appendChild(el);
+        order.filter((c) => parents[c] === id).forEach((c) => {
+            const child = byTab.get(c);
+            child.classList.add('menu-sub');
+            child.setAttribute('data-menu-parent', id);
+            frag.appendChild(child);
+        });
+    });
+    container.appendChild(frag);
+    window.__doctorMenuLayout = { order, parents };
 }
 
 function doctorTabModuleEnabled(tabId) {
@@ -877,6 +916,7 @@ async function loadDoctorPortalModulesGlobal() {
         const data = await res.json();
         if (res.ok) {
             window.__doctorPortalModulesGlobal = data;
+            if (data && data.menu) applyDoctorMenuLayout(data.menu);
             return data;
         }
     } catch (_) {}
@@ -906,6 +946,7 @@ async function refreshDoctorPortalAccess() {
         }
         window.__doctorPortalAllowedTabs = Array.isArray(data.allowedTabs) ? data.allowedTabs : null;
         window.__doctorPortalUseGlobalModules = data.useGlobalModules !== false;
+        if (data.menu) applyDoctorMenuLayout(data.menu);
         window.__doctorPortalModulesGlobal = {
             regular: data.globalRegular || {},
             volunteer: data.globalVolunteer || {}
@@ -3928,6 +3969,7 @@ async function startRegistration(seminarId, opts) {
     document.getElementById('seminars-grid-container').classList.add('hidden');
     document.getElementById('seminars-title').classList.add('hidden');
     document.getElementById('multi-step-form').classList.remove('hidden');
+    if (window.SeatPicker) window.SeatPicker.load(sid, editMode || draftResume ? { readOnly: editMode } : {});
     const tncEl = document.getElementById('reg-tnc-text');
     const cancelEl = document.getElementById('reg-cancel-policy-text');
     const cancelWrap = document.getElementById('reg-cancel-policy-wrap');
@@ -4167,6 +4209,12 @@ function switchTab(tabId, menuEl) {
     }
     if (tabId === 'tab-books' && typeof initDoctorBooksTab === 'function') {
         initDoctorBooksTab();
+    }
+    if (tabId === 'tab-videos' && typeof initDoctorVideosTab === 'function') {
+        initDoctorVideosTab();
+    }
+    if (tabId !== 'tab-videos' && typeof stopDoctorVideoPlayback === 'function') {
+        stopDoctorVideoPlayback();
     }
     if (tabId === 'tab-ticket') {
         loadDoctorEventTickets();
@@ -6967,6 +7015,11 @@ async function saveApplicationDraft() {
         payload.append('userIdString', String(currentUser.user_id_string));
     }
     payload.append('seminarId', String(sid));
+    if (window.SeatPicker && window.SeatPicker.isActive(sid)) {
+        const seatCheck = window.SeatPicker.validateForSubmit();
+        if (!seatCheck.ok) return alert(seatCheck.error);
+        if (seatCheck.seats.length) formDataObj.__seats = seatCheck.seats;
+    }
     payload.append('formData', JSON.stringify(formDataObj));
     const certFile = document.getElementById('reg-cert-file')?.files?.[0];
     if (certFile) {
@@ -8757,6 +8810,7 @@ async function loadDoctorDashboardStats() {
         }
         const d = await res.json();
         set('stat-registered', d.registered_seminars);
+        try { renderDashboardV2(d); } catch (e) { console.error(e); }
         set('stat-paid', d.paid_or_confirmed);
         set('stat-checked', d.checked_in_seminars);
         const chkEl = document.getElementById('stat-checked');
@@ -10574,4 +10628,122 @@ if (document.readyState === 'loading') {
         else if (Notification.permission === 'default') showPrompt(uid);
     }
     if (window.Notification) { window.addEventListener('load', function () { setTimeout(tick, 4000); setInterval(tick, 60000); }); }
+})();
+
+
+/* ---------- Dashboard v2 widgets ---------- */
+function renderDashboardV2(d) {
+    const esc = (v) => String(v == null ? '' : v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const u = currentUser || {};
+    const h = new Date().getHours();
+    const greet = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+    const name = [u.first_name, u.last_name].filter(Boolean).join(' ') || u.email || '';
+    const g = document.getElementById('dv2-greeting'); if (g) g.textContent = greet + ',';
+    const n = document.getElementById('dv2-name'); if (n) n.textContent = /^dr\.?\s/i.test(name) ? name : (name ? 'Dr. ' + name : 'Doctor');
+    const sub = document.getElementById('dv2-sub');
+    if (sub) sub.textContent = [u.user_id_string ? 'Portal ID ' + u.user_id_string : '', u.email || ''].filter(Boolean).join(' · ');
+
+    const nx = document.getElementById('dv2-next');
+    if (nx) {
+        const ev = d.next_event;
+        if (!ev) {
+            nx.innerHTML = '<h3><i class="fas fa-ticket"></i> Your next seminar</h3><p class="dv2-muted">No upcoming seminar yet. Browse the available seminars and register.</p><button type="button" class="btn-primary" onclick="switchTab(\'tab-seminars\')">See available seminars</button>';
+        } else {
+            let when = '';
+            try { when = window.PortalDateTime && window.PortalDateTime.formatSeminarSchedule ? window.PortalDateTime.formatSeminarSchedule(ev) : new Date(ev.event_date).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }); } catch (_) { when = ev.event_date || ''; }
+            const days = Math.ceil((Date.parse(ev.event_date) - Date.now()) / 86400000);
+            const badge = days > 1 ? 'In ' + days + ' days' : days === 1 ? 'Tomorrow' : days === 0 ? 'Today' : 'Ongoing';
+            const st = String(ev.status || '').replace(/_/g, ' ');
+            nx.innerHTML = `<h3><i class="fas fa-ticket"></i> Your next seminar <span class="dv2-badge">${esc(badge)}</span></h3>
+                <p class="dv2-title">${esc(ev.title)}</p>
+                <ul class="dv2-facts">
+                    <li><i class="fas fa-calendar"></i> ${esc(when)}</li>
+                    ${ev.location_text ? `<li><i class="fas fa-location-dot"></i> ${ev.location_url ? `<a href="${esc(ev.location_url)}" target="_blank" rel="noopener">${esc(ev.location_text)}</a>` : esc(ev.location_text)}</li>` : ''}
+                    ${ev.seat_label ? `<li><i class="fas fa-chair"></i> Seat <b>${esc(ev.seat_label)}</b></li>` : ''}
+                    <li><i class="fas fa-circle-info"></i> Application ${esc(ev.application_no || '')} · <span class="dv2-status">${esc(st)}</span></li>
+                </ul>
+                <div class="dv2-hero-actions">
+                    ${ev.ticket_id_string ? `<a class="btn-primary" href="${esc(eticketViewUrl({ ticket_id_string: ev.ticket_id_string }))}" target="_blank" rel="noopener"><i class="fas fa-qrcode"></i> Open e‑ticket</a>` : ''}
+                    <button type="button" class="btn-secondary" onclick="switchTab('tab-applications')">Track application</button>
+                </div>`;
+        }
+    }
+    const ac = document.getElementById('dv2-activity');
+    if (ac) {
+        const rows = Array.isArray(d.recent_activity) ? d.recent_activity : [];
+        if (!rows.length) {
+            ac.innerHTML = '<h3><i class="fas fa-clock-rotate-left"></i> Recent activity</h3><p class="dv2-muted">Your application updates will appear here.</p>';
+        } else {
+            ac.innerHTML = '<h3><i class="fas fa-clock-rotate-left"></i> Recent activity</h3><ol class="dv2-timeline">' + rows.map((r) => {
+                let t = '';
+                try { t = new Date(r.created_at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }); } catch (_) {}
+                return `<li><span class="dv2-dot"></span><div><b>${esc(r.label || r.step_key || 'Update')}</b>${r.seminar_title ? ' · ' + esc(r.seminar_title) : ''}<br><small>${esc(r.message || '')}${r.message ? ' · ' : ''}${esc(t)}</small></div></li>`;
+            }).join('') + '</ol>';
+        }
+    }
+}
+
+
+/* ---------- Sidebar collapse (desktop) + bottom nav (mobile) ---------- */
+(function () {
+    const KEY = 'doctor_nav_collapsed';
+    function setCollapsed(on) {
+        document.body.classList.toggle('doctor-nav-collapsed', !!on);
+        try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (_) {}
+        const btn = document.getElementById('doctor-sidebar-collapse');
+        if (btn) {
+            btn.innerHTML = on ? '<i class="fas fa-angle-double-right"></i>' : '<i class="fas fa-angle-double-left"></i>';
+            btn.title = on ? 'Expand menu' : 'Collapse menu';
+            btn.setAttribute('aria-label', btn.title);
+        }
+        document.querySelectorAll('.sidebar .menu-item[data-tab]').forEach((el) => {
+            if (!el.getAttribute('title')) el.setAttribute('title', (el.textContent || '').trim());
+        });
+    }
+    function syncBottomNav() {
+        const active = document.querySelector('.sidebar .menu-item.active')?.getAttribute('data-tab');
+        document.querySelectorAll('#doctor-bottom-nav button[data-tab]').forEach((b) => {
+            b.classList.toggle('active', b.getAttribute('data-tab') === active);
+        });
+    }
+    function init() {
+        const btn = document.getElementById('doctor-sidebar-collapse');
+        if (btn && btn.dataset.inited !== '1') {
+            btn.dataset.inited = '1';
+            let saved = '0';
+            try { saved = localStorage.getItem(KEY) || '0'; } catch (_) {}
+            setCollapsed(saved === '1');
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                if (window.innerWidth <= 768) { window.closeDoctorMobileNav && window.closeDoctorMobileNav(); return; }
+                setCollapsed(!document.body.classList.contains('doctor-nav-collapsed'));
+            });
+        }
+        const nav = document.getElementById('doctor-bottom-nav');
+        if (nav && nav.dataset.inited !== '1') {
+            nav.dataset.inited = '1';
+            nav.addEventListener('click', (e) => {
+                const b = e.target.closest('button');
+                if (!b) return;
+                e.preventDefault();
+                if (b.dataset.more) {
+                    document.getElementById('doctor-menu-toggle')?.click();
+                    return;
+                }
+                const tab = b.getAttribute('data-tab');
+                const item = document.querySelector('.sidebar .menu-item[data-tab="' + tab + '"]');
+                if (item && !item.hidden) item.click();
+                else if (typeof switchTab === 'function') switchTab(tab, item || null);
+                syncBottomNav();
+            });
+            const sb = document.querySelector('.sidebar .menu-items');
+            if (sb && window.MutationObserver) {
+                new MutationObserver(syncBottomNav).observe(sb, { attributes: true, subtree: true, attributeFilter: ['class'] });
+            }
+            syncBottomNav();
+        }
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
 })();

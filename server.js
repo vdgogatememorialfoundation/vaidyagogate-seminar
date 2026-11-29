@@ -24,6 +24,7 @@ const pincodeLookup = require('./lib/pincode-lookup');
 const countriesList = require('./lib/countries');
 const designatedNotify = require('./lib/designated-notify');
 const ticketHtml = require('./lib/ticket-html');
+const seatMap = require('./lib/seat-map');
 const userNameSync = require('./lib/user-name-sync');
 const ticketAccess = require('./lib/ticket-access');
 const ticketPdfServer = require('./lib/certificate-pdf-server');
@@ -91,6 +92,7 @@ const emailDeliveryFlags = require('./lib/email-delivery-flags');
 const seminarEventOps = require('./lib/seminar-event-ops');
 const seminarAlumniNotify = require('./lib/seminar-alumni-notify');
 const googleMaps = require('./lib/google-maps');
+const onlineSeminar = require('./lib/online-seminar');
 
 function volunteerTicketDeps() {
     return {
@@ -175,7 +177,11 @@ if (DEMO_MODE) {
         };
         next();
     });
-    app.get('/api/public/site-mode', (req, res) => res.json({ mode: 'demo', demo: true }));
+    app.get('/classic-doctor', (req, res) => {
+    res.sendFile(path.join(publicDir, 'doctor.html'));
+});
+
+app.get('/api/public/site-mode', (req, res) => res.json({ mode: 'demo', demo: true }));
 } else {
     app.get('/api/public/site-mode', (req, res) => res.json({ mode: 'live', demo: false }));
 }
@@ -296,6 +302,12 @@ function mountPaymentsRoutes() {
         listDoctorPaymentOptions,
         parsePositiveUserId
     });
+    require('./lib/tookan-field-routes').registerTookanFieldRoutes(app, db);
+    seatMap.ensureSchema(db, () => seatMap.mountRoutes(app, db, {}));
+    require('./lib/video-library').registerVideoLibraryRoutes(app, db, {
+        listDoctorPaymentOptions,
+        parsePositiveUserId
+    });
     require('./lib/staff-portal-routes').registerStaffPortalRoutes(app, db, {
         portalTracking,
         notifEngine,
@@ -309,6 +321,7 @@ function mountPaymentsRoutes() {
 }
 
 function bootstrapApp(done) {
+    onlineSeminar.ensureSchema(db, () => {});
     mountExtendedRoutes();
     mountPaymentsRoutes();
     const r2Storage = require('./lib/r2-storage');
@@ -1014,6 +1027,11 @@ const DEFAULT_PUBLIC_SITE_CMS = {
         email: 'info@vaidyagogate.org',
         phone: '+91 9876543210',
         dateLine: 'National Seminar 2026'
+    },
+    shlokaBar: {
+        enabled: false,
+        intervalSec: 8,
+        lines: []
     },
     hero: {
         eyebrow: 'National CME Congress',
@@ -2351,7 +2369,7 @@ function attachEventsAndDaysToSeminarRows(rows, cb) {
                 s.schedule_dates = seminarDt.seminarDateList(s);
                 s.is_multi_day = s.schedule_dates.length > 1;
             });
-            cb(null, out);
+            onlineSeminar.attachPublicSummary(db, out || [], cb);
         });
     });
 }
@@ -4990,6 +5008,17 @@ app.post('/api/admin/site-cms', (req, res) => {
                 doctorLinks: Array.isArray(f.doctorLinks) ? f.doctorLinks : []
             };
         }
+        if (incoming.shlokaBar && typeof incoming.shlokaBar === 'object') {
+            const sb = incoming.shlokaBar;
+            merged.shlokaBar = {
+                enabled: !!sb.enabled,
+                intervalSec: Math.min(120, Math.max(3, parseInt(sb.intervalSec, 10) || 8)),
+                lines: (Array.isArray(sb.lines) ? sb.lines : String(sb.lines || '').split('\n'))
+                    .map((l) => String(l || '').trim().slice(0, 400))
+                    .filter(Boolean)
+                    .slice(0, 50)
+            };
+        }
         ['topBar', 'hero', 'contact', 'schedulePage'].forEach((k) => {
             if (incoming[k] && typeof incoming[k] === 'object') {
                 merged[k] = { ...(merged[k] || {}), ...incoming[k] };
@@ -5864,6 +5893,8 @@ app.post('/api/applications/submit', requestGuard.registrationSubmitLimit, withC
                     function doInsertRegistration() {
                         const applicationNo = existingDraftAppNo || generateId();
                         const autoRejectDuplicateAndRespond = (dup) => {
+                            const wantedSeats = formData && Array.isArray(formData.__seats) ? formData.__seats.slice(0, 10) : [];
+                            if (formData && formData.__seats) delete formData.__seats;
                             const stored = sanitizeFormDataForStorage(formData || {});
                             const review = {
                                 decision: 'auto_rejected_duplicate',
@@ -5904,6 +5935,9 @@ app.post('/api/applications/submit', requestGuard.registrationSubmitLimit, withC
                             const regStatus = isWaitlistSubmit ? 'waitlisted' : 'submitted';
                             const afterRegInserted = (newId, err3) => {
                                 if (err3) return res.status(500).json({ error: err3.message });
+                                if (newId && Array.isArray(wantedSeats) && wantedSeats.length) {
+                                    seatMap.confirmSeats(db, seminarId, userId, newId, wantedSeats, () => {});
+                                }
                                 userNameSync.syncUserNameFromFormData(db, userId, stored, (nErr) => {
                                     if (nErr) console.warn('[name-sync] submit:', nErr.message);
                                 });
@@ -6780,7 +6814,7 @@ function respondDoctorPortalAccess(res, row) {
         const globalVolunteer = c.doctorPortalModulesVolunteer || {};
         const useGlobalModules = !doctorPortalModules.userHasCustomModules(row.doctor_modules);
         const modulesForResolve = useGlobalModules ? null : row.doctor_modules;
-        const allowedSet = expandRefundTabAccess(
+        const allowedSet = doctorPortalModules.expandRefundTabAccess(
             doctorPortalModules.resolveDoctorAllowedTabs(
                 row.doctor_category,
                 globalRegular,
@@ -6799,6 +6833,7 @@ function respondDoctorPortalAccess(res, row) {
             allowedTabs: doctorPortalModules.allowedSetToTabArray(allowedSet),
             globalRegular,
             globalVolunteer,
+            menu: c.doctorPortalMenu || { order: [], parents: {} },
             tabDefs: doctorPortalModules.TAB_DEFS
         });
     });
@@ -7183,7 +7218,42 @@ app.get('/api/doctor/dashboard-stats/:userId', (req, res) => {
                 } catch (_) {}
             }
             out.certificates = out.participant_certificates + out.volunteer_certificates;
-            res.json(out);
+            const nowIso = new Date().toISOString();
+            db.all(
+                `SELECT r.id AS registration_id, r.application_no, r.status, s.id AS seminar_id, s.title, s.event_date, s.event_end_date,
+                        s.location_text, s.location_url,
+                        (SELECT t.ticket_id_string FROM tickets t JOIN orders o ON o.id = t.order_id
+                          WHERE o.registration_id = r.id ORDER BY t.id ASC LIMIT 1) AS ticket_id_string
+                 FROM registrations r JOIN seminars s ON s.id = r.seminar_id
+                 WHERE r.user_id = ? AND IFNULL(r.status,'') NOT IN ('rejected','cancelled','draft','refunded')
+                   AND COALESCE(s.event_end_date, s.event_date) >= ?
+                 ORDER BY s.event_date ASC LIMIT 1`,
+                [uid, nowIso.slice(0, 10)],
+                (nErr, nRows) => {
+                    const nextEv = !nErr && nRows && nRows[0] ? nRows[0] : null;
+                    const withSeat = (done) => {
+                        if (!nextEv) return done();
+                        seatMap.seatsForRegistration(db, nextEv.registration_id, (sErr, codes) => {
+                            nextEv.seat_label = !sErr && codes && codes.length ? codes.join(', ') : null;
+                            done();
+                        });
+                    };
+                    withSeat(() => {
+                        out.next_event = nextEv;
+                        db.all(
+                            `SELECT l.step_key, l.label, l.message, l.created_at, r.application_no, s.title AS seminar_title
+                             FROM registration_status_log l JOIN registrations r ON r.id = l.registration_id
+                             LEFT JOIN seminars s ON s.id = r.seminar_id
+                             WHERE r.user_id = ? ORDER BY l.created_at DESC LIMIT 8`,
+                            [uid],
+                            (aErr, aRows) => {
+                                out.recent_activity = !aErr && Array.isArray(aRows) ? aRows : [];
+                                res.json(out);
+                            }
+                        );
+                    });
+                }
+            );
         });
     });
     let i = 0;
@@ -8255,6 +8325,309 @@ app.get('/api/scanner/verify', (req, res) => {
 });
 
 // Scanner: seminars with check-in enabled (pick before scanning)
+
+// ==================== VGMF MOBILE EVENT SCANNER API ====================
+app.post('/api/scanner/mobile', (req, res) => {
+    const body = req.body || {};
+    const action = String(body.action || 'events').trim();
+    const ALLOWED_SCANNER_ROLES = new Set(['scanner_portal_user', 'scanner_dashboard_user', 'venue_gate_user', 'co_admin', 'admin']);
+
+    function isScannerAllowedRow(row) {
+        if (!row) return false;
+        const r = String(row.role || '').toLowerCase();
+        const ur = String((typeof userRoles !== 'undefined' && userRoles.effectiveUserRole ? userRoles.effectiveUserRole(row) : row.user_role) || row.user_role || '').toLowerCase();
+        return r === 'admin' || ALLOWED_SCANNER_ROLES.has(ur) || ALLOWED_SCANNER_ROLES.has(r);
+    }
+
+    function formatScannerUser(row) {
+        const ur = String((typeof userRoles !== 'undefined' && userRoles.effectiveUserRole ? userRoles.effectiveUserRole(row) : row.user_role) || row.user_role || row.role || 'scanner_portal_user').toLowerCase();
+        const name = [row.first_name, row.middle_name, row.last_name].filter(Boolean).join(' ').trim() || row.email;
+        return {
+            id: Number(row.id),
+            email: String(row.email || ''),
+            firstName: String(row.first_name || ''),
+            lastName: String(row.last_name || ''),
+            name,
+            phone: String(row.phone || row.whatsapp || ''),
+            role: String(row.role || 'staff'),
+            userRole: ur
+        };
+    }
+
+    function findScannerByEmail(emailRaw, cb) {
+        const em = String(emailRaw || '').trim().toLowerCase();
+        if (!em) return cb(null, null);
+        db.all(
+            `SELECT * FROM users WHERE LOWER(TRIM(email)) = ? AND COALESCE(CAST(is_disabled AS INTEGER), 0) = 0 ORDER BY id ASC`,
+            [em],
+            (err, rows) => {
+                if (err) return cb(err);
+                const list = rows || [];
+                const match = list.find(isScannerAllowedRow) || null;
+                cb(null, match, list[0] || null);
+            }
+        );
+    }
+
+    if (action === 'login') {
+        const email = String(body.email || '').trim().toLowerCase();
+        const password = String(body.password || '');
+        if (!email || !password) return res.status(400).json({ ok: false, error: 'Email and password are required.' });
+        return findScannerByEmail(email, (err, row, anyRow) => {
+            if (err) return res.status(500).json({ ok: false, error: err.message });
+            if (!row) {
+                if (anyRow) return res.status(403).json({ ok: false, error: 'This account does not have Scanner / Event Gate role permission.' });
+                return res.status(401).json({ ok: false, error: 'No scanner account found with this email.' });
+            }
+            if (String(row.password || '') !== password) {
+                return res.status(401).json({ ok: false, error: 'Incorrect password.' });
+            }
+            return res.json({ ok: true, user: formatScannerUser(row) });
+        });
+    }
+
+    if (action === 'send-otp') {
+        const email = String(body.email || '').trim().toLowerCase();
+        if (!email) return res.status(400).json({ ok: false, error: 'Email is required.' });
+        return findScannerByEmail(email, (err, row, anyRow) => {
+            if (err) return res.status(500).json({ ok: false, error: err.message });
+            if (!row) {
+                if (anyRow) return res.status(403).json({ ok: false, error: 'This account does not have Scanner / Event Gate role permission.' });
+                return res.status(404).json({ ok: false, error: 'No scanner account found with this email.' });
+            }
+            authLoginOtp.sendLoginOtpChannel(
+                db,
+                row,
+                'email',
+                (e2, result) => {
+                    if (e2) return res.status(500).json({ ok: false, error: e2.message });
+                    if (!result || !result.ok) {
+                        return res.status(503).json({ ok: false, error: (result && result.error) || 'Could not send OTP email.' });
+                    }
+                    return res.json({
+                        ok: true,
+                        sentTo: result.sentTo || row.email,
+                        ttlMinutes: result.ttlMinutes || 10,
+                        debugCode: result.debugCode || undefined
+                    });
+                },
+                { forceResend: true, channel: 'email', portal: 'scanner' }
+            );
+        });
+    }
+
+    if (action === 'verify-otp') {
+        const email = String(body.email || '').trim().toLowerCase();
+        const code = String(body.code || '').trim();
+        if (!email || !code) return res.status(400).json({ ok: false, error: 'Email and OTP code are required.' });
+        return findScannerByEmail(email, (err, row) => {
+            if (err) return res.status(500).json({ ok: false, error: err.message });
+            if (!row) return res.status(401).json({ ok: false, error: 'No scanner account found with this email.' });
+            const dest = authUsers.loginOtpDestination('email', row) || row.email;
+            otpLib.verifyOtp(
+                db,
+                {
+                    channel: 'email',
+                    destination: dest,
+                    purpose: 'login',
+                    code,
+                    meta: { userId: row.id },
+                    userId: row.id,
+                    seminarId: null
+                },
+                (verr, result) => {
+                    if (verr) return res.status(500).json({ ok: false, error: verr.message });
+                    if (!result || !result.ok) {
+                        return res.status(400).json({ ok: false, error: (result && result.error) || 'Invalid or expired OTP.' });
+                    }
+                    return res.json({ ok: true, user: formatScannerUser(row) });
+                }
+            );
+        });
+    }
+
+    if (action === 'resolve-user') {
+        const email = String(body.email || '').trim().toLowerCase();
+        return findScannerByEmail(email, (err, row) => {
+            if (err) return res.status(500).json({ ok: false, error: err.message });
+            if (row) return res.json({ ok: true, user: formatScannerUser(row) });
+            // Fallback to first active scanner or admin user so unified cross-portal scanner token can scan seamlessly
+            db.get(
+                `SELECT * FROM users WHERE COALESCE(CAST(is_disabled AS INTEGER), 0) = 0 AND (LOWER(COALESCE(role,'')) = 'admin' OR LOWER(COALESCE(user_role,'')) IN ('scanner_portal_user','scanner_dashboard_user','venue_gate_user','co_admin')) ORDER BY CASE WHEN LOWER(COALESCE(user_role,'')) = 'scanner_portal_user' THEN 0 ELSE 1 END, id ASC LIMIT 1`,
+                [],
+                (e2, fallbackRow) => {
+                    if (e2 || !fallbackRow) return res.status(404).json({ ok: false, error: 'No scanner account found.' });
+                    return res.json({ ok: true, user: formatScannerUser(fallbackRow), fallback: true });
+                }
+            );
+        });
+    }
+
+    if (action === 'update-schedule') {
+        const seminarId = parseInt(body.seminarId, 10);
+        if (!Number.isInteger(seminarId) || seminarId < 1) {
+            return res.status(400).json({ ok: false, error: 'Valid seminarId is required.' });
+        }
+        const checkinEnabled = body.checkinEnabled ? 1 : 0;
+        const checkinDate = normalizeCheckinDateForStorage(body.checkinDate);
+        db.run(
+            `UPDATE seminars SET checkin_enabled = ?, checkin_date = ? WHERE id = ?`,
+            [checkinEnabled, checkinDate, seminarId],
+            function (uErr) {
+                if (uErr) return res.status(500).json({ ok: false, error: uErr.message });
+                if (typeof READ_API_CACHE !== 'undefined' && READ_API_CACHE && READ_API_CACHE.clear) {
+                    READ_API_CACHE.clear();
+                }
+                db.get(`SELECT id, title, checkin_date, event_date, checkin_enabled FROM seminars WHERE id = ?`, [seminarId], (gErr, r) => {
+                    if (gErr || !r) return res.json({ ok: true, seminarId, checkinEnabled: !!checkinEnabled, checkinDate });
+                    return res.json({
+                        ok: true,
+                        seminarId: r.id,
+                        checkinEnabled: Number(r.checkin_enabled) === 1 || r.checkin_enabled === true,
+                        checkinDate: normalizeCheckinDateYmd(r.checkin_date) || r.checkin_date || '',
+                        checkinOpenToday: isCheckinOpenForSeminar(r),
+                        todayYmd: localDateYmd()
+                    });
+                });
+            }
+        );
+        return;
+    }
+
+    if (action === 'attendance') {
+        const seminarId = parseInt(body.seminarId, 10);
+        if (!Number.isInteger(seminarId) || seminarId < 1) {
+            return res.status(400).json({ ok: false, error: 'seminarId required' });
+        }
+        db.all(
+            `SELECT DISTINCT r.id AS registration_id, u.first_name, u.middle_name, u.last_name, u.email, u.phone, u.user_id_string,
+                    r.application_no, r.status AS registration_status,
+                    t.ticket_id_string, t.scan_time, COALESCE(t.scan_count, 0) AS scan_count,
+                    CASE WHEN COALESCE(t.is_scanned, 0) = 1 OR LOWER(r.status) = 'checked_in' THEN 1 ELSE 0 END AS checked_in
+             FROM registrations r
+             JOIN users u ON u.id = r.user_id
+             LEFT JOIN orders o ON o.registration_id = r.id AND LOWER(o.status) = 'success'
+             LEFT JOIN tickets t ON t.order_id = o.id
+             WHERE r.seminar_id = ?
+               AND LOWER(r.status) NOT IN ('rejected', 'cancelled', 'draft')
+               AND (t.id IS NOT NULL OR LOWER(r.status) IN ('approved', 'approved_pending_payment', 'e_ticket_issued', 'completed', 'checked_in'))
+             ORDER BY checked_in DESC, t.scan_time DESC, r.id DESC`,
+            [seminarId],
+            (err, rows) => {
+                if (err) return res.status(500).json({ ok: false, error: err.message });
+                const attendees = (rows || []).map((row) => ({
+                    registrationId: Number(row.registration_id),
+                    name: [row.first_name, row.middle_name, row.last_name].filter(Boolean).join(' ').trim() || row.email || 'Participant',
+                    email: String(row.email || ''),
+                    phone: String(row.phone || ''),
+                    userIdString: String(row.user_id_string || ''),
+                    applicationNo: String(row.application_no || ''),
+                    registrationStatus: String(row.registration_status || ''),
+                    ticketId: String(row.ticket_id_string || ''),
+                    scanTime: row.scan_time || null,
+                    scanCount: Number(row.scan_count || 0),
+                    checkedIn: Number(row.checked_in) === 1
+                }));
+                const checkedIn = attendees.filter((a) => a.checkedIn).length;
+                return res.json({
+                    ok: true,
+                    attendees,
+                    total: attendees.length,
+                    checkedIn,
+                    pending: Math.max(0, attendees.length - checkedIn)
+                });
+            }
+        );
+        return;
+    }
+
+    // Default action === 'events': list all active seminars/events with their schedule scanning date & stats
+    db.all(
+        `SELECT id, title, description, checkin_date, event_date, checkin_enabled, capacity, price, COALESCE(cert_scans_required, 1) AS cert_scans_required, is_active
+         FROM seminars
+         WHERE COALESCE(CAST(is_active AS INTEGER), 0) = 1
+         ORDER BY id DESC`,
+        [],
+        (err, rows) => {
+            if (err) return res.status(500).json({ ok: false, error: err.message });
+            const todayYmd = localDateYmd();
+            const attachFn = typeof attachEventsAndDaysToSeminarRows === 'function'
+                ? attachEventsAndDaysToSeminarRows
+                : (list, cb) => cb(null, list);
+            attachFn(rows || [], (eEv, withEv) => {
+                const list = withEv || rows || [];
+                db.all(
+                    `SELECT r.seminar_id AS seminar_id,
+                            COUNT(DISTINCT r.id) AS total_reg,
+                            SUM(CASE WHEN COALESCE(t.is_scanned, 0) = 1 OR LOWER(r.status) = 'checked_in' THEN 1 ELSE 0 END) AS checked_in
+                     FROM registrations r
+                     LEFT JOIN orders o ON o.registration_id = r.id AND LOWER(o.status) = 'success'
+                     LEFT JOIN tickets t ON t.order_id = o.id
+                     WHERE LOWER(r.status) NOT IN ('rejected', 'cancelled', 'draft')
+                       AND (t.id IS NOT NULL OR LOWER(r.status) IN ('approved', 'approved_pending_payment', 'e_ticket_issued', 'completed', 'checked_in'))
+                     GROUP BY r.seminar_id`,
+                    [],
+                    (eStats, statRows) => {
+                        const statMap = new Map();
+                        (statRows || []).forEach((s) => {
+                            statMap.set(Number(s.seminar_id), {
+                                total: Number(s.total_reg || 0),
+                                checkedIn: Number(s.checked_in || 0)
+                            });
+                        });
+                        const events = list.map((r) => {
+                            const checkinYmd = normalizeCheckinDateYmd(r.checkin_date);
+                            const eventYmd = normalizeCheckinDateYmd(r.event_date);
+                            const enabled = Number(r.checkin_enabled) === 1 || r.checkin_enabled === true || r.checkin_enabled === '1';
+                            const openToday = isCheckinOpenForSeminar(r);
+                            const st = statMap.get(Number(r.id)) || { total: 0, checkedIn: 0 };
+                            const subEvents = (r.sub_events || []).map((ev) => ({
+                                id: ev.id,
+                                title: ev.title,
+                                eventDate: ev.eventDate,
+                                checkinDate: ev.checkinDate,
+                                checkinEnabled: ev.checkinEnabled !== false
+                            }));
+                            const days = (r.days || []).map((d) => ({
+                                id: d.id,
+                                title: d.title,
+                                dayDate: d.dayDate,
+                                checkinDate: d.checkinDate || d.dayDate,
+                                checkinEnabled: d.checkinEnabled !== false,
+                                checkinOpenToday: isCheckinOpenForSeminar({
+                                    checkin_enabled: d.checkinEnabled !== false ? 1 : 0,
+                                    checkin_date: d.checkinDate || d.dayDate,
+                                    event_date: d.dayDate
+                                })
+                            }));
+                            return {
+                                id: Number(r.id),
+                                title: String(r.title || ''),
+                                description: String(r.description || ''),
+                                eventDate: eventYmd || String(r.event_date || ''),
+                                checkinDate: checkinYmd || String(r.checkin_date || ''),
+                                checkinEnabled: enabled,
+                                checkinOpenToday: openToday,
+                                todayYmd,
+                                capacity: Number(r.capacity || 0),
+                                price: Number(r.price || 0),
+                                certScansRequired: Number(r.cert_scans_required || 1),
+                                totalAttendees: st.total,
+                                checkedInCount: st.checkedIn,
+                                pendingCount: Math.max(0, st.total - st.checkedIn),
+                                subEvents,
+                                days
+                            };
+                        });
+                        return res.json({ ok: true, todayYmd, events });
+                    }
+                );
+            });
+        }
+    );
+});
+// ==================== END VGMF MOBILE EVENT SCANNER API ====================
+
 app.get('/api/scanner/checkin-seminars', (req, res) => {
     db.all(
         `SELECT id, title, checkin_date, event_date, checkin_enabled
@@ -8594,7 +8967,7 @@ app.post('/api/scanner/mark', (req, res) => {
                 }
 
                 const allowAnyCheckinDate =
-                    process.env.SCANNER_ALLOW_ANY_CHECKIN_DATE === '1' || r === 'admin';
+                    process.env.SCANNER_ALLOW_ANY_CHECKIN_DATE === '1' || (r === 'admin' && req.body && req.body.overrideScheduleDate === true);
                 const openDayYmd = normalizeCheckinDateYmd(row.seminar_checkin_date);
                 const ticketDayYmd = normalizeCheckinDateYmd(row.day_checkin_date);
                 if (ticketDayId && openDayYmd && ticketDayYmd && openDayYmd !== ticketDayYmd) {
@@ -8867,6 +9240,92 @@ app.get('/api/qrcode/:text', async (req, res) => {
 // --- ADMIN APIs ---
 
 // Admin: Create Seminar
+// Auto-ensure event_category column on seminars
+setTimeout(() => {
+    try { db.run("ALTER TABLE seminars ADD COLUMN IF NOT EXISTS event_category TEXT DEFAULT 'National Seminar'", () => {}); } catch (_) {}
+}, 1500);
+
+const DEFAULT_EVENT_CATEGORIES = [
+    'National Seminar',
+    'Workshop',
+    'Online Webinar',
+    'Case Presentation',
+    'CME / Symposium',
+    'Clinical Training',
+    'Public Lecture'
+];
+
+function readEventCategories(cb) {
+    db.get("SELECT value FROM global_settings WHERE key = 'event_categories'", [], (err, row) => {
+        let custom = [];
+        try {
+            if (!err && row && row.value) {
+                const parsed = JSON.parse(row.value);
+                if (Array.isArray(parsed)) custom = parsed.map((s) => String(s || '').trim()).filter(Boolean);
+            }
+        } catch (_) {}
+        const merged = [];
+        const seen = new Set();
+        for (const item of [...DEFAULT_EVENT_CATEGORIES, ...custom]) {
+            const key = item.toLowerCase();
+            if (!seen.has(key)) {
+                seen.add(key);
+                merged.push(item);
+            }
+        }
+        cb(merged, custom);
+    });
+}
+
+app.get('/api/admin/event-categories', (req, res) => {
+    readEventCategories((categories, custom) => res.json({ ok: true, categories, custom }));
+});
+
+app.post('/api/admin/event-categories', (req, res) => {
+    const name = String((req.body && req.body.name) || '').trim().slice(0, 80);
+    if (!name) return res.status(400).json({ error: 'Category name is required' });
+    readEventCategories((categories, custom) => {
+        if (categories.some((x) => x.toLowerCase() === name.toLowerCase())) {
+            return res.json({ ok: true, name, categories });
+        }
+        const nextCustom = [...custom, name];
+        upsertGlobalSetting('event_categories', JSON.stringify(nextCustom), (err) => {
+            if (err) return res.status(500).json({ error: err.message });
+            res.json({ ok: true, name, categories: [...categories, name] });
+        });
+    });
+});
+
+app.delete('/api/admin/event-categories/:name', (req, res) => {
+    const target = decodeURIComponent(String(req.params.name || '')).trim().toLowerCase();
+    readEventCategories((_, custom) => {
+        const nextCustom = custom.filter((x) => x.toLowerCase() !== target);
+        upsertGlobalSetting('event_categories', JSON.stringify(nextCustom), (err) => {
+            if (err) return res.status(500).json({ error: err.message });
+            readEventCategories((categories) => res.json({ ok: true, categories }));
+        });
+    });
+});
+
+// __eventCategoryMiddleware: persist event_category on create/update seminar
+app.use('/api/admin/seminars', (req, res, next) => {
+    if ((req.method === 'POST' || req.method === 'PUT') && req.body && req.body.event_category != null) {
+        const cat = String(req.body.event_category || '').trim().slice(0, 80) || 'National Seminar';
+        const origJson = res.json.bind(res);
+        res.json = function (payload) {
+            try {
+                const m = req.path.match(/^\/(\d+)$/);
+                const sid = (m && Number(m[1])) || (payload && (payload.id || payload.seminarId || (payload.seminar && payload.seminar.id)));
+                if (sid && Number.isFinite(Number(sid))) {
+                    db.run('UPDATE seminars SET event_category = ? WHERE id = ?', [cat, Number(sid)], () => {});
+                }
+            } catch (_) {}
+            return origJson(payload);
+        };
+    }
+    next();
+});
+
 app.post('/api/admin/seminars', (req, res) => {
     const {
         title,
@@ -9004,7 +9463,14 @@ app.post('/api/admin/seminars', (req, res) => {
                         });
                         cacheInvalidatePrefix('api:seminars:');
                         cacheInvalidatePrefix('api:public:announcements');
-                        res.json({ success: true, seminarId: newId });
+                        onlineSeminar.persistFromSeminarBody(db, newId, req.body, (mErr, saved) => {
+                            if (mErr) console.warn('[online-seminar] create:', mErr.message);
+                            res.json({
+                                success: true,
+                                seminarId: newId,
+                                onlineSeminarWarning: (mErr && mErr.message) || (saved && saved.warning) || null
+                            });
+                        });
                     });
                 });
             }
@@ -9192,7 +9658,14 @@ app.put('/api/admin/seminars/:id', (req, res) => {
                         if (!is_active) {
                             removeSeminarScrollingAnnouncement(sid, () => {});
                         }
-                        res.json({ success: true, portalYear: finalPortalYear });
+                        onlineSeminar.persistFromSeminarBody(db, sid, req.body, (mErr, saved) => {
+                            if (mErr) console.warn('[online-seminar] update:', mErr.message);
+                            res.json({
+                                success: true,
+                                portalYear: finalPortalYear,
+                                onlineSeminarWarning: (mErr && mErr.message) || (saved && saved.warning) || null
+                            });
+                        });
                     });
                 });
             }
@@ -11016,6 +11489,37 @@ app.post('/api/admin/certificates/:id/toggle', (req, res) => {
     );
 });
 
+function publicCertificateVerify(req, res, rawId) {
+    if (!certVerify.allowPublicCertificateLookup(req.ip)) {
+        res.setHeader('Cache-Control', 'no-store');
+        return res.status(429).json({
+            ok: false,
+            valid: false,
+            status: 'rate_limited',
+            error: 'Too many lookups. Try again in a minute.'
+        });
+    }
+    certVerify.lookupCertificateByPublicId(db, rawId, (err, out) => {
+        if (err) return res.status(500).json({ ok: false, valid: false, error: 'Certificate lookup failed.' });
+        res.setHeader('Cache-Control', 'no-store');
+        res.status(out && out.status === 'invalid_id' ? 400 : 200).json(out);
+    });
+}
+
+app.get(['/developers/certificate-api', '/developers/certificate-api/'], (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.sendFile(path.join(publicDir, 'developers', 'certificate-api.html'));
+});
+
+// Certificate id check for the foundation's main website. No login and no email code.
+app.get('/api/public/certificates/verify', (req, res) => {
+    publicCertificateVerify(req, res, req.query.id || req.query.certificateId || '');
+});
+
+app.get('/api/public/certificates/verify/:certificateId', (req, res) => {
+    publicCertificateVerify(req, res, req.params.certificateId);
+});
+
 // Public certificate verification (enabled per seminar after event ends)
 app.get('/api/public/certificate-verify/seminars', (req, res) => {
     certVerify.listPublicVerifySeminars(db, (err, list) => {
@@ -11707,6 +12211,9 @@ app.post('/api/admin/portal-auth-config', (req, res) => {
             if (!Object.prototype.hasOwnProperty.call(config, 'doctorPortalModulesVolunteer')) {
                 merged.doctorPortalModulesVolunteer = existing.doctorPortalModulesVolunteer || {};
             }
+            if (!Object.prototype.hasOwnProperty.call(config, 'doctorPortalMenu')) {
+                merged.doctorPortalMenu = existing.doctorPortalMenu || { order: [], parents: {} };
+            }
             const finishSave = () => {
                 upsertGlobalSetting(portalAuthPolicy.KEY, JSON.stringify(merged), (err) => {
                     if (err) return res.status(500).json({ error: err.message });
@@ -11718,7 +12225,9 @@ app.post('/api/admin/portal-auth-config', (req, res) => {
             if (req.body && req.body.resetAllDoctorModuleOverrides) {
                 db.run(
                     `UPDATE users SET doctor_modules = NULL
-                     WHERE LOWER(TRIM(COALESCE(user_role, ''))) = 'doctor'`,
+                     WHERE LOWER(TRIM(COALESCE(user_role, ''))) = 'doctor'
+                        OR LOWER(TRIM(COALESCE(role, ''))) = 'doctor'
+                        OR LOWER(TRIM(COALESCE(doctor_category, ''))) = 'volunteer'`,
                     [],
                     (clrErr) => {
                         if (clrErr) return res.status(500).json({ error: clrErr.message });
@@ -13771,6 +14280,7 @@ app.get('/api/public/doctor-portal-modules', (req, res) => {
         res.json({
             regular: c.doctorPortalModulesRegular || {},
             volunteer: c.doctorPortalModulesVolunteer || {},
+            menu: c.doctorPortalMenu || { order: [], parents: {} },
             tabDefs: doctorPortalModules.TAB_DEFS
         });
     });
@@ -16543,11 +17053,22 @@ app.post('/api/admin/case-judge-marking-reminder-config', (req, res) => {
     });
 });
 
+onlineSeminar.registerOnlineSeminarRoutes(app, {
+    db,
+    assertAdminPortalActor,
+    publicDir
+});
+
 app.use((err, req, res, next) => {
     if (res.headersSent) return next(err);
     console.error('[express] unhandled error:', err && err.message ? err.message : err);
     res.status(500).json({ error: 'Internal server error' });
 });
+
+try { require('./lib/vgmf-ingest').install({ app, db, portal: 'seminar' }); } catch (e) { console.warn('[vgmf-ingest]', e && e.message); }
+
+
+try { require('./lib/vgmf-sso').mount(app, db, { portal: 'seminar' }); } catch (e) { console.warn('[vgmf-sso]', e && e.message); }
 
 module.exports = app;
 
@@ -16558,7 +17079,7 @@ if (require.main === module) {
             process.exit(1);
         }
         bootstrapApp(() => {
-            app.listen(PORT, () => {
+            const httpServer = app.listen(PORT, () => {
                 console.log(`Server is running on http://localhost:${PORT}`);
                 console.log('[routes] Case presentation APIs: /api/admin/case/programs, /api/case/programs');
                 renderKeepalive.startRenderKeepalive();
@@ -16567,6 +17088,12 @@ if (require.main === module) {
                 } catch (e) {
                     console.warn('[gmail-inbound] start failed:', e.message);
                 }
+                try {
+                    require('./lib/rider-live-socket').attach(httpServer, db);
+                } catch (e) {
+                    console.warn('[rider-live] start failed:', e.message);
+                }
+                try { onlineSeminar.attachHall(httpServer, { db }); } catch (hallErr) { console.warn('[online-seminar] hall:', hallErr.message); }
             });
         });
     });

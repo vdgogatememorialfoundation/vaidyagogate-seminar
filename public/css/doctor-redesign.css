@@ -1,0 +1,1054 @@
+/* ==========================================================================
+   Vaidya Gogate Memorial Foundation — Fresh & Bright Executive Portal (v3)
+   Airy Light Clinical Palette: Pure White + Soft Sky/Mint Canvas + Crisp Teal
+   Zero dark blocks. Covers Dashboard + all inner portal pages.
+   ========================================================================== */
+
+body.doctor-professional,
+body[data-portal-theme="doctor"],
+body.portal-bright {
+    --vg-primary: #0d9488;
+    --vg-primary-dark: #0f766e;
+    --vg-primary-soft: #f0fdfa;
+    --vg-primary-border: #99f6e4;
+    --vg-sky-soft: #eff6ff;
+    --vg-sky: #0284c7;
+    --vg-gold: #d97706;
+    --vg-gold-soft: #fffbeb;
+    --vg-canvas: #f6f9fc;
+    --vg-surface: #ffffff;
+    --vg-ink: #0f172a;
+    --vg-ink-2: #334155;
+    --vg-muted: #64748b;
+    --vg-line: #e2e8f0;
+    --vg-line-soft: #f1f5f9;
+    --vg-ok: #059669;
+    --vg-ok-soft: #ecfdf5;
+    --vg-warn: #d97706;
+    --vg-warn-soft: #fffbeb;
+    --vg-danger: #e11d48;
+    --vg-danger-soft: #fff1f2;
+    --vg-shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+    --vg-shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+    --vg-shadow-md: 0 10px 26px -6px rgba(13, 148, 136, 0.12), 0 4px 10px -4px rgba(15, 23, 42, 0.05);
+
+    --dp-accent: var(--vg-primary);
+    --dp-accent-dark: var(--vg-primary-dark);
+    --dp-button: var(--vg-primary);
+    --dp-button-dark: var(--vg-primary-dark);
+    --dp-ink: var(--vg-ink);
+    --dp-muted: var(--vg-muted);
+    --dp-line: var(--vg-line);
+    --dp-surface: var(--vg-surface);
+    --dp-page: var(--vg-canvas);
+    --doctor-primary: var(--vg-primary);
+    --doctor-primary-dark: var(--vg-primary-dark);
+    --doctor-accent: var(--vg-primary);
+    --doctor-bg: var(--vg-canvas);
+    --doctor-text: var(--vg-ink);
+
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif !important;
+    background: var(--vg-canvas) !important;
+    color: var(--vg-ink) !important;
+    -webkit-font-smoothing: antialiased;
+}
+
+body.doctor-professional a,
+body.doctor-professional button,
+body.doctor-professional .card,
+body.doctor-professional .stat-card,
+body.doctor-professional .menu-item,
+body.doctor-professional .dv-seminar-card,
+body.doctor-professional input,
+body.doctor-professional select,
+body.doctor-professional textarea,
+body[data-portal-theme="doctor"] a,
+body[data-portal-theme="doctor"] button,
+body[data-portal-theme="doctor"] .card,
+body[data-portal-theme="doctor"] .stat-card,
+body[data-portal-theme="doctor"] .menu-item {
+    transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, color 0.16s ease, transform 0.16s ease !important;
+}
+
+/* ---------- Bright Airy Sign-In Screen ---------- */
+body.doctor-professional #auth-overlay,
+body[data-portal-theme="doctor"] #auth-overlay {
+    background: radial-gradient(circle at top right, rgba(13, 148, 136, 0.10), transparent 45%),
+                radial-gradient(circle at bottom left, rgba(2, 132, 199, 0.08), transparent 48%),
+                #f6f9fc !important;
+}
+body.doctor-professional .doctor-auth-card,
+body[data-portal-theme="doctor"] .doctor-auth-card {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 20px !important;
+    padding: 34px 32px !important;
+    box-shadow: 0 18px 44px rgba(15, 23, 42, 0.08) !important;
+}
+body.doctor-professional #doctor-auth-title,
+body[data-portal-theme="doctor"] #doctor-auth-title {
+    color: #0f172a !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.025em !important;
+}
+
+/* ---------- Fresh Crisp White Sidebar ---------- */
+body.doctor-professional .sidebar,
+body[data-portal-theme="doctor"] .sidebar {
+    width: 268px !important;
+    background: #ffffff !important;
+    color: var(--vg-ink) !important;
+    border-right: 1px solid #e6ecf2 !important;
+    box-shadow: 2px 0 16px rgba(15, 23, 42, 0.03) !important;
+}
+body.doctor-professional .sidebar-header,
+body[data-portal-theme="doctor"] .sidebar-header {
+    padding: 22px 20px 18px !important;
+    border-bottom: 1px solid #f1f5f9 !important;
+    background: linear-gradient(180deg, #f0fdfa 0%, #ffffff 100%) !important;
+}
+body.doctor-professional .sidebar-header h2,
+body[data-portal-theme="doctor"] .sidebar-header h2 {
+    font-size: 1.06rem !important;
+    font-weight: 800 !important;
+    color: #0f172a !important;
+    letter-spacing: -0.02em !important;
+}
+body.doctor-professional .sidebar-header p,
+body[data-portal-theme="doctor"] .sidebar-header p {
+    font-size: 0.68rem !important;
+    font-weight: 700 !important;
+    color: #0d9488 !important;
+    letter-spacing: 0.11em !important;
+    margin-top: 3px !important;
+}
+body.doctor-professional .doctor-sidebar-photo,
+body[data-portal-theme="doctor"] .doctor-sidebar-photo {
+    width: 64px !important;
+    height: 64px !important;
+    border: 2.5px solid #5eead4 !important;
+    box-shadow: 0 4px 12px rgba(13, 148, 136, 0.16) !important;
+}
+body.doctor-professional .sidebar-collapse-btn,
+body[data-portal-theme="doctor"] .sidebar-collapse-btn {
+    color: #475569 !important;
+    border: 1px solid #e2e8f0 !important;
+    background: #ffffff !important;
+}
+body.doctor-professional .sidebar-collapse-btn:hover,
+body[data-portal-theme="doctor"] .sidebar-collapse-btn:hover {
+    color: #0d9488 !important;
+    background: #f0fdfa !important;
+    border-color: #99f6e4 !important;
+}
+body.doctor-professional .menu-items,
+body[data-portal-theme="doctor"] .menu-items {
+    padding: 10px 12px 28px !important;
+    gap: 2px !important;
+}
+body.doctor-professional .vg-nav-group,
+body[data-portal-theme="doctor"] .vg-nav-group {
+    font-size: 0.65rem !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.1em !important;
+    color: #94a3b8 !important;
+    padding: 14px 12px 5px !important;
+    user-select: none;
+}
+body.doctor-professional .vg-nav-group:first-child,
+body[data-portal-theme="doctor"] .vg-nav-group:first-child {
+    padding-top: 4px !important;
+}
+body.doctor-professional .menu-item,
+body[data-portal-theme="doctor"] .menu-item {
+    margin: 0 !important;
+    padding: 9px 12px !important;
+    border-radius: 10px !important;
+    border-left: 3px solid transparent !important;
+    font-size: 0.83rem !important;
+    font-weight: 600 !important;
+    color: #334155 !important;
+    gap: 11px !important;
+    background: transparent !important;
+}
+body.doctor-professional .menu-item i,
+body[data-portal-theme="doctor"] .menu-item i {
+    width: 18px !important;
+    font-size: 0.86rem !important;
+    color: #64748b !important;
+}
+body.doctor-professional .menu-item:hover,
+body[data-portal-theme="doctor"] .menu-item:hover {
+    background: #f1f5f9 !important;
+    color: #0f172a !important;
+}
+body.doctor-professional .menu-item:hover i,
+body[data-portal-theme="doctor"] .menu-item:hover i {
+    color: #0d9488 !important;
+}
+body.doctor-professional .menu-item.active,
+body[data-portal-theme="doctor"] .menu-item.active {
+    background: #f0fdfa !important;
+    color: #0f766e !important;
+    border-left-color: #0d9488 !important;
+    font-weight: 700 !important;
+    box-shadow: inset 0 0 0 1px #ccfbf1 !important;
+}
+body.doctor-professional .menu-item.active i,
+body[data-portal-theme="doctor"] .menu-item.active i {
+    color: #0d9488 !important;
+}
+
+/* ---------- Crisp Bright Top Header ---------- */
+body.doctor-professional .top-header,
+body[data-portal-theme="doctor"] .top-header {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 20 !important;
+    background: rgba(255, 255, 255, 0.94) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    border-bottom: 1px solid #e6ecf2 !important;
+    padding: 12px 28px !important;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03) !important;
+}
+body.doctor-professional .header-title,
+body[data-portal-theme="doctor"] .header-title {
+    font-size: 0.95rem !important;
+    font-weight: 800 !important;
+    color: #0f172a !important;
+    letter-spacing: -0.02em !important;
+}
+body.doctor-professional .hi-user,
+body[data-portal-theme="doctor"] .hi-user {
+    font-weight: 700 !important;
+    font-size: 0.86rem !important;
+    color: #0f172a !important;
+}
+body.doctor-professional .user-id,
+body[data-portal-theme="doctor"] .user-id {
+    background: #f0fdfa !important;
+    color: #0f766e !important;
+    border: 1px solid #99f6e4 !important;
+    border-radius: 999px !important;
+    padding: 3px 10px !important;
+    font-size: 0.72rem !important;
+    font-weight: 700 !important;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important;
+}
+body.doctor-professional .portal-login-time,
+body[data-portal-theme="doctor"] .portal-login-time {
+    color: #64748b !important;
+    font-size: 0.74rem !important;
+}
+body.doctor-professional .doctor-header-photo,
+body[data-portal-theme="doctor"] .doctor-header-photo {
+    width: 36px !important;
+    height: 36px !important;
+    border: 2px solid #99f6e4 !important;
+}
+body.doctor-professional .header-link,
+body[data-portal-theme="doctor"] .header-link {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 6px 12px !important;
+    border-radius: 8px !important;
+    border: 1px solid #e2e8f0 !important;
+    background: #ffffff !important;
+    color: #334155 !important;
+    font-size: 0.79rem !important;
+    font-weight: 600 !important;
+    text-decoration: none !important;
+}
+body.doctor-professional .header-link:hover,
+body[data-portal-theme="doctor"] .header-link:hover {
+    background: #f0fdfa !important;
+    border-color: #99f6e4 !important;
+    color: #0f766e !important;
+}
+body.doctor-professional .logout-btn,
+body.doctor-professional .btn-logout,
+body[data-portal-theme="doctor"] .logout-btn,
+body[data-portal-theme="doctor"] .btn-logout {
+    border-radius: 8px !important;
+    padding: 6px 13px !important;
+    font-size: 0.79rem !important;
+    font-weight: 600 !important;
+    background: #fff1f2 !important;
+    color: #e11d48 !important;
+    border: 1px solid #fecdd3 !important;
+}
+body.doctor-professional .logout-btn:hover,
+body.doctor-professional .btn-logout:hover,
+body[data-portal-theme="doctor"] .logout-btn:hover,
+body[data-portal-theme="doctor"] .btn-logout:hover {
+    background: #e11d48 !important;
+    color: #ffffff !important;
+    border-color: #e11d48 !important;
+}
+
+/* ---------- Airy Workspace & Page Titles ---------- */
+body.doctor-professional .content-area,
+body.doctor-professional .tab-content,
+body[data-portal-theme="doctor"] .content-area,
+body[data-portal-theme="doctor"] .tab-content {
+    background: var(--vg-canvas) !important;
+    padding: 26px 32px 56px !important;
+    max-width: 1380px !important;
+    width: 100% !important;
+    margin: 0 auto !important;
+}
+body.doctor-professional .section-title,
+body[data-portal-theme="doctor"] .section-title {
+    font-size: 1.48rem !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.025em !important;
+    color: #0f172a !important;
+    border-bottom: 1px solid #e6ecf2 !important;
+    padding-bottom: 12px !important;
+    margin-bottom: 18px !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+}
+body.doctor-professional .section-title::before,
+body[data-portal-theme="doctor"] .section-title::before {
+    content: "";
+    display: inline-block;
+    width: 5px;
+    height: 22px;
+    border-radius: 99px;
+    background: linear-gradient(180deg, #0d9488 0%, #38bdf8 100%);
+    flex-shrink: 0;
+}
+body.doctor-professional .tab-pane > p[style*="margin:-10px"],
+body.doctor-professional .tab-pane > p.vl-intro,
+body[data-portal-theme="doctor"] .tab-pane > p[style*="margin:-10px"] {
+    margin: -8px 0 20px 0 !important;
+    font-size: 0.88rem !important;
+    color: #64748b !important;
+    line-height: 1.55 !important;
+}
+
+/* ---------- Updates / Notice Bar ---------- */
+body.doctor-professional .doctor-updates,
+body.doctor-professional .announcements-box,
+body.doctor-professional .notification-bar,
+body[data-portal-theme="doctor"] .doctor-updates,
+body[data-portal-theme="doctor"] .announcements-box,
+body[data-portal-theme="doctor"] .notification-bar {
+    background: linear-gradient(90deg, #fffbeb 0%, #ffffff 100%) !important;
+    border: 1px solid #fde68a !important;
+    border-left: 4px solid #f59e0b !important;
+    border-radius: 14px !important;
+    padding: 13px 18px !important;
+    box-shadow: var(--vg-shadow-xs) !important;
+    margin-bottom: 20px !important;
+    font-size: 0.86rem !important;
+    color: #0f172a !important;
+}
+
+/* ---------- Fresh Bright Hero Welcome Card (NO Dark Background!) ---------- */
+body.doctor-professional .dv2-hero,
+body[data-portal-theme="doctor"] .dv2-hero {
+    background: linear-gradient(135deg, #ffffff 0%, #f0fdfa 55%, #e0f2fe 100%) !important;
+    color: #0f172a !important;
+    border: 1px solid #bae6fd !important;
+    border-radius: 18px !important;
+    padding: 26px 30px !important;
+    margin-bottom: 22px !important;
+    box-shadow: 0 8px 24px -8px rgba(13, 148, 136, 0.14) !important;
+    position: relative !important;
+    overflow: hidden !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: wrap !important;
+    gap: 18px !important;
+}
+body.doctor-professional .dv2-hero::after,
+body[data-portal-theme="doctor"] .dv2-hero::after {
+    content: "";
+    position: absolute;
+    right: -40px;
+    top: -60px;
+    width: 240px;
+    height: 240px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(20, 184, 166, 0.16) 0%, transparent 70%);
+    pointer-events: none;
+}
+body.doctor-professional .dv2-kicker,
+body[data-portal-theme="doctor"] .dv2-kicker {
+    color: #0d9488 !important;
+    font-size: 0.74rem !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.11em !important;
+    margin-bottom: 4px !important;
+}
+body.doctor-professional .dv2-name,
+body[data-portal-theme="doctor"] .dv2-name {
+    color: #0f172a !important;
+    font-size: 1.65rem !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.025em !important;
+    margin: 0 !important;
+}
+body.doctor-professional .dv2-sub,
+body[data-portal-theme="doctor"] .dv2-sub {
+    color: #475569 !important;
+    font-size: 0.85rem !important;
+    margin-top: 6px !important;
+    font-variant-numeric: tabular-nums !important;
+}
+body.doctor-professional .dv2-hero-actions,
+body[data-portal-theme="doctor"] .dv2-hero-actions {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+    position: relative !important;
+    z-index: 1 !important;
+}
+body.doctor-professional .dv2-hero .btn-primary,
+body[data-portal-theme="doctor"] .dv2-hero .btn-primary {
+    background: #0d9488 !important;
+    color: #ffffff !important;
+    border: 1px solid #0d9488 !important;
+    border-radius: 10px !important;
+    padding: 10px 18px !important;
+    font-weight: 700 !important;
+    box-shadow: 0 4px 12px rgba(13, 148, 136, 0.22) !important;
+}
+body.doctor-professional .dv2-hero .btn-primary:hover,
+body[data-portal-theme="doctor"] .dv2-hero .btn-primary:hover {
+    background: #0f766e !important;
+    transform: translateY(-1px) !important;
+}
+body.doctor-professional .dv2-hero .btn-secondary,
+body[data-portal-theme="doctor"] .dv2-hero .btn-secondary {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 10px !important;
+    padding: 10px 18px !important;
+    font-weight: 600 !important;
+    box-shadow: var(--vg-shadow-xs) !important;
+}
+body.doctor-professional .dv2-hero .btn-secondary:hover,
+body[data-portal-theme="doctor"] .dv2-hero .btn-secondary:hover {
+    background: #f8fafc !important;
+    border-color: #0d9488 !important;
+    color: #0f766e !important;
+}
+
+/* ---------- Cards Across Dashboard & All Inner Pages ---------- */
+body.doctor-professional .dv2-grid,
+body[data-portal-theme="doctor"] .dv2-grid {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)) !important;
+    gap: 18px !important;
+    margin-bottom: 20px !important;
+}
+body.doctor-professional .card,
+body[data-portal-theme="doctor"] .card {
+    background: #ffffff !important;
+    border: 1px solid #e6ecf2 !important;
+    border-radius: 16px !important;
+    padding: 22px 24px !important;
+    box-shadow: var(--vg-shadow-sm) !important;
+    color: #0f172a !important;
+}
+body.doctor-professional .card:hover,
+body[data-portal-theme="doctor"] .card:hover {
+    box-shadow: var(--vg-shadow-md) !important;
+}
+body.doctor-professional .card h3,
+body[data-portal-theme="doctor"] .card h3 {
+    font-size: 0.98rem !important;
+    font-weight: 700 !important;
+    color: #0f172a !important;
+    letter-spacing: -0.015em !important;
+    margin-bottom: 14px !important;
+    padding-bottom: 10px !important;
+    border-bottom: 1px solid #f1f5f9 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 9px !important;
+}
+body.doctor-professional .card h3 i,
+body[data-portal-theme="doctor"] .card h3 i {
+    color: #0d9488 !important;
+    font-size: 0.94rem !important;
+}
+
+/* Recent Activity Timeline */
+body.doctor-professional .dv2-timeline,
+body[data-portal-theme="doctor"] .dv2-timeline {
+    list-style: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+body.doctor-professional .dv2-timeline li,
+body[data-portal-theme="doctor"] .dv2-timeline li {
+    padding: 10px 0 !important;
+    border-bottom: 1px solid #f1f5f9 !important;
+}
+body.doctor-professional .dv2-timeline li:last-child,
+body[data-portal-theme="doctor"] .dv2-timeline li:last-child {
+    border-bottom: none !important;
+}
+body.doctor-professional .dv2-dot,
+body[data-portal-theme="doctor"] .dv2-dot {
+    background: #0d9488 !important;
+    box-shadow: 0 0 0 4px #ccfbf1 !important;
+}
+
+/* ---------- Fresh 4-Column KPI Stat Cards ---------- */
+body.doctor-professional .stat-grid,
+body.doctor-professional .dv2-stats,
+body[data-portal-theme="doctor"] .stat-grid,
+body[data-portal-theme="doctor"] .dv2-stats {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 14px !important;
+    margin-bottom: 22px !important;
+}
+body.doctor-professional .stat-card,
+body[data-portal-theme="doctor"] .stat-card {
+    background: #ffffff !important;
+    border: 1px solid #e6ecf2 !important;
+    border-top: 3px solid #0d9488 !important;
+    border-radius: 14px !important;
+    padding: 18px 18px 16px !important;
+    box-shadow: var(--vg-shadow-xs) !important;
+    cursor: pointer !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+}
+body.doctor-professional .stat-card:hover,
+body[data-portal-theme="doctor"] .stat-card:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: var(--vg-shadow-md) !important;
+    border-color: #99f6e4 !important;
+}
+body.doctor-professional .stat-card i,
+body[data-portal-theme="doctor"] .stat-card i {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 36px !important;
+    height: 36px !important;
+    border-radius: 10px !important;
+    background: #f0fdfa !important;
+    color: #0d9488 !important;
+    font-size: 0.92rem !important;
+    margin-bottom: 10px !important;
+}
+body.doctor-professional .stat-card h4,
+body.doctor-professional .stat-value,
+body[data-portal-theme="doctor"] .stat-card h4,
+body[data-portal-theme="doctor"] .stat-value {
+    font-size: 1.8rem !important;
+    font-weight: 800 !important;
+    color: #0f172a !important;
+    letter-spacing: -0.03em !important;
+    line-height: 1.1 !important;
+    font-variant-numeric: tabular-nums !important;
+    margin: 0 0 4px 0 !important;
+}
+body.doctor-professional .stat-card p,
+body.doctor-professional .stat-label,
+body[data-portal-theme="doctor"] .stat-card p,
+body[data-portal-theme="doctor"] .stat-label {
+    font-size: 0.77rem !important;
+    font-weight: 600 !important;
+    color: #64748b !important;
+    margin: 0 !important;
+}
+
+/* ---------- Quick Actions Bar ---------- */
+body.doctor-professional .dv2-quick,
+body[data-portal-theme="doctor"] .dv2-quick {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)) !important;
+    gap: 10px !important;
+}
+body.doctor-professional .dv2-quick button,
+body.doctor-professional .dv2-quick a,
+body[data-portal-theme="doctor"] .dv2-quick button,
+body[data-portal-theme="doctor"] .dv2-quick a {
+    background: #ffffff !important;
+    border: 1px solid #e6ecf2 !important;
+    border-radius: 12px !important;
+    padding: 11px 14px !important;
+    font-size: 0.82rem !important;
+    font-weight: 600 !important;
+    color: #0f172a !important;
+    box-shadow: var(--vg-shadow-xs) !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 9px !important;
+    text-align: left !important;
+}
+body.doctor-professional .dv2-quick button:hover,
+body.doctor-professional .dv2-quick a:hover,
+body[data-portal-theme="doctor"] .dv2-quick button:hover,
+body[data-portal-theme="doctor"] .dv2-quick a:hover {
+    background: #f0fdfa !important;
+    border-color: #5eead4 !important;
+    color: #0f766e !important;
+    transform: translateY(-1px) !important;
+}
+body.doctor-professional .dv2-quick i,
+body[data-portal-theme="doctor"] .dv2-quick i {
+    color: #0d9488 !important;
+}
+
+/* ---------- Inner Pages: Profile, Seminars, Certificates, Tickets ---------- */
+body.doctor-professional #tab-profile #profile-form,
+body[data-portal-theme="doctor"] #tab-profile #profile-form {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)) !important;
+    gap: 14px 18px !important;
+}
+body.doctor-professional #tab-profile #profile-form .form-group,
+body[data-portal-theme="doctor"] #tab-profile #profile-form .form-group {
+    margin-bottom: 0 !important;
+}
+body.doctor-professional #tab-certificate .card,
+body[data-portal-theme="doctor"] #tab-certificate .card {
+    border-top: 3px solid #f59e0b !important;
+}
+body.doctor-professional #tab-ticket #tickets-container,
+body[data-portal-theme="doctor"] #tab-ticket #tickets-container {
+    border-top: 3px solid #0d9488 !important;
+}
+body.doctor-professional .dv-seminar-card,
+body[data-portal-theme="doctor"] .dv-seminar-card {
+    background: #ffffff !important;
+    border: 1px solid #e6ecf2 !important;
+    border-radius: 16px !important;
+    box-shadow: var(--vg-shadow-sm) !important;
+    overflow: hidden !important;
+}
+body.doctor-professional .dv-seminar-card:hover,
+body[data-portal-theme="doctor"] .dv-seminar-card:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: var(--vg-shadow-md) !important;
+    border-color: #99f6e4 !important;
+}
+
+/* ---------- Clean Bright Tables Across All Inner Pages ---------- */
+body.doctor-professional table,
+body.doctor-professional .data-table,
+body[data-portal-theme="doctor"] table,
+body[data-portal-theme="doctor"] .data-table {
+    width: 100% !important;
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+    background: #ffffff !important;
+    border: 1px solid #e6ecf2 !important;
+    border-radius: 14px !important;
+    overflow: hidden !important;
+    font-size: 0.84rem !important;
+}
+body.doctor-professional table thead th,
+body.doctor-professional .data-table thead th,
+body[data-portal-theme="doctor"] table thead th,
+body[data-portal-theme="doctor"] .data-table thead th {
+    background: #f8fafc !important;
+    color: #475569 !important;
+    font-size: 0.7rem !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.06em !important;
+    padding: 12px 15px !important;
+    border-bottom: 1px solid #e6ecf2 !important;
+    text-align: left !important;
+    white-space: nowrap !important;
+}
+body.doctor-professional table tbody td,
+body.doctor-professional .data-table tbody td,
+body[data-portal-theme="doctor"] table tbody td,
+body[data-portal-theme="doctor"] .data-table tbody td {
+    padding: 13px 15px !important;
+    border-bottom: 1px solid #f1f5f9 !important;
+    color: #0f172a !important;
+    vertical-align: middle !important;
+    font-variant-numeric: tabular-nums !important;
+}
+body.doctor-professional table tbody tr:last-child td,
+body.doctor-professional .data-table tbody tr:last-child td,
+body[data-portal-theme="doctor"] table tbody tr:last-child td,
+body[data-portal-theme="doctor"] .data-table tbody tr:last-child td {
+    border-bottom: none !important;
+}
+body.doctor-professional table tbody tr:hover td,
+body.doctor-professional .data-table tbody tr:hover td,
+body[data-portal-theme="doctor"] table tbody tr:hover td,
+body[data-portal-theme="doctor"] .data-table tbody tr:hover td {
+    background: #f8fafc !important;
+}
+
+/* ---------- Inputs, Selects, Textareas ---------- */
+body.doctor-professional input[type="text"],
+body.doctor-professional input[type="email"],
+body.doctor-professional input[type="tel"],
+body.doctor-professional input[type="number"],
+body.doctor-professional input[type="password"],
+body.doctor-professional input[type="date"],
+body.doctor-professional input[type="search"],
+body.doctor-professional select,
+body.doctor-professional textarea,
+body[data-portal-theme="doctor"] input[type="text"],
+body[data-portal-theme="doctor"] input[type="email"],
+body[data-portal-theme="doctor"] input[type="tel"],
+body[data-portal-theme="doctor"] input[type="number"],
+body[data-portal-theme="doctor"] input[type="password"],
+body[data-portal-theme="doctor"] input[type="date"],
+body[data-portal-theme="doctor"] input[type="search"],
+body[data-portal-theme="doctor"] select,
+body[data-portal-theme="doctor"] textarea {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 10px !important;
+    padding: 10px 13px !important;
+    font-size: 0.87rem !important;
+    color: #0f172a !important;
+    font-family: inherit !important;
+}
+body.doctor-professional input:focus,
+body.doctor-professional select:focus,
+body.doctor-professional textarea:focus,
+body[data-portal-theme="doctor"] input:focus,
+body[data-portal-theme="doctor"] select:focus,
+body[data-portal-theme="doctor"] textarea:focus {
+    outline: none !important;
+    border-color: #0d9488 !important;
+    box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.14) !important;
+}
+body.doctor-professional label,
+body[data-portal-theme="doctor"] label {
+    font-size: 0.78rem !important;
+    font-weight: 700 !important;
+    color: #334155 !important;
+    margin-bottom: 5px !important;
+}
+
+/* ---------- Buttons & Status Badges ---------- */
+body.doctor-professional .btn-primary,
+body.doctor-professional button.btn-primary,
+body.doctor-professional a.btn-primary,
+body[data-portal-theme="doctor"] .btn-primary,
+body[data-portal-theme="doctor"] button.btn-primary,
+body[data-portal-theme="doctor"] a.btn-primary {
+    background: #0d9488 !important;
+    color: #ffffff !important;
+    border: 1px solid #0d9488 !important;
+    border-radius: 10px !important;
+    padding: 9px 16px !important;
+    font-weight: 600 !important;
+    font-size: 0.84rem !important;
+    box-shadow: 0 2px 6px rgba(13, 148, 136, 0.2) !important;
+}
+body.doctor-professional .btn-primary:hover,
+body.doctor-professional button.btn-primary:hover,
+body.doctor-professional a.btn-primary:hover,
+body[data-portal-theme="doctor"] .btn-primary:hover,
+body[data-portal-theme="doctor"] button.btn-primary:hover,
+body[data-portal-theme="doctor"] a.btn-primary:hover {
+    background: #0f766e !important;
+    border-color: #0f766e !important;
+}
+body.doctor-professional .btn-secondary,
+body.doctor-professional .btn-outline,
+body[data-portal-theme="doctor"] .btn-secondary,
+body[data-portal-theme="doctor"] .btn-outline {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 10px !important;
+    padding: 9px 16px !important;
+    font-weight: 600 !important;
+    font-size: 0.84rem !important;
+}
+body.doctor-professional .btn-secondary:hover,
+body.doctor-professional .btn-outline:hover,
+body[data-portal-theme="doctor"] .btn-secondary:hover,
+body[data-portal-theme="doctor"] .btn-outline:hover {
+    background: #f0fdfa !important;
+    border-color: #5eead4 !important;
+    color: #0f766e !important;
+}
+body.doctor-professional .btn-success,
+body[data-portal-theme="doctor"] .btn-success {
+    background: #059669 !important;
+    border-color: #059669 !important;
+    border-radius: 10px !important;
+    padding: 9px 16px !important;
+}
+body.doctor-professional .btn-danger,
+body[data-portal-theme="doctor"] .btn-danger {
+    background: #e11d48 !important;
+    border-color: #e11d48 !important;
+    border-radius: 10px !important;
+    padding: 9px 16px !important;
+}
+body.doctor-professional .dv-chip,
+body.doctor-professional .dv2-badge,
+body.doctor-professional .badge,
+body.doctor-professional .status-badge,
+body[data-portal-theme="doctor"] .dv-chip,
+body[data-portal-theme="doctor"] .badge,
+body[data-portal-theme="doctor"] .status-badge {
+    border-radius: 999px !important;
+    font-weight: 700 !important;
+    font-size: 0.71rem !important;
+    padding: 4px 10px !important;
+}
+
+/* ---------- Tracking Timelines ---------- */
+body.doctor-professional .fk-track,
+body[data-portal-theme="doctor"] .fk-track {
+    background: #ffffff !important;
+    border: 1px solid #e6ecf2 !important;
+    border-radius: 14px !important;
+    box-shadow: var(--vg-shadow-sm) !important;
+}
+body.doctor-professional .fk-tl-track-fill,
+body.doctor-professional .vtrk-progress-bar,
+body[data-portal-theme="doctor"] .fk-tl-track-fill,
+body[data-portal-theme="doctor"] .vtrk-progress-bar {
+    background: linear-gradient(90deg, #0d9488 0%, #38bdf8 100%) !important;
+}
+body.doctor-professional .fk-tl-dot.done,
+body.doctor-professional .vtrk-step-circle.done,
+body[data-portal-theme="doctor"] .fk-tl-dot.done,
+body[data-portal-theme="doctor"] .vtrk-step-circle.done {
+    background: #0d9488 !important;
+    border-color: #0d9488 !important;
+}
+
+/* ---------- Responsive Breakpoints ---------- */
+@media (max-width: 1120px) {
+    body.doctor-professional .stat-grid,
+    body.doctor-professional .dv2-stats,
+    body[data-portal-theme="doctor"] .stat-grid,
+    body[data-portal-theme="doctor"] .dv2-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+}
+@media (max-width: 900px) {
+    body.doctor-professional .content-area,
+    body.doctor-professional .tab-content,
+    body[data-portal-theme="doctor"] .content-area,
+    body[data-portal-theme="doctor"] .tab-content {
+        padding: 16px 14px 84px !important;
+    }
+    body.doctor-professional .top-header,
+    body[data-portal-theme="doctor"] .top-header {
+        padding: 10px 14px !important;
+    }
+    body.doctor-professional .dv2-hero,
+    body[data-portal-theme="doctor"] .dv2-hero {
+        padding: 20px 18px !important;
+    }
+    body.doctor-professional .dv2-name,
+    body[data-portal-theme="doctor"] .dv2-name {
+        font-size: 1.32rem !important;
+    }
+    body.doctor-professional .dv2-grid,
+    body[data-portal-theme="doctor"] .dv2-grid {
+        grid-template-columns: 1fr !important;
+    }
+    body.doctor-professional .card,
+    body[data-portal-theme="doctor"] .card {
+        padding: 16px !important;
+    }
+}
+
+
+/* ---------- v4 Override: Non-sliding, Slim Compact Header & No Sidebar Group Headers ---------- */
+body.doctor-professional .vg-nav-group,
+body[data-portal-theme="doctor"] .vg-nav-group {
+    display: none !important;
+}
+body.doctor-professional .top-header,
+body[data-portal-theme="doctor"] .top-header {
+    position: static !important;
+    top: auto !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: #ffffff !important;
+    padding: 6px 20px !important;
+    min-height: 44px !important;
+    gap: 8px !important;
+    box-shadow: none !important;
+    border-bottom: 1px solid #e6ecf2 !important;
+}
+body.doctor-professional .top-header .header-title,
+body[data-portal-theme="doctor"] .top-header .header-title {
+    font-size: 0.86rem !important;
+    line-height: 1.2 !important;
+}
+body.doctor-professional .top-header .user-info,
+body[data-portal-theme="doctor"] .top-header .user-info {
+    gap: 10px !important;
+}
+body.doctor-professional .top-header .doctor-header-photo,
+body[data-portal-theme="doctor"] .top-header .doctor-header-photo {
+    width: 30px !important;
+    height: 30px !important;
+}
+body.doctor-professional .top-header .hi-user,
+body[data-portal-theme="doctor"] .top-header .hi-user {
+    font-size: 0.8rem !important;
+    line-height: 1.15 !important;
+}
+body.doctor-professional .top-header .user-id,
+body[data-portal-theme="doctor"] .top-header .user-id {
+    padding: 2px 8px !important;
+    font-size: 0.69rem !important;
+}
+body.doctor-professional .top-header .portal-login-time,
+body[data-portal-theme="doctor"] .top-header .portal-login-time {
+    font-size: 0.7rem !important;
+}
+body.doctor-professional .top-header .header-link,
+body.doctor-professional .top-header .logout-btn,
+body.doctor-professional .top-header .btn-logout,
+body[data-portal-theme="doctor"] .top-header .header-link,
+body[data-portal-theme="doctor"] .top-header .logout-btn,
+body[data-portal-theme="doctor"] .top-header .btn-logout {
+    padding: 4px 10px !important;
+    font-size: 0.75rem !important;
+    border-radius: 7px !important;
+}
+
+
+/* ---------- v5 Override: Clean Collapsed Icon-Only Sidebar (zero peeking text) ---------- */
+@media (min-width: 769px) {
+    body.doctor-professional.doctor-nav-collapsed .sidebar,
+    body.doctor-nav-collapsed .sidebar {
+        width: 72px !important;
+        min-width: 72px !important;
+        max-width: 72px !important;
+        overflow-x: hidden !important;
+    }
+    body.doctor-professional.doctor-nav-collapsed .sidebar-header,
+    body.doctor-nav-collapsed .sidebar-header {
+        padding: 50px 8px 12px !important;
+        text-align: center !important;
+    }
+    body.doctor-professional.doctor-nav-collapsed .sidebar-header h2,
+    body.doctor-professional.doctor-nav-collapsed .sidebar-header p,
+    body.doctor-professional.doctor-nav-collapsed .sidebar-header [data-site-logo],
+    body.doctor-professional.doctor-nav-collapsed .doctor-sidebar-photo-wrap,
+    body.doctor-nav-collapsed .sidebar-header h2,
+    body.doctor-nav-collapsed .sidebar-header p,
+    body.doctor-nav-collapsed .sidebar-header [data-site-logo],
+    body.doctor-nav-collapsed .doctor-sidebar-photo-wrap {
+        display: none !important;
+    }
+    body.doctor-professional.doctor-nav-collapsed .menu-items,
+    body.doctor-nav-collapsed .menu-items {
+        padding: 10px 8px 24px !important;
+    }
+    body.doctor-professional.doctor-nav-collapsed .menu-item,
+    body.doctor-nav-collapsed .menu-item {
+        font-size: 0 !important;
+        line-height: 0 !important;
+        gap: 0 !important;
+        justify-content: center !important;
+        padding: 11px 0 !important;
+        margin: 2px 0 !important;
+        border-left-width: 0 !important;
+        overflow: hidden !important;
+    }
+    body.doctor-professional.doctor-nav-collapsed .menu-item > span,
+    body.doctor-professional.doctor-nav-collapsed .menu-item > :not(i),
+    body.doctor-nav-collapsed .menu-item > span,
+    body.doctor-nav-collapsed .menu-item > :not(i) {
+        display: none !important;
+    }
+    body.doctor-professional.doctor-nav-collapsed .menu-item i,
+    body.doctor-nav-collapsed .menu-item i {
+        font-size: 1.05rem !important;
+        line-height: 1 !important;
+        width: auto !important;
+        margin: 0 !important;
+    }
+}
+
+
+/* ---------- v6 Override: High-Contrast Bright Seminar Videos Feed & Player ---------- */
+body.doctor-professional #tab-videos .vl-player,
+body.doctor-professional .vl-player {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 16px !important;
+    padding: 16px 18px !important;
+    color: #0f172a !important;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06) !important;
+}
+body.doctor-professional .vl-player-head h3 {
+    color: #0f172a !important;
+    font-weight: 800 !important;
+    font-size: 1.05rem !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+body.doctor-professional .vl-player-msg {
+    color: #0f766e !important;
+    font-weight: 600 !important;
+    font-size: 0.88rem !important;
+}
+body.doctor-professional .vl-player-foot,
+body.doctor-professional .vl-player-foot span {
+    color: #334155 !important;
+    font-size: 0.82rem !important;
+    font-weight: 500 !important;
+}
+body.doctor-professional #tab-videos .vl-year-head h3,
+body.doctor-professional #tab-videos .vl-card h4,
+body.doctor-professional #tab-video-subscription .vl-card h4 {
+    color: #0f172a !important;
+    font-weight: 700 !important;
+}
+body.doctor-professional #tab-videos .vl-card,
+body.doctor-professional #tab-video-subscription .vl-card,
+body.doctor-professional #tab-video-devices .vl-card,
+body.doctor-professional #tab-video-license .vl-card {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #0f172a !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04) !important;
+}
+body.doctor-professional #tab-videos .vl-card p,
+body.doctor-professional #tab-videos .vl-card-meta,
+body.doctor-professional #tab-videos .vl-note,
+body.doctor-professional #tab-video-subscription .vl-note,
+body.doctor-professional #tab-video-devices .vl-note,
+body.doctor-professional #tab-video-license .vl-note,
+body.doctor-professional .vl-intro {
+    color: #334155 !important;
+    opacity: 1 !important;
+}
+body.doctor-professional #tab-videos .vl-seminar {
+    color: #0f766e !important;
+    font-weight: 600 !important;
+}
+body.doctor-professional #tab-videos .vl-btn:not(.is-ghost) {
+    background: #0d9488 !important;
+    color: #ffffff !important;
+}
+body.doctor-professional #tab-videos .vl-btn.is-ghost {
+    background: #f1f5f9 !important;
+    color: #0f172a !important;
+    border: 1px solid #cbd5e1 !important;
+}

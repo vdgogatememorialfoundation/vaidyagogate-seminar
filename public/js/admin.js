@@ -264,7 +264,8 @@ const STAFF_MODULE_TO_ADMIN_TAB = {
     'support-tickets': 'tab-support-tickets',
     'contact-center': 'tab-contact-center',
     'book-inventory': 'tab-book-sales',
-    'book-orders': 'tab-book-sales'
+    'book-orders': 'tab-book-sales',
+    'field-force': 'tab-field-force'
 };
 
 function isStaffCrmUserClient(u) {
@@ -1638,6 +1639,7 @@ const DOCTOR_MODULE_TAB_DEFS = [
     ['tab-receipts', 'Receipts'],
     ['tab-payments', 'Payments'],
     ['tab-books', 'Book orders (Agnikarma / Viddhakarma)'],
+    ['tab-videos', 'Seminar videos'],
     ['tab-ticket', 'Participant tickets'],
     ['tab-certificate', 'Certificates'],
     ['tab-reset-pwd', 'Change password']
@@ -1680,7 +1682,11 @@ function resolveDoctorAllowedTabsAdmin(category, userModulesRaw) {
     if (!hasExplicitOff) {
         const uk = Object.keys(userMap);
         if (!uk.length || !uk.some((k) => userMap[k] === true)) return allowed;
-        return new Set(uk.filter((k) => userMap[k] === true));
+        const userAllowed = new Set(uk.filter((k) => userMap[k] === true));
+        if (allowed === null) return userAllowed;
+        const merged = new Set(allowed);
+        userAllowed.forEach((tabId) => merged.add(tabId));
+        return merged;
     }
     const out = new Set();
     DOCTOR_MODULE_TAB_DEFS.forEach(([tabId]) => {
@@ -1712,6 +1718,7 @@ async function ensureAdminDoctorPortalModulesGlobalLoaded() {
         const d = await res.json();
         if (d.success && d.config) {
             window.__doctorPortalModulesGlobalRegular = d.config.doctorPortalModulesRegular || {};
+                window.__doctorPortalMenu = d.config.doctorPortalMenu || { order: [], parents: {} };
             window.__doctorPortalModulesGlobalVolunteer = d.config.doctorPortalModulesVolunteer || {};
         }
     } catch (_) {}
@@ -1790,6 +1797,7 @@ const ADMIN_MODULE_TAB_DEFS = [
     ['tab-reg-form', 'Registration form fields'],
     ['tab-site-cms', 'Website & doctor updates'],
     ['tab-book-sales', 'Book sales'],
+    ['tab-video-library', 'Seminar videos'],
     ['tab-commerce', 'Commerce'],
     ['tab-admin-payments', 'Payments'],
     ['tab-payment-followup', 'Payment follow-up'],
@@ -2459,7 +2467,8 @@ const STAFF_PORTAL_MODULE_DEFS = [
     ['etickets', 'E-tickets lookup'],
     ['payments', 'Payments & seminar orders'],
     ['pos', 'On-spot POS (register & collect, private pay links)'],
-    ['contact-center', 'Contact Center (assigned applicant follow-up)']
+    ['contact-center', 'Contact Center (assigned applicant follow-up)'],
+    ['field-force', 'Appointments & field force']
 ].concat(
     (window.ADMIN_MODULE_DEFS || [])
         .filter((d) => !Object.values(STAFF_MODULE_TO_ADMIN_TAB).includes(d.id))
@@ -15789,6 +15798,7 @@ window.sendSeminarAlumniNotify = sendSeminarAlumniNotify;
 function openCreateSeminarModal() {
     document.getElementById('admin-seminar-modal').classList.remove('hidden');
     document.getElementById('seminar-form').reset();
+    loadSeatMapUi(null, '');
     document.getElementById('seminar-id').value = '';
     const otpCh = document.getElementById('seminar-otp-app');
     if (otpCh) otpCh.checked = true;
@@ -16144,6 +16154,7 @@ function editSeminar(index) {
     syncSeminarOtpOptionsUi();
     loadSeminarCancellationUi(s.cancellation_policy_json || '');
     loadSeminarFormOverrideUi(s.registration_form_json || '');
+    loadSeatMapUi(s.id, s.seat_map_json || '');
     const hi = document.getElementById('seminar-hero-image');
     if (hi) hi.value = s.hero_image_path || '';
     const fl = document.getElementById('seminar-flyer');
@@ -16274,6 +16285,7 @@ async function saveSeminar(e) {
         });
         const result = await res.json();
         if (result.success) {
+            await saveSeatMapForSeminar(result.seminarId || id);
             alert('Seminar saved successfully!');
             document.getElementById('admin-seminar-modal').classList.add('hidden');
             loadSeminars();
@@ -19155,6 +19167,11 @@ function cmsApplyHeroFieldsToForm(cms) {
         const el = document.getElementById(id);
         if (el) el.value = v != null ? String(v) : '';
     };
+    const shloka = cms.shlokaBar || {};
+    const shEn = document.getElementById('cms-shloka-enabled');
+    if (shEn) shEn.checked = !!shloka.enabled;
+    set('cms-shloka-lines', Array.isArray(shloka.lines) ? shloka.lines.join('\n') : '');
+    set('cms-shloka-interval', shloka.intervalSec || 8);
     set('cms-hero-eyebrow', hero.eyebrow);
     set('cms-hero-title', hero.title);
     set('cms-hero-subtitle', hero.subtitle);
@@ -19195,6 +19212,11 @@ function cmsCollectHeroFieldsFromForm() {
             email: gv('cms-top-email'),
             phone: gv('cms-top-phone'),
             dateLine: gv('cms-top-date')
+        },
+        shlokaBar: {
+            enabled: !!(document.getElementById('cms-shloka-enabled') || {}).checked,
+            intervalSec: parseInt(gv('cms-shloka-interval'), 10) || 8,
+            lines: gv('cms-shloka-lines').split('\n').map((l) => l.trim()).filter(Boolean)
         },
         hero: {
             eyebrow: gv('cms-hero-eyebrow'),
@@ -20056,6 +20078,7 @@ async function loadPortalThemesAdminForm() {
         themeFontSelect('pt-public-font', pub, 'fontFamily');
         themeFontSelect('pt-public-font-display', pub, 'fontDisplay');
         themeColorInput('pt-doctor-primary', doc, 'primary');
+        themeColorInput('pt-doctor-button', doc, 'button');
         themeColorInput('pt-doctor-sidebar', doc, 'sidebar');
         themeColorInput('pt-doctor-sidebar-text', doc, 'sidebarText');
         themeColorInput('pt-doctor-accent', doc, 'accent');
@@ -20090,6 +20113,7 @@ async function savePortalThemesAdmin() {
         doctor: {
             primary: pick('pt-doctor-primary'),
             primaryDark: pick('pt-doctor-primary'),
+            button: pick('pt-doctor-button'),
             sidebar: pick('pt-doctor-sidebar'),
             sidebarDeep: pick('pt-doctor-sidebar'),
             sidebarText: pick('pt-doctor-sidebar-text'),
@@ -20475,6 +20499,7 @@ async function loadPortalAuthAdminForm() {
                 window.__adminEnabledPages = mergeAdminEnabledPagesPolicy(d.config.adminEnabledPages || {});
         window.__websiteMenuPages = d.config.websiteMenuPages || {};
                 window.__doctorPortalModulesGlobalRegular = d.config.doctorPortalModulesRegular || {};
+                window.__doctorPortalMenu = d.config.doctorPortalMenu || { order: [], parents: {} };
                 window.__doctorPortalModulesGlobalVolunteer = d.config.doctorPortalModulesVolunteer || {};
         if (eff) {
             eff.textContent = `Effective signup OTP: ${d.signupOtpEffective ? 'on' : 'off'} · Effective login OTP: ${d.loginOtpEffective ? 'on' : 'off'} (environment variables can still override).`;
@@ -20515,7 +20540,8 @@ async function saveDoctorPortalModulesAdminConfig() {
     });
     const config = Object.assign({}, base, {
         doctorPortalModulesRegular,
-        doctorPortalModulesVolunteer
+        doctorPortalModulesVolunteer,
+        doctorPortalMenu: window.__doctorPortalMenu || { order: [], parents: {} }
     });
     if (msg) {
         msg.style.color = '#475569';
@@ -20612,9 +20638,97 @@ function renderDoctorPortalModulesCheckboxes() {
     };
     renderGroup(regWrap, regular);
     renderGroup(volWrap, volunteer);
+    renderDoctorPortalMenuOrder();
     if (card) card.style.display = '';
 }
 window.renderDoctorPortalModulesCheckboxes = renderDoctorPortalModulesCheckboxes;
+
+const DOCTOR_MENU_EXTRA_TABS = [
+    ['tab-video-subscription', 'My subscription (videos)'],
+    ['tab-video-devices', 'My devices (videos)'],
+    ['tab-video-license', 'My license ID (videos)'],
+    ['tab-transactions', 'My transactions (videos)']
+];
+
+function doctorMenuTabDefs() {
+    const defs = (Array.isArray(DOCTOR_MODULE_TAB_DEFS) ? DOCTOR_MODULE_TAB_DEFS : []).filter((d) => d[0] !== 'tab-live-chat');
+    DOCTOR_MENU_EXTRA_TABS.forEach((d) => {
+        if (!defs.some((x) => x[0] === d[0])) defs.push(d);
+    });
+    return defs;
+}
+
+function renderDoctorPortalMenuOrder() {
+    const wrap = document.getElementById('doctor-portal-menu-order');
+    if (!wrap) return;
+    const menu = window.__doctorPortalMenu || { order: [], parents: {} };
+    const defs = doctorMenuTabDefs();
+    const byId = new Map(defs.map((d) => [d[0], d[1]]));
+    const order = (menu.order || []).filter((id) => byId.has(id));
+    defs.forEach((d) => {
+        if (!order.includes(d[0])) order.push(d[0]);
+    });
+    const parents = menu.parents || {};
+    wrap.innerHTML = order
+        .map((id, idx) => {
+            const opts = ['<option value="">— top level —</option>']
+                .concat(order.filter((o) => o !== id && !parents[o]).map((o) => '<option value="' + o + '"' + (parents[id] === o ? ' selected' : '') + '>' + byId.get(o) + '</option>'))
+                .join('');
+            return (
+                '<div class="dpm-row" draggable="true" data-tab-id="' + id + '" style="display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid #e2e8f0;border-radius:6px;background:#f8fafc;font-size:0.85rem;cursor:grab;' + (parents[id] ? 'margin-left:26px;background:#f0fdfa;' : '') + '">' +
+                '<span style="color:#94a3b8;">☰</span>' +
+                '<span style="flex:1;">' + (parents[id] ? '↳ ' : '') + byId.get(id) + '</span>' +
+                '<label style="font-size:0.78rem;color:#475569;display:flex;align-items:center;gap:4px;">Show under <select data-dpm-parent="' + id + '" style="font-size:0.78rem;padding:2px 4px;">' + opts + '</select></label>' +
+                '<button type="button" data-dpm-move="-1" title="Move up" style="border:1px solid #cbd5e1;background:#fff;border-radius:4px;padding:0 6px;cursor:pointer;"' + (idx === 0 ? ' disabled' : '') + '>▲</button>' +
+                '<button type="button" data-dpm-move="1" title="Move down" style="border:1px solid #cbd5e1;background:#fff;border-radius:4px;padding:0 6px;cursor:pointer;"' + (idx === order.length - 1 ? ' disabled' : '') + '>▼</button>' +
+                '</div>'
+            );
+        })
+        .join('');
+    window.__doctorPortalMenu = { order, parents };
+    let dragId = null;
+    wrap.querySelectorAll('.dpm-row').forEach((row) => {
+        row.addEventListener('dragstart', () => { dragId = row.getAttribute('data-tab-id'); row.style.opacity = '0.5'; });
+        row.addEventListener('dragend', () => { row.style.opacity = ''; });
+        row.addEventListener('dragover', (ev) => { ev.preventDefault(); row.style.outline = '2px solid #0f766e'; });
+        row.addEventListener('dragleave', () => { row.style.outline = ''; });
+        row.addEventListener('drop', (ev) => {
+            ev.preventDefault();
+            row.style.outline = '';
+            const target = row.getAttribute('data-tab-id');
+            if (!dragId || dragId === target) return;
+            const o = window.__doctorPortalMenu.order.filter((x) => x !== dragId);
+            o.splice(o.indexOf(target), 0, dragId);
+            window.__doctorPortalMenu.order = o;
+            renderDoctorPortalMenuOrder();
+        });
+        row.querySelectorAll('[data-dpm-move]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const id = row.getAttribute('data-tab-id');
+                const o = window.__doctorPortalMenu.order.slice();
+                const i = o.indexOf(id);
+                const j = i + Number(btn.getAttribute('data-dpm-move'));
+                if (j < 0 || j >= o.length) return;
+                o.splice(i, 1);
+                o.splice(j, 0, id);
+                window.__doctorPortalMenu.order = o;
+                renderDoctorPortalMenuOrder();
+            });
+        });
+        const sel = row.querySelector('[data-dpm-parent]');
+        if (sel) {
+            sel.addEventListener('change', () => {
+                const id = sel.getAttribute('data-dpm-parent');
+                const p = Object.assign({}, window.__doctorPortalMenu.parents);
+                if (sel.value) p[id] = sel.value;
+                else delete p[id];
+                Object.keys(p).forEach((k) => { if (p[k] === id && p[id]) delete p[k]; });
+                window.__doctorPortalMenu.parents = p;
+                renderDoctorPortalMenuOrder();
+            });
+        }
+    });
+}
 
 function renderWebsiteMenuPagesCheckboxes() {
     const wrap = document.getElementById('website-menu-pages-checkboxes');
@@ -20789,6 +20903,7 @@ async function saveAdminSiteCms() {
             speakers: cmsCollectSpeakersFromDom(),
             seo: cmsCollectSeoFieldsFromForm(),
             topBar: heroBundle.topBar,
+            shlokaBar: heroBundle.shlokaBar,
             hero: heroBundle.hero,
             heroStats: heroBundle.heroStats,
             foundedYear: heroBundle.foundedYear,
@@ -24467,11 +24582,36 @@ function renderBsPosOrdersTable(rows) {
                     '<button type="button" class="btn-primary" style="padding:4px 8px;font-size:0.78rem;background:#475569;" onclick="bsViewOrderTracking(' +
                     o.id +
                     ')">Track</button>' +
+                    (o.tracking_token
+                        ? ' <button type="button" class="btn-primary" style="padding:4px 8px;font-size:0.78rem;background:#0f766e;" onclick="bsCopyText(\'' +
+                          e(bsPublicTrackUrl(o.tracking_token)).replace(/'/g, '') +
+                          '\', this)">Copy tracking link</button>'
+                        : '') +
                     '</td></tr>'
                 );
             })
             .join('') +
         '</tbody></table></div>';
+}
+
+function bsPublicTrackUrl(token) {
+    return window.location.origin + '/track-commerce?token=' + encodeURIComponent(String(token || ''));
+}
+
+function bsCopyText(text, btn) {
+    const done = () => {
+        if (!btn) return;
+        const old = btn.textContent;
+        btn.textContent = 'Copied';
+        setTimeout(() => {
+            btn.textContent = old;
+        }, 1400);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, () => window.prompt('Copy this link', text));
+    } else {
+        window.prompt('Copy this link', text);
+    }
 }
 
 async function bsPosApplyOrderStatus(orderId) {
@@ -24622,6 +24762,12 @@ async function bsPosSave() {
         if (msg) {
             msg.style.color = '#15803d';
             let html = '✓ Order placed: <strong>' + e(data.orderCode || '') + '</strong>';
+            const posTrack = data.trackUrl || (data.order && data.order.commerceTrackUrl) || '';
+            if (posTrack) {
+                html +=
+                    '<div style="margin-top:8px;font-size:0.85rem;">Public tracking link: <a href="' + e(posTrack) + '" target="_blank" rel="noopener">' + e(posTrack) + '</a> ' +
+                    '<button type="button" class="btn-primary" style="padding:2px 8px;font-size:0.75rem;background:#475569;" onclick="bsCopyText(\'' + e(posTrack).replace(/'/g, '') + '\', this)">Copy</button></div>';
+            }
             if (data.pickupQrImageUrl) {
                 html +=
                     '<div style="margin-top:12px;text-align:center;"><p style="font-size:0.85rem;color:#64748b;">Pickup QR for buyer</p>' +
@@ -24869,3 +25015,187 @@ window.addSeminarDayRow = addSeminarDayRow;
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);
     else bind();
 })();
+
+
+/* ---------- Seat map editor (theatre style) ---------- */
+let seatMapState = { sections: [{ name: 'General', color: '#0f766e', price: '' }], rows: [], seminarId: null };
+function seatMapRowLabel(i) { let s = '', n = i; do { s = String.fromCharCode(65 + (n % 26)) + s; n = Math.floor(n / 26) - 1; } while (n >= 0); return s; }
+function seatMapToggleUi() {
+    const on = document.getElementById('seatmap-enabled')?.checked;
+    document.getElementById('seatmap-editor')?.classList.toggle('hidden', !on);
+    if (on && !seatMapState.rows.length) seatMapGenerate();
+}
+function loadSeatMapUi(seminarId, json) {
+    let m = null;
+    try { m = json ? JSON.parse(json) : null; } catch (_) { m = null; }
+    seatMapState = {
+        seminarId: seminarId || null,
+        sections: (m && Array.isArray(m.sections) && m.sections.length ? m.sections : [{ name: 'General', color: '#0f766e', price: '' }]).map((x) => ({ name: x.name || '', color: x.color || '#0f766e', price: x.price == null ? '' : x.price })),
+        rows: (m && Array.isArray(m.rows) ? m.rows : []).map((r) => ({ label: r.label, seats: r.seats, section: r.section || 0, blocked: !!r.blocked, blockedSeats: r.blockedSeats || [], gapAfter: r.gapAfter || [], spaceAfter: !!r.spaceAfter }))
+    };
+    const en = document.getElementById('seatmap-enabled'); if (en) en.checked = !!(m && m.enabled);
+    const st = document.getElementById('seatmap-stage'); if (st) st.value = (m && m.stageLabel) || 'STAGE';
+    const mx = document.getElementById('seatmap-max'); if (mx) mx.value = (m && m.maxPerBooking) || 1;
+    const cv = document.getElementById('seatmap-curve'); if (cv) cv.checked = m ? !!m.curve : true;
+    document.getElementById('seatmap-editor')?.classList.toggle('hidden', !(m && m.enabled));
+    seatMapRender();
+    const occ = document.getElementById('seatmap-occupancy'); if (occ) occ.innerHTML = '';
+    if (seminarId && m && m.enabled) seatMapLoadOccupancy(seminarId);
+}
+function seatMapGenerate() {
+    const rows = Math.max(1, Math.min(60, parseInt(document.getElementById('seatmap-gen-rows').value, 10) || 10));
+    const seats = Math.max(1, Math.min(60, parseInt(document.getElementById('seatmap-gen-seats').value, 10) || 20));
+    const aisle = String(document.getElementById('seatmap-gen-aisle').value || '').split(/[,\s]+/).map((x) => parseInt(x, 10)).filter((n) => n >= 1 && n < seats);
+    seatMapState.rows = Array.from({ length: rows }, (_, i) => ({ label: seatMapRowLabel(i), seats, section: 0, blocked: false, blockedSeats: [], gapAfter: aisle, spaceAfter: false }));
+    seatMapRender();
+}
+function seatMapAddRow() {
+    const i = seatMapState.rows.length;
+    const prev = seatMapState.rows[i - 1];
+    seatMapState.rows.push({ label: seatMapRowLabel(i), seats: prev ? prev.seats : 20, section: prev ? prev.section : 0, blocked: false, blockedSeats: [], gapAfter: prev ? prev.gapAfter.slice() : [], spaceAfter: false });
+    seatMapRender();
+}
+function seatMapAddSection() {
+    const palette = ['#0f766e', '#1d4ed8', '#b45309', '#7e22ce', '#be123c', '#15803d'];
+    seatMapState.sections.push({ name: 'Section ' + (seatMapState.sections.length + 1), color: palette[seatMapState.sections.length % palette.length], price: '' });
+    seatMapRender();
+}
+function seatMapSyncFromInputs() {
+    document.querySelectorAll('#seatmap-sections [data-si]').forEach((w) => {
+        const i = +w.dataset.si; const s = seatMapState.sections[i]; if (!s) return;
+        s.name = w.querySelector('.sm-sname').value; s.color = w.querySelector('.sm-scolor').value; s.price = w.querySelector('.sm-sprice').value;
+    });
+    document.querySelectorAll('#seatmap-rows tr[data-ri]').forEach((tr) => {
+        const i = +tr.dataset.ri; const r = seatMapState.rows[i]; if (!r) return;
+        r.label = tr.querySelector('.sm-label').value.toUpperCase().slice(0, 4) || seatMapRowLabel(i);
+        r.seats = Math.max(0, Math.min(60, parseInt(tr.querySelector('.sm-seats').value, 10) || 0));
+        r.section = parseInt(tr.querySelector('.sm-section').value, 10) || 0;
+        r.gapAfter = tr.querySelector('.sm-gap').value.split(/[,\s]+/).map((x) => parseInt(x, 10)).filter((n) => n >= 1 && n < r.seats);
+        r.blockedSeats = tr.querySelector('.sm-blocked').value.split(/[,\s]+/).map((x) => parseInt(x, 10)).filter((n) => n >= 1 && n <= r.seats);
+        r.blocked = tr.querySelector('.sm-blockrow').checked;
+        r.spaceAfter = tr.querySelector('.sm-space').checked;
+    });
+}
+function seatMapRemoveRow(i) { seatMapSyncFromInputs(); seatMapState.rows.splice(i, 1); seatMapRender(); }
+function seatMapRemoveSection(i) { if (seatMapState.sections.length <= 1) return; seatMapSyncFromInputs(); seatMapState.sections.splice(i, 1); seatMapState.rows.forEach((r) => { if (r.section >= seatMapState.sections.length) r.section = 0; }); seatMapRender(); }
+function seatMapToggleSeat(ri, n) {
+    seatMapSyncFromInputs();
+    const r = seatMapState.rows[ri]; if (!r) return;
+    const i = r.blockedSeats.indexOf(n);
+    if (i >= 0) r.blockedSeats.splice(i, 1); else r.blockedSeats.push(n);
+    r.blockedSeats.sort((a, b) => a - b);
+    seatMapRender();
+}
+function seatMapRender() {
+    const secWrap = document.getElementById('seatmap-sections'); if (!secWrap) return;
+    secWrap.innerHTML = seatMapState.sections.map((s, i) => `<span data-si="${i}" style="display:inline-flex;gap:6px;align-items:center;padding:6px 8px;border:1px solid #e2e8f0;border-radius:8px;background:#fff;">
+        <input type="color" class="sm-scolor" value="${escapeHtml(s.color)}" title="Colour" style="width:30px;height:26px;padding:0;border:none;" onchange="seatMapSyncFromInputs();seatMapRender()">
+        <input type="text" class="sm-sname" value="${escapeHtml(s.name)}" placeholder="Section name" style="width:120px;" onchange="seatMapSyncFromInputs();seatMapRender()">
+        <input type="number" class="sm-sprice" value="${escapeHtml(s.price)}" placeholder="₹ (optional)" style="width:100px;" title="Price shown to doctors (informational)" onchange="seatMapSyncFromInputs()">
+        ${seatMapState.sections.length > 1 ? `<button type="button" class="btn-secondary" style="padding:2px 8px;" onclick="seatMapRemoveSection(${i})">✕</button>` : ''}
+    </span>`).join('');
+    const secOpts = (sel) => seatMapState.sections.map((s, i) => `<option value="${i}" ${i === sel ? 'selected' : ''}>${escapeHtml(s.name || 'Section ' + (i + 1))}</option>`).join('');
+    document.getElementById('seatmap-rows').innerHTML = seatMapState.rows.map((r, i) => `<tr data-ri="${i}">
+        <td><input type="text" class="sm-label" value="${escapeHtml(r.label)}" maxlength="4" style="width:52px;" onchange="seatMapSyncFromInputs();seatMapRender()"></td>
+        <td><input type="number" class="sm-seats" value="${r.seats}" min="0" max="60" style="width:64px;" onchange="seatMapSyncFromInputs();seatMapRender()"></td>
+        <td><select class="sm-section" onchange="seatMapSyncFromInputs();seatMapRender()">${secOpts(r.section)}</select></td>
+        <td><input type="text" class="sm-gap" value="${escapeHtml(r.gapAfter.join(','))}" placeholder="5,15" style="width:80px;" onchange="seatMapSyncFromInputs();seatMapRender()"></td>
+        <td><input type="text" class="sm-blocked" value="${escapeHtml(r.blockedSeats.join(','))}" placeholder="1,2" style="width:110px;" onchange="seatMapSyncFromInputs();seatMapRender()"></td>
+        <td style="text-align:center;"><input type="checkbox" class="sm-blockrow" ${r.blocked ? 'checked' : ''} onchange="seatMapSyncFromInputs();seatMapRender()"></td>
+        <td style="text-align:center;"><input type="checkbox" class="sm-space" ${r.spaceAfter ? 'checked' : ''} onchange="seatMapSyncFromInputs();seatMapRender()"></td>
+        <td><button type="button" class="btn-secondary" style="padding:2px 8px;" onclick="seatMapRemoveRow(${i})">✕</button></td>
+    </tr>`).join('');
+    // preview (click a seat to block/unblock it)
+    const occ = window.__seatMapOccupancy || {};
+    let total = 0, blockedN = 0;
+    const pv = seatMapState.rows.map((r, ri) => {
+        const sec = seatMapState.sections[r.section] || seatMapState.sections[0];
+        let cells = '';
+        for (let n = 1; n <= r.seats; n++) {
+            const code = r.label + n;
+            const blocked = r.blocked || r.blockedSeats.includes(n);
+            total += blocked ? 0 : 1; blockedN += blocked ? 1 : 0;
+            const o = occ[code];
+            const bg = blocked ? '#f1f5f9' : o ? (o.status === 'booked' ? sec.color : '#fde68a') : '#fff';
+            const fg = blocked ? '#cbd5e1' : o && o.status === 'booked' ? '#fff' : '#334155';
+            const title = blocked ? code + ' (blocked)' : o ? code + ' — ' + (o.status === 'booked' ? 'Booked: ' : 'Held: ') + (o.name || '') + (o.application_no ? ' (' + o.application_no + ')' : '') : code;
+            cells += `<button type="button" title="${escapeHtml(title)}" onclick="${o ? `seatMapAdminSeatMenu('${code}')` : `seatMapToggleSeat(${ri},${n})`}" style="width:22px;height:22px;border-radius:6px 6px 3px 3px;border:1.5px solid ${blocked ? '#e2e8f0' : sec.color};background:${bg};color:${fg};font-size:.55rem;font-weight:700;cursor:pointer;">${n}</button>`;
+            if (r.gapAfter.includes(n)) cells += '<span style="width:14px;display:inline-block;"></span>';
+        }
+        return `<div style="display:flex;gap:4px;align-items:center;${r.spaceAfter ? 'margin-bottom:10px;' : ''}"><span style="width:22px;font-size:.7rem;font-weight:800;color:#64748b;text-align:center;">${escapeHtml(r.label)}</span>${cells}</div>`;
+    }).join('');
+    document.getElementById('seatmap-preview').innerHTML = `<div style="font-size:.78rem;color:#475569;margin-bottom:6px;"><b>Preview</b> — ${total} bookable seat(s), ${blockedN} blocked. Click a seat to block/unblock; click a booked/held seat to release or reassign. <span style="display:inline-block;width:10px;height:10px;background:#fde68a;border-radius:3px;"></span> held <span style="display:inline-block;width:10px;height:10px;background:#0f766e;border-radius:3px;margin-left:6px;"></span> booked</div>
+        <div style="margin:0 auto 10px;max-width:380px;height:22px;border-radius:0 0 40px 40px;background:#e2e8f0;text-align:center;font-size:.65rem;letter-spacing:.3em;line-height:22px;color:#475569;font-weight:800;">${escapeHtml(document.getElementById('seatmap-stage').value || 'STAGE')}</div>
+        <div style="overflow-x:auto;padding-bottom:6px;"><div style="display:flex;flex-direction:column;gap:4px;align-items:center;min-width:max-content;">${pv}</div></div>`;
+}
+function buildSeatMapJsonFromUi() {
+    seatMapSyncFromInputs();
+    return {
+        enabled: !!document.getElementById('seatmap-enabled')?.checked,
+        stageLabel: document.getElementById('seatmap-stage').value || 'STAGE',
+        maxPerBooking: parseInt(document.getElementById('seatmap-max').value, 10) || 1,
+        curve: !!document.getElementById('seatmap-curve')?.checked,
+        sections: seatMapState.sections.map((s) => ({ name: s.name, color: s.color, price: s.price === '' ? null : Number(s.price) })),
+        rows: seatMapState.rows
+    };
+}
+async function saveSeatMapForSeminar(seminarId) {
+    if (!seminarId || !document.getElementById('seatmap-enabled')) return;
+    try {
+        const r = await fetch('/api/admin/seminars/' + seminarId + '/seat-map', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ seat_map: buildSeatMapJsonFromUi() }) });
+        const d = await r.json();
+        if (!r.ok) alert('Seat map not saved: ' + (d.error || r.status));
+    } catch (e) { alert('Seat map not saved: ' + e.message); }
+}
+async function seatMapLoadOccupancy(seminarId) {
+    try {
+        const r = await fetch('/api/admin/seminars/' + seminarId + '/seat-map', { cache: 'no-store' });
+        const d = await r.json();
+        const occ = {}; (d.seats || []).forEach((s) => { occ[s.seat_code] = s; });
+        window.__seatMapOccupancy = occ;
+        const booked = (d.seats || []).filter((s) => s.status === 'booked').length, held = (d.seats || []).length - booked;
+        const el = document.getElementById('seatmap-occupancy');
+        if (el) el.innerHTML = `<b>${booked}</b> booked · <b>${held}</b> held right now. <label style="margin-left:10px;">Assign seat: <input type="text" id="seatmap-assign-seat" placeholder="A12" style="width:70px;"> to application <input type="text" id="seatmap-assign-app" placeholder="Application no" style="width:150px;"> <button type="button" class="btn-secondary" onclick="seatMapAssign()">Assign</button></label>`;
+        seatMapRender();
+    } catch (_) {}
+}
+async function seatMapAdminSeatMenu(code) {
+    const o = (window.__seatMapOccupancy || {})[code]; if (!o || !seatMapState.seminarId) return;
+    if (!confirm(`Release seat ${code} (${o.status}${o.name ? ': ' + o.name : ''})?`)) return;
+    await fetch('/api/admin/seminars/' + seatMapState.seminarId + '/seats/release', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ seat: code }) });
+    seatMapLoadOccupancy(seatMapState.seminarId);
+}
+async function seatMapAssign() {
+    const seat = document.getElementById('seatmap-assign-seat').value.trim(), app = document.getElementById('seatmap-assign-app').value.trim();
+    if (!seat || !app || !seatMapState.seminarId) return alert('Enter seat and application number (save the seminar first).');
+    const r = await fetch('/api/admin/seminars/' + seatMapState.seminarId + '/seats/assign', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ seat, applicationNo: app }) });
+    const d = await r.json();
+    if (!r.ok) return alert(d.error || 'Failed');
+    seatMapLoadOccupancy(seatMapState.seminarId);
+}
+
+
+const DOCTOR_THEME_PRESETS = {
+    classic: { primary: '#0f4c81', sidebar: '#ffffff', sidebarText: '#0f172a', accent: '#0f4c81', text: '#0f172a', bg: '#ffffff' },
+    royal:   { primary: '#1d4ed8', sidebar: '#ffffff', sidebarText: '#1e293b', accent: '#2563eb', text: '#1e293b', bg: '#ffffff' },
+    teal:    { primary: '#0f766e', button: '#0f766e', sidebar: '#ffffff', sidebarText: '#0f172a', accent: '#0d9488', text: '#0f172a', bg: '#ffffff' },
+    indigo:  { primary: '#4338ca', button: '#4f46e5', sidebar: '#ffffff', sidebarText: '#1e1b4b', accent: '#4f46e5', text: '#1e1b4b', bg: '#ffffff' },
+    emerald: { primary: '#047857', button: '#059669', sidebar: '#ffffff', sidebarText: '#0f172a', accent: '#059669', text: '#0f172a', bg: '#ffffff' },
+    ink:     { primary: '#111827', button: '#111827', sidebar: '#ffffff', sidebarText: '#111827', accent: '#111827', text: '#111827', bg: '#ffffff' },
+    maroon:  { primary: '#8f2d2d', button: '#8f2d2d', sidebar: '#ffffff', sidebarText: '#1f2937', accent: '#b45309', text: '#1f2937', bg: '#ffffff' }
+};
+function applyDoctorThemePreset(name) {
+    const p = DOCTOR_THEME_PRESETS[name];
+    if (!p) return;
+    const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+    set('pt-doctor-primary', p.primary);
+    set('pt-doctor-button', p.button || '#1d4ed8');
+    set('pt-doctor-sidebar', p.sidebar);
+    set('pt-doctor-sidebar-text', p.sidebarText);
+    set('pt-doctor-accent', p.accent);
+    set('pt-doctor-text', p.text);
+    set('pt-doctor-bg', p.bg);
+    const msg = document.getElementById('pt-save-msg');
+    if (msg) { msg.style.color = '#0f766e'; msg.textContent = 'Preset applied to the doctor portal colours — press "Save portal themes" to publish.'; }
+}
+window.applyDoctorThemePreset = applyDoctorThemePreset;
