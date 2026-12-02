@@ -33,6 +33,7 @@ import AdminEventsAndAppsModules from "./admin/AdminEventsAndAppsModules";
 import AdminFinanceAndCommerceModules from "./admin/AdminFinanceAndCommerceModules";
 import AdminAcademicAndOpsModules from "./admin/AdminAcademicAndOpsModules";
 import AdminCommsAndSystemModules from "./admin/AdminCommsAndSystemModules";
+import { NATIVE_ADMIN_MODULES } from "./admin/native/registry";
 
 interface EligibilityPolicy {
   allowCheckedIn: boolean;
@@ -302,7 +303,7 @@ export default function AdminPortalClient() {
         </div>
       )}
 
-      {activeTab === "overview" && (
+      {!NATIVE_ADMIN_MODULES[activeTab] && activeTab === "overview" && (
         <div className="space-y-5">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div className="rounded-2xl border border-[#D1E7E0] bg-white p-5 border-t-4 border-t-[#0F766E]">
@@ -357,7 +358,22 @@ export default function AdminPortalClient() {
         </div>
       )}
 
-      {EVENTS_TABS.has(activeTab) && (
+      {NATIVE_ADMIN_MODULES[activeTab] && (() => {
+        const NativeModule = NATIVE_ADMIN_MODULES[activeTab];
+        return (
+          <NativeModule
+            tab={activeTab}
+            user={user}
+            seminars={seminars}
+            applications={applications}
+            orders={orders}
+            onRefreshCore={() => loadAll(user)}
+            onToast={setToast}
+          />
+        );
+      })()}
+
+      {!NATIVE_ADMIN_MODULES[activeTab] && EVENTS_TABS.has(activeTab) && (
         <AdminEventsAndAppsModules
           tab={activeTab}
           user={user}
@@ -369,7 +385,7 @@ export default function AdminPortalClient() {
         />
       )}
 
-      {FINANCE_TABS.has(activeTab) && (
+      {!NATIVE_ADMIN_MODULES[activeTab] && FINANCE_TABS.has(activeTab) && (
         <AdminFinanceAndCommerceModules
           tab={activeTab}
           user={user}
@@ -379,11 +395,11 @@ export default function AdminPortalClient() {
         />
       )}
 
-      {ACADEMIC_TABS.has(activeTab) && (
+      {!NATIVE_ADMIN_MODULES[activeTab] && ACADEMIC_TABS.has(activeTab) && (
         <AdminAcademicAndOpsModules tab={activeTab} user={user} onToast={setToast} />
       )}
 
-      {activeTab !== "overview" && !EVENTS_TABS.has(activeTab) && !FINANCE_TABS.has(activeTab) && !ACADEMIC_TABS.has(activeTab) && (
+      {!NATIVE_ADMIN_MODULES[activeTab] && activeTab !== "overview" && !EVENTS_TABS.has(activeTab) && !FINANCE_TABS.has(activeTab) && !ACADEMIC_TABS.has(activeTab) && (
         <AdminCommsAndSystemModules
           tab={activeTab}
           user={user}
