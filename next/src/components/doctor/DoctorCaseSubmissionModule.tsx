@@ -13,6 +13,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { formatSeminarDate } from "@/lib/seminar-api";
+import VgmfVerticalPipeline, { buildCaseAppStages } from "@/components/tracking/VgmfVerticalPipeline";
 
 export default function DoctorCaseSubmissionModule({
   userId,

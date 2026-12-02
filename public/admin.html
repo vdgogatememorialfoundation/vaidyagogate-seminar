@@ -160,6 +160,7 @@
                 <a class="menu-item" data-admin-module="tab-online-seminars" onclick="switchTab('tab-online-seminars')"><i class="fas fa-chalkboard-teacher"></i> Online seminars</a>
                 <a class="menu-item" data-admin-module="tab-event-schedules" onclick="switchTab('tab-event-schedules'); loadEventSchedules();"><i class="fas fa-clock"></i> Event Schedules</a>
                 <a class="menu-item" data-admin-module="tab-applications" onclick="switchTab('tab-applications')"><i class="fas fa-folder-open"></i> Review Applications</a>
+                <a class="menu-item" data-admin-module="tab-feedback" onclick="switchTab('tab-feedback'); loadFeedbackSeminars();"><i class="fas fa-comment-alt"></i> Seminar Feedback</a>
                 <a class="menu-item" data-admin-module="tab-payment-followup" onclick="switchTab('tab-payment-followup'); initAdminPaymentFollowupTab();"><i class="fas fa-phone-volume"></i> Payment Follow-up</a>
                 <a class="menu-item" data-admin-module="tab-case-applications" onclick="switchTab('tab-case-applications'); initAdminCaseApplicationsTab();"><i class="fas fa-file-medical"></i> Review case applications</a>
                 <a class="menu-item" data-admin-module="tab-feedback" onclick="switchTab('tab-feedback')"><i class="fas fa-comments"></i> Seminar Feedback</a>
@@ -3484,6 +3485,16 @@
                     </label>
                     <p style="font-size:0.82rem;color:#64748b;margin:8px 0 0 26px;">When registration ends, doctors can still apply without payment. You choose who gets a seat and payment link by email from Applications.</p>
                 </div>
+                <div style="background:#eff6ff;padding:14px;border:1px solid #bfdbfe;border-radius:10px;">
+                    <h4 style="margin:0 0 8px;color:#1e40af;">Past-event reopening</h4>
+                    <p style="font-size:0.82rem;color:#475569;margin:0 0 10px;">After the event date, reopen registration for a selected audience without changing the original registration deadline.</p>
+                    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;align-items:end;">
+                        <div><label style="font-weight:600;color:#1e3a8a;">Applicable to</label><select id="seminar-past-reopening-mode" style="width:100%;padding:8px;"><option value="none">Not reopened</option><option value="checked_in">People who checked in</option><option value="paid">People who paid</option><option value="paid_and_checked_in">People who paid and checked in</option><option value="everyone">Everyone who wishes to attend</option></select></div>
+                        <div><label>Reopening starts (IST, optional)</label><input type="datetime-local" id="seminar-past-reopening-start"></div>
+                        <div><label>Reopening ends (IST, optional)</label><input type="datetime-local" id="seminar-past-reopening-end"></div>
+                    </div>
+                    <p style="font-size:0.78rem;color:#64748b;margin:8px 0 0;">Blank start means after the event date; blank end means no expiry. Eligibility is checked server-side.</p>
+                </div>
                 <div style="background:#f8fafc;padding:14px;border:1px solid #e2e8f0;border-radius:10px;">
                     <label style="display:flex;align-items:flex-start;gap:8px;font-weight:600;color:#334155;">
                         <input type="checkbox" id="seminar-allow-application-edit">
@@ -3563,6 +3574,31 @@
                         <button type="button" class="btn-secondary btn-sm" onclick="sendSeminarAlumniNotify(true)">Force resend (everyone linked)</button>
                     </div>
                     <p id="seminar-alumni-notify-status" style="font-size:0.82rem;margin:8px 0 0;font-weight:600;"></p>
+                </div>
+                <div id="seminar-elig-section" style="grid-column:1/-1;margin-top:4px;padding:14px;background:#ecfdf5;border:1px solid #99f6e4;border-radius:10px;">
+                    <h4 style="margin:0 0 6px;color:#0f766e;">Who can register (applicable to)</h4>
+                    <p style="font-size:0.82rem;color:#64748b;margin:0 0 10px;">Open this event to everyone, or only to people from past seminars. Tick one or more. Saved together with this seminar.</p>
+                    <label style="display:flex;align-items:flex-start;gap:8px;margin:6px 0;font-weight:600;color:#0f172a;">
+                        <input type="checkbox" id="seminar-elig-checkedin" checked>
+                        Past participants who registered &amp; checked in (attended)
+                    </label>
+                    <label style="display:flex;align-items:flex-start;gap:8px;margin:6px 0;font-weight:600;color:#0f172a;">
+                        <input type="checkbox" id="seminar-elig-paidnoattend" checked>
+                        Past participants who registered &amp; paid but did not attend
+                    </label>
+                    <label style="display:flex;align-items:flex-start;gap:8px;margin:6px 0;font-weight:600;color:#0f172a;">
+                        <input type="checkbox" id="seminar-elig-public" checked>
+                        Everyone (open to public / anyone who wishes to attend)
+                    </label>
+                    <div style="margin-top:10px;">
+                        <div style="font-weight:600;font-size:0.85rem;color:#0f172a;margin-bottom:4px;">Check attendance / payment against these past seminars <span style="font-weight:400;color:#64748b;">(none ticked = any past seminar)</span></div>
+                        <div id="seminar-elig-sources" style="max-height:150px;overflow-y:auto;border:1px solid #99f6e4;border-radius:8px;padding:10px;background:#fff;font-size:0.85rem;"></div>
+                    </div>
+                    <div style="margin-top:10px;">
+                        <label style="font-weight:600;font-size:0.85rem;">Message shown to people who are not eligible (optional)</label>
+                        <input type="text" id="seminar-elig-note" placeholder="e.g. This session is only for Manas Rog 3 delegates.">
+                    </div>
+                    <p id="seminar-elig-summary" style="font-size:0.82rem;margin:8px 0 0;font-weight:600;color:#0f766e;"></p>
                 </div>
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
                     <div><label>Base fee (&#8377;) — added to each selected session</label><input type="number" id="seminar-price" step="0.01" value="0" required></div>
@@ -3936,12 +3972,13 @@
     <script src="/js/commerce-track.js?v=20261029rider11"></script>
     <script src="/js/admin-commerce.js?v=20261029rider2"></script>
     <script src="/js/doctor-module-access.js?v=20261004mod"></script>
-    <script src="/js/admin.js?v=20261110shell2"></script>
+    <script src="/js/admin.js?v=20261129feedback5"></script>
     <script src="/js/admin-online-seminar.js?v=20261127cat2"></script>
-    <script src="/js/admin-videos.js?v=20261102groups1"></script>
+    <script src="/js/admin-videos.js?v=20261201bgupload"></script>
     <script src="/js/pos-onspot-ui.js?v=20261001m"></script>
     <script src="/js/admin-whatsapp.js?v=20260921a"></script>
     <script src="/js/admin-payment-followup.js?v=20260929a"></script>
 <script src="/js/vgmf-sso-client.js?v=3" defer></script>
+<script src="/js/admin-seminar-eligibility.js?v=2"></script>
 </body>
 </html>

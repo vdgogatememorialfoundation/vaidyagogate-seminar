@@ -70,6 +70,7 @@ const scannerIdCapture = require('./lib/scanner-id-capture');
 const feedbackFormConfig = require('./lib/feedback-form-config');
 const feedbackEligibility = require('./lib/feedback-eligibility');
 const { registerLiveScannerRoutes } = require('./lib/routes-live-scanner');
+const { registerSeminarEligibilityRoutes } = require('./lib/seminar-eligibility');
 const { registerApplicationFormExportRoutes } = require('./lib/application-form-export');
 const { registerWhatsAppRoutes } = require('./lib/routes-whatsapp');
 const { registerApplicationContactRoutes } = require('./lib/routes-application-contact');
@@ -4385,9 +4386,11 @@ app.post('/api/auth/signup', (req, res) => {
 
 // 2. Auth: Login (optional phone + email OTP when messaging is configured)
 app.post('/api/auth/login', requestGuard.authLoginLimit, withAuxiliaryTables, (req, res) => {
-    const { email, password, phoneOtpToken, emailOtpToken } = req.body;
-    if (!email || password === undefined || password === null) {
-        return res.status(400).json({ error: 'Email or portal user ID and password are required' });
+    const { email, password, phoneOtpToken, emailOtpToken, emailOtpOnly } = req.body;
+    const loginPortal = portalAuthPolicy.normalizeLoginPortal((req.body && req.body.portal) || 'public');
+    const emailOtpLogin = emailOtpOnly === true && loginPortal === 'doctor';
+    if (!email || (!emailOtpLogin && (password === undefined || password === null))) {
+        return res.status(400).json({ error: emailOtpLogin ? 'Email is required' : 'Email or portal user ID and password are required' });
     }
     const usersEmailPolicy = require('./lib/users-email-policy');
     const portalIdLogin = usersEmailPolicy.isPortalIdLogin(email);
@@ -4400,13 +4403,17 @@ app.post('/api/auth/login', requestGuard.authLoginLimit, withAuxiliaryTables, (r
     }
     portalAuthPolicy.loadPortalAuthConfig(db, (ePol) => {
         if (ePol) console.warn('[portal-auth-policy] login', ePol.message);
-        const loginPortal = portalAuthPolicy.normalizeLoginPortal(
-            (req.body && req.body.portal) || 'public'
-        );
-        usersEmailPolicy.findUserForLogin(
-            db,
-            { identifier: email, password, portal: loginPortal },
-            (err, row, extra) => {
+        const lookupLoginUser = (cb) => {
+            if (emailOtpLogin) {
+                return authUsers.findUserByEmail(db, loginEmailV.cleanedEmail, (e, found) => cb(e, found, null));
+            }
+            return usersEmailPolicy.findUserForLogin(
+                db,
+                { identifier: email, password, portal: loginPortal },
+                cb
+            );
+        };
+        lookupLoginUser((err, row, extra) => {
         if (err) return res.status(500).json({ error: err.message });
                 if (extra && extra.ambiguous) {
                     return res.status(400).json({
@@ -4547,7 +4554,20 @@ app.post('/api/auth/login', requestGuard.authLoginLimit, withAuxiliaryTables, (r
                     });
                 }
 
-                if (loginOtpRequired(loginPortal) && !portalAuthPolicy.isStaffPortalAccount(row)) {
+                if ((loginOtpRequired(loginPortal) || emailOtpLogin) && !portalAuthPolicy.isStaffPortalAccount(row)) {
+                    if (emailOtpLogin) {
+                        if (!emailOtpToken) return res.status(400).json({ error: 'Email OTP verification is required to log in.' });
+                        return otpLib.consumeVerificationToken(db, emailOtpToken, (verr, vr) => {
+                            if (verr) return res.status(500).json({ error: verr.message });
+                            if (!vr || !vr.ok || vr.purpose !== `login:${row.id}:email` || vr.channel !== 'email') {
+                                return res.status(400).json({ error: 'Invalid or expired email OTP verification' });
+                            }
+                            markEmailVerifiedFromOtp((uErr) => {
+                                if (uErr) return res.status(500).json({ error: uErr.message });
+                                sendUser();
+                            });
+                        });
+                    }
                     if (!phoneOtpToken || !emailOtpToken) {
                         return res.status(400).json({ error: 'Phone and email OTP verification is required to log in.' });
                     }
@@ -5538,6 +5558,34 @@ function parseApplicationFormBody(body) {
     return deferredFields.stripPending(formData || {});
 }
 
+
+const PAST_REOPENING_MODES = new Set(['none', 'checked_in', 'paid', 'paid_and_checked_in', 'everyone']);
+function normalizePastReopeningMode(value) {
+    const mode = String(value == null ? 'none' : value).trim().toLowerCase();
+    return PAST_REOPENING_MODES.has(mode) ? mode : 'none';
+}
+function isPastReopeningWindowActive(sem, nowMs) {
+    const mode = normalizePastReopeningMode(sem && sem.past_reopening_mode);
+    if (mode === 'none') return false;
+    const eventMs = seminarDt.parseSeminarMs(sem && sem.event_date);
+    if (eventMs == null || Number.isNaN(eventMs) || nowMs < eventMs) return false;
+    const startMs = seminarDt.parseSeminarMs(sem && sem.past_reopening_start);
+    const endMs = seminarDt.parseSeminarMs(sem && sem.past_reopening_end);
+    if (startMs != null && !Number.isNaN(startMs) && nowMs < startMs) return false;
+    if (endMs != null && !Number.isNaN(endMs) && nowMs > endMs) return false;
+    return true;
+}
+function userQualifiesForPastReopening(userId, seminarId, mode, cb) {
+    const normalized = normalizePastReopeningMode(mode);
+    if (normalized === 'everyone') return cb(null, true);
+    db.get(`SELECT EXISTS(SELECT 1 FROM registrations r WHERE r.user_id = ? AND r.seminar_id = ? AND IFNULL(r.status,'') IN ('checked_in','certificate_issued')) AS checked_in, EXISTS(SELECT 1 FROM orders o JOIN registrations r ON r.id=o.registration_id WHERE r.user_id = ? AND r.seminar_id = ? AND LOWER(IFNULL(o.status,''))='success') AS paid`, [userId, seminarId, userId, seminarId], (err, row) => {
+        if (err) return cb(err);
+        const checkedIn = Number(row && row.checked_in) === 1;
+        const paid = Number(row && row.paid) === 1;
+        cb(null, normalized === 'checked_in' ? checkedIn : normalized === 'paid' ? paid : normalized === 'paid_and_checked_in' ? paid && checkedIn : false);
+    });
+}
+
 function seminarRegistrationWindowOpen(sem, userId, seminarId, cb) {
     const now = Date.now();
     const rs = seminarDt.parseSeminarMs(sem.registration_start);
@@ -5546,6 +5594,13 @@ function seminarRegistrationWindowOpen(sem, userId, seminarId, cb) {
         return cb(null, { open: false, error: 'Registration for this seminar has not opened yet.' });
     }
     if (re != null && !Number.isNaN(re) && now > re) {
+        if (isPastReopeningWindowActive(sem, now)) {
+            return userQualifiesForPastReopening(userId, seminarId, sem.past_reopening_mode, (e, ok) => {
+                if (e) return cb(e);
+                if (ok) return cb(null, { open: true, viaPastReopening: true, pastReopeningMode: normalizePastReopeningMode(sem.past_reopening_mode) });
+                return cb(null, { open: false, error: 'This past event is open only to the audience selected by the administrator.' });
+            });
+        }
         return extModules.userHasActiveRegistrationOverride(db, userId, seminarId, (ovErr, hasOverride) => {
             if (ovErr) return cb(ovErr);
             if (hasOverride) return cb(null, { open: true, viaOverride: true });
@@ -5610,7 +5665,7 @@ app.post('/api/applications/draft', requestGuard.registrationDraftLimit, withCer
             });
         };
         db.get(
-            `SELECT registration_start, registration_end, title FROM seminars WHERE id = ? AND is_active = 1`,
+            `SELECT registration_start, registration_end, event_date, past_reopening_mode, past_reopening_start, past_reopening_end, title FROM seminars WHERE id = ? AND is_active = 1`,
             [seminarId],
             (eSem, sem) => {
                 if (eSem) return res.status(500).json({ error: eSem.message });
@@ -5710,6 +5765,22 @@ app.post('/api/applications/submit', requestGuard.registrationSubmitLimit, withC
     }
 
     function runApplicationSubmit() {
+        const actingAdmin = req.headers['x-acting-user-id'] || (req.body && (req.body.adminOnBehalf || req.body.actingAdminId));
+        if (actingAdmin) return runApplicationSubmitInner();
+        try {
+            require('./lib/seminar-eligibility').evaluateEligibility(db, parseInt(userId, 10), seminarId, (eElig, verdict) => {
+                if (eElig) { console.error('[eligibility]', eElig.message); return runApplicationSubmitInner(); }
+                if (verdict && verdict.eligible === false) {
+                    return res.status(403).json({ error: verdict.reason, eligibilityBlocked: true });
+                }
+                runApplicationSubmitInner();
+            });
+        } catch (eReq) {
+            console.error('[eligibility]', eReq.message);
+            runApplicationSubmitInner();
+        }
+    }
+    function runApplicationSubmitInner() {
     // formData might be passed as string if using FormData API
     if (typeof formData === 'string') {
         try {
@@ -5730,7 +5801,7 @@ app.post('/api/applications/submit', requestGuard.registrationSubmitLimit, withC
         if (err) return res.status(500).json({ error: err.message });
         function afterExistingResolved() {
         db.get(
-            `SELECT registration_start, registration_end, otp_on_application, otp_on_step1, otp_on_submit, title, waiting_list_enabled, price, auto_confirm_registration
+            `SELECT registration_start, registration_end, event_date, past_reopening_mode, past_reopening_start, past_reopening_end, otp_on_application, otp_on_step1, otp_on_submit, title, waiting_list_enabled, price, auto_confirm_registration
              FROM seminars WHERE id = ? AND is_active = 1`,
             [seminarId],
             (err2, sem) => {
@@ -5753,7 +5824,7 @@ app.post('/api/applications/submit', requestGuard.registrationSubmitLimit, withC
                 });
             }
             if (re != null && !Number.isNaN(re) && now > re) {
-                    return extModules.userHasActiveRegistrationOverride(db, userId, seminarId, (ovErr, hasOverride) => {
+                    const legacyLateAccess = () => extModules.userHasActiveRegistrationOverride(db, userId, seminarId, (ovErr, hasOverride) => {
                         if (ovErr) return res.status(500).json({ error: ovErr.message });
                         if (hasOverride) {
                             continueApplicationSubmit(false);
@@ -5790,6 +5861,14 @@ app.post('/api/applications/submit', requestGuard.registrationSubmitLimit, withC
                             });
                         });
                     });
+                    if (isPastReopeningWindowActive(sem, now)) {
+                        return userQualifiesForPastReopening(userId, seminarId, sem.past_reopening_mode, (e, ok) => {
+                            if (e) return res.status(500).json({ error: e.message });
+                            if (ok) return continueApplicationSubmit(false);
+                            return legacyLateAccess();
+                        });
+                    }
+                    return legacyLateAccess();
                 } else {
                     if (wantWaitlist) {
                         return res.status(400).json({
@@ -9243,6 +9322,9 @@ app.get('/api/qrcode/:text', async (req, res) => {
 // Auto-ensure event_category column on seminars
 setTimeout(() => {
     try { db.run("ALTER TABLE seminars ADD COLUMN IF NOT EXISTS event_category TEXT DEFAULT 'National Seminar'", () => {}); } catch (_) {}
+    try { db.run("ALTER TABLE seminars ADD COLUMN IF NOT EXISTS past_reopening_mode TEXT DEFAULT 'none'", () => {}); } catch (_) {}
+    try { db.run("ALTER TABLE seminars ADD COLUMN IF NOT EXISTS past_reopening_start TEXT", () => {}); } catch (_) {}
+    try { db.run("ALTER TABLE seminars ADD COLUMN IF NOT EXISTS past_reopening_end TEXT", () => {}); } catch (_) {}
 }, 1500);
 
 const DEFAULT_EVENT_CATEGORIES = [
@@ -9333,6 +9415,9 @@ app.post('/api/admin/seminars', (req, res) => {
         registration_start,
         registration_end,
         event_date,
+        past_reopening_mode,
+        past_reopening_start,
+        past_reopening_end,
         capacity,
         price,
         checkin_enabled,
@@ -9395,6 +9480,9 @@ app.post('/api/admin/seminars', (req, res) => {
     const regStart = seminarDt.normalizeSeminarDateTimeForStorage(registration_start);
     const regEnd = seminarDt.normalizeSeminarRegistrationEndForStorage(registration_end);
     const eventDt = seminarDt.normalizeSeminarDateTimeForStorage(event_date);
+    const pastReopeningMode = normalizePastReopeningMode(past_reopening_mode);
+    const pastReopeningStart = seminarDt.normalizeSeminarDateTimeForStorage(past_reopening_start);
+    const pastReopeningEnd = seminarDt.normalizeSeminarRegistrationEndForStorage(past_reopening_end);
     const preregStart = seminarDt.normalizeSeminarDateTimeForStorage(preregistration_start);
     const preregEnd = seminarDt.normalizeSeminarRegistrationEndForStorage(preregistration_end);
     const locFields = googleMaps.normalizeLocationOnSave({ location_text, location_url });
@@ -9407,7 +9495,7 @@ app.post('/api/admin/seminars', (req, res) => {
         const portalYear =
             Number.isInteger(bodyYear) && bodyYear > 2000 ? bodyYear : defaultYear;
         db.run(
-            `INSERT INTO seminars (title, description, registration_start, registration_end, event_date, capacity, price, checkin_enabled, checkin_date, location_text, location_url, terms_conditions, hero_image_path, flyer_path, gallery_paths, registration_form_json, cancellation_policy_json, whatsapp_group_url, otp_on_application, otp_on_step1, otp_on_submit, public_list_enabled, cert_scans_required, portal_year, is_active, show_seats_public, preregistration_enabled, preregistration_start, preregistration_end, waiting_list_enabled, allow_application_edit, auto_confirm_registration, alumni_source_seminar_ids, alumni_notify_auto, day_selection_mode, event_end_date, ticket_expires_at, intro_video_url)
+            `INSERT INTO seminars (title, description, registration_start, registration_end, event_date, past_reopening_mode, past_reopening_start, past_reopening_end, capacity, price, checkin_enabled, checkin_date, location_text, location_url, terms_conditions, hero_image_path, flyer_path, gallery_paths, registration_form_json, cancellation_policy_json, whatsapp_group_url, otp_on_application, otp_on_step1, otp_on_submit, public_list_enabled, cert_scans_required, portal_year, is_active, show_seats_public, preregistration_enabled, preregistration_start, preregistration_end, waiting_list_enabled, allow_application_edit, auto_confirm_registration, alumni_source_seminar_ids, alumni_notify_auto, day_selection_mode, event_end_date, ticket_expires_at, intro_video_url)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             [
                 title,
@@ -9415,6 +9503,9 @@ app.post('/api/admin/seminars', (req, res) => {
                 regStart,
                 regEnd,
                 eventDt,
+                pastReopeningMode,
+                pastReopeningStart,
+                pastReopeningEnd,
                 capacity,
                 price || 0,
                 checkin_enabled ? 1 : 0,
@@ -9505,6 +9596,9 @@ app.put('/api/admin/seminars/:id', (req, res) => {
         registration_start,
         registration_end,
         event_date,
+        past_reopening_mode,
+        past_reopening_start,
+        past_reopening_end,
         capacity,
         price,
         checkin_enabled,
@@ -9572,6 +9666,9 @@ app.put('/api/admin/seminars/:id', (req, res) => {
     const regStart = seminarDt.normalizeSeminarDateTimeForStorage(registration_start);
     const regEnd = seminarDt.normalizeSeminarRegistrationEndForStorage(registration_end);
     const eventDt = seminarDt.normalizeSeminarDateTimeForStorage(event_date);
+    const pastReopeningMode = normalizePastReopeningMode(past_reopening_mode);
+    const pastReopeningStart = seminarDt.normalizeSeminarDateTimeForStorage(past_reopening_start);
+    const pastReopeningEnd = seminarDt.normalizeSeminarRegistrationEndForStorage(past_reopening_end);
     const preregStart = seminarDt.normalizeSeminarDateTimeForStorage(preregistration_start);
     const preregEnd = seminarDt.normalizeSeminarRegistrationEndForStorage(preregistration_end);
     portalTracking.getPortalYear(db, (ePy, defaultYear) => {
@@ -9597,7 +9694,7 @@ app.put('/api/admin/seminars/:id', (req, res) => {
             const ticketExpiresAt = seminarDt.normalizeSeminarDateTimeForStorage(req.body && req.body.ticket_expires_at);
             const introVideoUrl = normalizeIntroVideoUrl(req.body && req.body.intro_video_url);
             const sql =
-                `UPDATE seminars SET title=?, description=?, registration_start=?, registration_end=?, event_date=?, capacity=?, price=?, checkin_enabled=?, checkin_date=?, is_active=?, location_text=?, location_url=?, terms_conditions=?, hero_image_path=?, flyer_path=?, gallery_paths=?, registration_form_json=?, cancellation_policy_json=?, whatsapp_group_url=?, otp_on_application=?, otp_on_step1=?, otp_on_submit=?, public_list_enabled=?, cert_scans_required=?, portal_year=?, show_seats_public=?, preregistration_enabled=?, preregistration_start=?, preregistration_end=?, waiting_list_enabled=?, allow_application_edit=?, auto_confirm_registration=?, alumni_source_seminar_ids=?, alumni_notify_auto=?, day_selection_mode=COALESCE(?, day_selection_mode), event_end_date=?, ticket_expires_at=?, intro_video_url=?` +
+                `UPDATE seminars SET title=?, description=?, registration_start=?, registration_end=?, event_date=?, past_reopening_mode=?, past_reopening_start=?, past_reopening_end=?, capacity=?, price=?, checkin_enabled=?, checkin_date=?, is_active=?, location_text=?, location_url=?, terms_conditions=?, hero_image_path=?, flyer_path=?, gallery_paths=?, registration_form_json=?, cancellation_policy_json=?, whatsapp_group_url=?, otp_on_application=?, otp_on_step1=?, otp_on_submit=?, public_list_enabled=?, cert_scans_required=?, portal_year=?, show_seats_public=?, preregistration_enabled=?, preregistration_start=?, preregistration_end=?, waiting_list_enabled=?, allow_application_edit=?, auto_confirm_registration=?, alumni_source_seminar_ids=?, alumni_notify_auto=?, day_selection_mode=COALESCE(?, day_selection_mode), event_end_date=?, ticket_expires_at=?, intro_video_url=?` +
                 (resetSent ? `, alumni_notify_sent_at=NULL` : '') +
                 ` WHERE id=?`;
         db.run(
@@ -9608,6 +9705,9 @@ app.put('/api/admin/seminars/:id', (req, res) => {
                 regStart,
                 regEnd,
                 eventDt,
+                pastReopeningMode,
+                pastReopeningStart,
+                pastReopeningEnd,
                 capacity,
                 price || 0,
                 checkin_enabled ? 1 : 0,
@@ -11854,6 +11954,7 @@ app.get('/api/admin/certificates/:kind/:id/download.pdf', (req, res) => {
 });
 
 registerLiveScannerRoutes(app, { db, requireAdminActor });
+registerSeminarEligibilityRoutes(app, db);
 registerApplicationFormExportRoutes(app, { db, requireAdminActor, loadRegistrationFormConfig });
 registerWhatsAppRoutes(app, { db, requireAdminActor, generateId, getOrCreatePendingOrder });
 registerPosRoutes(app, {

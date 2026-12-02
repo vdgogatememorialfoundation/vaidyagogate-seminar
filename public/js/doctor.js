@@ -3375,10 +3375,22 @@ function isOverrideRegistrationActive(seminarId) {
 }
 
 /** Honors per-user admin override when public registration has closed. */
+function pastReopeningState(seminar) {
+    const mode = String((seminar && seminar.past_reopening_mode) || 'none').toLowerCase();
+    if (!seminar || mode === 'none') return null;
+    const parseMs = window.PortalDateTime && window.PortalDateTime.parseMs ? (v) => window.PortalDateTime.parseMs(v) : (v) => (v ? new Date(v).getTime() : null);
+    const now = Date.now(), eventMs = parseMs(seminar.event_date), startMs = parseMs(seminar.past_reopening_start), endMs = parseMs(seminar.past_reopening_end);
+    if (eventMs == null || Number.isNaN(eventMs) || now < eventMs) return null;
+    if (startMs != null && !Number.isNaN(startMs) && now < startMs) return null;
+    if (endMs != null && !Number.isNaN(endMs) && now > endMs) return null;
+    return { mode };
+}
 function effectiveRegistrationWindowState(seminar) {
     const w = registrationWindowState(seminar);
     const map = window.__registrationOverrideBySeminar;
     const ovEntry = seminar && map ? map[Number(seminar.id)] : null;
+    const past = w.state === 'closed' ? pastReopeningState(seminar) : null;
+    if (past) return { state: 'open', viaPastReopening: true, pastReopeningMode: past.mode };
     if (w.state === 'closed' && seminar && ovEntry) {
         const untilMs = getOverrideRegisterUntilMs(seminar.id);
         if (!isOverrideRegistrationActive(seminar.id)) {
@@ -3581,6 +3593,10 @@ function renderSeminarGridCard(s, readOnlyPast, alreadyRegistered, draftApp) {
         actionBlock =
             expiredMsg +
             '<button type="button" disabled class="btn-primary" style="width:100%;opacity:0.55;margin-top:8px;">Registration closed</button>';
+    } else if (win.viaPastReopening) {
+        const labels = { checked_in: 'people who checked in', paid: 'people who paid', paid_and_checked_in: 'people who paid and checked in', everyone: 'everyone who wishes to attend' };
+        const audience = labels[win.pastReopeningMode] || 'the selected audience';
+        actionBlock = `<div style="background:#eff6ff;border-radius:10px;padding:14px;margin-bottom:12px;border:1px solid #bfdbfe;"><p style="font-size:0.8rem;color:#1d4ed8;font-weight:700;"><i class="fas fa-door-open"></i> Past event reopened</p><p style="font-size:0.85rem;color:#1e3a8a;margin:6px 0 0;">Registration is available for ${escapeHtml(audience)}. Your eligibility will be confirmed when you submit.</p></div><button type="button" class="btn-primary" onclick="startRegistration(${s.id})" style="width:100%;">Register for reopened event</button>`;
     } else if (win.state === 'waitlist') {
         actionBlock =
             '<div style="background:#fffbeb;border-radius:10px;padding:14px;margin-bottom:12px;border:1px solid #fde68a;">' +

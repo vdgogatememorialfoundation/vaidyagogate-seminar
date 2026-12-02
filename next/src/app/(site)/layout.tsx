@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import LiveChatWidget from "@/components/LiveChatWidget";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -14,7 +13,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
-  themeColor: "#8F2D2D",
+  themeColor: "#0F294D",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -32,7 +31,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Navbar />
         {children}
         <Footer />
-        <LiveChatWidget />
       </body>
     </html>
   );

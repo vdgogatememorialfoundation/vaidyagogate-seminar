@@ -217,6 +217,9 @@
 
         let phoneOtpToken = null;
         let emailOtpToken = null;
+        let emailOtpOnly = false;
+        const emailOtpModeBtn = opts.emailOtpModeButtonId ? document.getElementById(opts.emailOtpModeButtonId) : null;
+        const passwordEl = document.getElementById(opts.passwordInputId);
 
         const otpPortal = portal === 'doctor' ? 'public' : portal;
         refreshLoginOtpPanel(otpPanel, otpPortal);
@@ -228,6 +231,24 @@
         const resendBtnPhone = opts.resendPhoneBtnId ? document.getElementById(opts.resendPhoneBtnId) : null;
         const verifyBtnEmail = document.getElementById(prefix + '-verify-otp-email');
         const verifyBtnPhone = document.getElementById(prefix + '-verify-otp-phone');
+        function applyEmailOtpMode(on) {
+            emailOtpOnly = !!on;
+            if (passwordEl) {
+                passwordEl.required = !emailOtpOnly;
+                passwordEl.closest('label')?.classList.toggle('hidden', emailOtpOnly);
+                passwordEl.classList.toggle('hidden', emailOtpOnly);
+                if (emailOtpOnly) passwordEl.value = '';
+            }
+            if (emailOtpModeBtn) {
+                emailOtpModeBtn.textContent = emailOtpOnly ? 'Use password instead' : 'Sign in with email OTP';
+            }
+            if (otpPanel && emailOtpOnly) otpPanel.style.display = 'block';
+            const phoneRow = document.getElementById(prefix + '-phone-otp-row');
+            if (phoneRow) phoneRow.classList.toggle('hidden', emailOtpOnly);
+            const otpHint = document.getElementById(prefix + '-otp-hint');
+            if (otpHint && emailOtpOnly) otpHint.textContent = 'We will send a one-time code to your registered email address.';
+        }
+        if (emailOtpModeBtn) emailOtpModeBtn.addEventListener('click', () => applyEmailOtpMode(!emailOtpOnly));
 
         function validatedLoginEmail() {
             const raw = String((document.getElementById(opts.emailInputId) || {}).value || '').trim();
@@ -362,8 +383,8 @@
             if (!ev.valid) return alert(ev.message);
             const email = ev.cleanedEmail;
             const password = (document.getElementById(opts.passwordInputId) || {}).value;
-            const body = { email, password, portal: portal === 'doctor' ? 'doctor' : portal };
-            if (otpPanel && otpPanel.style.display === 'block') {
+            const body = { email, password: emailOtpOnly ? '' : password, portal: portal === 'doctor' ? 'doctor' : portal, emailOtpOnly };
+            if (emailOtpOnly || (otpPanel && otpPanel.style.display === 'block')) {
                 body.phoneOtpToken = phoneOtpToken;
                 body.emailOtpToken = emailOtpToken;
             }

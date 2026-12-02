@@ -12,6 +12,7 @@ const PORTALS = [
   { href: "/doctor", label: "Doctor portal" },
   { href: "/login?mode=signup", label: "Create account" },
   { href: "/support", label: "Help & support" },
+  { href: "/track-application", label: "Track application" },
   { href: "/track-shipment", label: "Track shipment" },
 ];
 const LEGAL = [

@@ -17,6 +17,48 @@ function LoginFormInner() {
   // Sign In fields
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
+  const [otpMode, setOtpMode] = useState(false);
+  const [otpSent, setOtpSent] = useState(false);
+  const [otpCode, setOtpCode] = useState("");
+  const [otpToken, setOtpToken] = useState("");
+  const [otpBusy, setOtpBusy] = useState(false);
+
+  async function sendEmailOtp() {
+    const em = identifier.trim().toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return setError("Enter your registered email to get a sign-in code.");
+    setOtpBusy(true);
+    setError("");
+    try {
+      const pc = await fetch("/api/auth/login-otp/precheck", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: em }) }).then((r) => r.json()).catch(() => ({}));
+      if (pc.needsSignup) throw new Error(pc.message || "No account with this email. Please create an account first.");
+      const res = await fetch("/api/auth/login-otp/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: em, channel: "email" }) });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.error) throw new Error(data.error || "Could not send the code.");
+      setOtpSent(true);
+      setOtpToken("");
+      setOkMsg("A sign-in code has been sent to your email.");
+    } catch (err: any) {
+      setError(err.message || "Could not send the code.");
+    } finally {
+      setOtpBusy(false);
+    }
+  }
+
+  async function verifyEmailOtp() {
+    setOtpBusy(true);
+    setError("");
+    try {
+      const res = await fetch("/api/auth/login-otp/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: identifier.trim().toLowerCase(), channel: "email", code: otpCode.trim() }) });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.token) throw new Error(data.error || "Invalid code.");
+      setOtpToken(data.token);
+      setOkMsg("Email verified. Tap Sign In.");
+    } catch (err: any) {
+      setError(err.message || "Invalid code.");
+    } finally {
+      setOtpBusy(false);
+    }
+  }
 
   // Sign Up fields
   const [firstName, setFirstName] = useState("");
@@ -35,17 +77,19 @@ function LoginFormInner() {
     setLoading(true);
     setError("");
     try {
+      if (otpMode && !otpToken) throw new Error("Send and verify the email code first.");
       const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({
-          email: identifier.trim(),
-          identifier: identifier.trim(),
-          password,
-        }),
+        body: JSON.stringify(
+          otpMode
+            ? { email: identifier.trim().toLowerCase(), password: "", portal: "doctor", emailOtpOnly: true, emailOtpToken: otpToken }
+            : { email: identifier.trim(), identifier: identifier.trim(), password, portal: "doctor" }
+        ),
       });
       const data = await res.json().catch(() => ({}));
+      if (res.status === 403 && data.needsEmailVerification) throw new Error(data.error || data.message || "Please verify your email first. Check your inbox for the verification link.");
       if (!res.ok || data.error) throw new Error(data.error || data.message || "Invalid credentials");
       const u = data.user || data;
       saveDoctorUser(u);
@@ -143,6 +187,28 @@ function LoginFormInner() {
                 className="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-ink outline-none focus:border-burgundy focus:bg-white"
               />
             </div>
+            <div className="flex rounded-xl border border-slate-200 bg-slate-50 p-1 text-xs font-bold">
+              {[{ v: false, l: "Password" }, { v: true, l: "Email code (OTP)" }].map((o) => (
+                <button key={o.l} type="button" onClick={() => { setOtpMode(o.v); setError(""); setOkMsg(""); }} className={`flex-1 rounded-lg px-3 py-2 ${otpMode === o.v ? "bg-white text-burgundy shadow-xs" : "text-slate-500"}`}>
+                  {o.l}
+                </button>
+              ))}
+            </div>
+            {otpMode ? (
+              <div className="space-y-2">
+                <button type="button" disabled={otpBusy} onClick={sendEmailOtp} className="w-full rounded-xl border border-burgundy px-4 py-2.5 text-sm font-bold text-burgundy disabled:opacity-50">
+                  {otpSent ? "Resend code" : "Send code to email"}
+                </button>
+                {otpSent && (
+                  <div className="flex gap-2">
+                    <input inputMode="numeric" value={otpCode} onChange={(e) => setOtpCode(e.target.value)} placeholder="6-digit code" className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-ink outline-none focus:border-burgundy focus:bg-white" />
+                    <button type="button" disabled={otpBusy || !otpCode.trim()} onClick={verifyEmailOtp} className="rounded-xl bg-ink px-4 text-sm font-bold text-white disabled:opacity-50">
+                      {otpToken ? "Verified" : "Verify"}
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : (
             <div>
               <label className="block text-xs font-bold text-slate-600">Password</label>
               <input
@@ -153,6 +219,36 @@ function LoginFormInner() {
                 placeholder="Enter password"
                 className="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-ink outline-none focus:border-burgundy focus:bg-white"
               />
+            </div>
+            )}
+            <div className="-mt-1 text-right">
+              <button
+                type="button"
+                onClick={async () => {
+                  setError("");
+                  setOkMsg("");
+                  const em = identifier.trim();
+                  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) {
+                    setError("Enter your registered email above, then tap Forgot password.");
+                    return;
+                  }
+                  try {
+                    const r = await fetch("/api/auth/forgot-password", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ email: em, returnTo: "/doctor" }),
+                    });
+                    const d = await r.json().catch(() => ({}));
+                    if (!r.ok) throw new Error(d?.error || "Could not send the reset link.");
+                    setOkMsg(d?.message || "Check your email and WhatsApp for the reset link.");
+                  } catch (err: any) {
+                    setError(err?.message || "Could not send the reset link.");
+                  }
+                }}
+                className="text-xs font-bold text-burgundy hover:underline"
+              >
+                Forgot password?
+              </button>
             </div>
             <button
               type="submit"

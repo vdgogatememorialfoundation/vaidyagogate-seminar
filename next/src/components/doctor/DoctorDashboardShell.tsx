@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import DoctorCaseSubmissionModule from "@/components/doctor/DoctorCaseSubmissionModule";
+import VgmfVerticalPipeline from "@/components/tracking/VgmfVerticalPipeline";
 import DoctorSeminarRegistration from "@/components/doctor/DoctorSeminarRegistration";
 import { cancelPendingPayment, startSeminarPayment, type PayOutcome } from "@/lib/doctor-payments";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -143,82 +144,36 @@ async function safeJson(url: string, fallback: any = null) {
 function TrackingPipeline({
   steps,
 }: {
-  steps: { label: string; detail: string; time?: string; done: boolean }[];
+  steps: { label: string; detail?: string; sub?: string; time?: string; done: boolean; active?: boolean; failed?: boolean }[];
 }) {
   const firstPending = steps.findIndex((s) => !s.done);
-  return (
-    <div className="w-full py-2">
-      {/* Desktop Horizontal Connected Pipeline */}
-      <div className="hidden sm:block">
-        <div className="flex items-start">
-          {steps.map((st, idx) => {
-            const isCurrent = idx === firstPending;
-            const prevDone = idx > 0 && steps[idx - 1].done && st.done;
-            const nextDone = idx < steps.length - 1 && st.done && steps[idx + 1].done;
-            return (
-              <div key={st.label} className="flex flex-1 flex-col items-center text-center">
-                <div className="flex w-full items-center">
-                  <div
-                    className={`h-1 flex-1 rounded-full ${
-                      idx === 0 ? "bg-transparent" : prevDone ? "bg-emerald-500" : "bg-slate-200"
-                    }`}
-                  />
-                  <div
-                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 text-xs font-bold shadow-2xs transition ${
-                      st.done
-                        ? "border-emerald-600 bg-emerald-600 text-white"
-                        : isCurrent
-                          ? "border-burgundy bg-burgundy/10 text-burgundy"
-                          : "border-slate-300 bg-white text-slate-400"
-                    }`}
-                  >
-                    {st.done ? "✓" : idx + 1}
-                  </div>
-                  <div
-                    className={`h-1 flex-1 rounded-full ${
-                      idx === steps.length - 1 ? "bg-transparent" : nextDone ? "bg-emerald-500" : "bg-slate-200"
-                    }`}
-                  />
-                </div>
-                <p className={`mt-2.5 text-xs font-bold ${st.done ? "text-ink" : isCurrent ? "text-burgundy" : "text-slate-400"}`}>
-                  {st.label}
-                </p>
-                <p className="mt-0.5 max-w-[160px] text-[11px] leading-snug text-slate-600">{st.detail}</p>
-                {st.time && <p className="mt-0.5 text-[10px] font-semibold text-slate-400">{st.time}</p>}
-              </div>
-            );
-          })}
-        </div>
-      </div>
+  const mapped = steps.map((s, idx) => ({
+    id: `step-${idx}`,
+    label: s.label,
+    caption: s.detail || s.sub || "",
+    time: s.time || "",
+    reached: Boolean(s.done),
+    active: s.active !== undefined ? Boolean(s.active) : idx === firstPending,
+    failed: Boolean(s.failed),
+  }));
+  const anyFailed = mapped.some((m) => m.failed);
+  return <VgmfVerticalPipeline stages={mapped} failed={anyFailed} />;
+}
 
-      {/* Mobile Vertical Connected Pipeline */}
-      <ol className="relative ml-3 space-y-4 border-l-2 border-slate-200 sm:hidden">
-        {steps.map((st, idx) => {
-          const isCurrent = idx === firstPending;
-          return (
-            <li key={st.label} className="relative pl-6">
-              <span
-                className={`absolute -left-[13px] top-0 flex h-6 w-6 items-center justify-center rounded-full border-2 text-[10px] font-bold ${
-                  st.done
-                    ? "border-emerald-600 bg-emerald-600 text-white"
-                    : isCurrent
-                      ? "border-burgundy bg-white text-burgundy"
-                      : "border-slate-300 bg-white text-slate-400"
-                }`}
-              >
-                {st.done ? "✓" : idx + 1}
-              </span>
-              <div className="flex items-baseline justify-between gap-2">
-                <p className={`text-xs font-bold ${st.done ? "text-ink" : isCurrent ? "text-burgundy" : "text-slate-400"}`}>{st.label}</p>
-                {st.time && <span className="text-[10px] font-semibold text-slate-400">{st.time}</span>}
-              </div>
-              <p className="mt-0.5 text-[11px] text-slate-600">{st.detail}</p>
-            </li>
-          );
-        })}
-      </ol>
-    </div>
-  );
+
+
+function certYearOf(cert: any): number | null {
+  const y = Number(cert?.portal_year) || new Date(cert?.event_date || cert?.issued_at || cert?.created_at || "").getFullYear();
+  return Number.isFinite(y) && y > 2000 ? y : null;
+}
+
+function videoDuration(sec: any) {
+  const total = Math.round(Number(sec) || 0);
+  if (!total) return "";
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s2 = total % 60;
+  return h ? `${h}h ${m}m` : `${m}:${String(s2).padStart(2, "0")}`;
 }
 
 export default function DoctorDashboardShell() {
@@ -236,6 +191,7 @@ export default function DoctorDashboardShell() {
   const [stats, setStats] = useState<any>({});
   const [profile, setProfile] = useState<any>({});
   const [seminars, setSeminars] = useState<any[]>([]);
+  const [eligibilityMap, setEligibilityMap] = useState<Record<number, any>>({});
   const [applications, setApplications] = useState<any[]>([]);
   const [tickets, setTickets] = useState<any[]>([]);
   const [certificates, setCertificates] = useState<any[]>([]);
@@ -267,7 +223,7 @@ export default function DoctorDashboardShell() {
   const [ticketPreviewTitle, setTicketPreviewTitle] = useState<string>("");
   const [certPreviewDownloadUrl, setCertPreviewDownloadUrl] = useState<string | null>(null);
   const [loadingCertPreview, setLoadingCertPreview] = useState<boolean>(false);
-  const [playingVideo, setPlayingVideo] = useState<{ title: string; url: string; watermark?: string } | null>(null);
+  const [playingVideo, setPlayingVideo] = useState<{ id?: string | number; title: string; url: string; watermark?: string } | null>(null);
   const [loadingVideoId, setLoadingVideoId] = useState<number | null>(null);
   const [receiptOrder, setReceiptOrder] = useState<any | null>(null);
   const [toast, setToast] = useState<{ type: "ok" | "err"; msg: string } | null>(null);
@@ -283,16 +239,23 @@ export default function DoctorDashboardShell() {
     bio: "",
   });
   const [savingProfile, setSavingProfile] = useState(false);
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoPreview, setPhotoPreview] = useState("");
+  const [certYear, setCertYear] = useState<number | null>(null);
 
   // Support ticket create & thread
   const [newTicket, setNewTicket] = useState({ category: "general", subject: "", description: "", priority: "normal" });
   const [creatingTicket, setCreatingTicket] = useState(false);
+  const [showNewTicketModal, setShowNewTicketModal] = useState(false);
   const [selectedSupportTicket, setSelectedSupportTicket] = useState<any | null>(null);
   const [replyText, setReplyText] = useState("");
   const [sendingReply, setSendingReply] = useState(false);
 
   // Feedback form
   const [feedbackForm, setFeedbackForm] = useState({ seminarId: "", rating: "5", comments: "" });
+  const [feedbackCfg, setFeedbackCfg] = useState<any>(null);
+  const [feedbackAnswers, setFeedbackAnswers] = useState<Record<string, any>>({});
+  const [supplementalPayments, setSupplementalPayments] = useState<any[]>([]);
   const [submittingFeedback, setSubmittingFeedback] = useState(false);
 
   // Password form
@@ -306,7 +269,9 @@ export default function DoctorDashboardShell() {
 
   // Sync tab from URL & browser Back button
   useEffect(() => {
-    const qTab = searchParams.get("tab") || (typeof window !== "undefined" ? window.location.hash.replace(/^#tab-/, "") : "");
+    const rawHash = typeof window !== "undefined" ? window.location.hash.replace(/^#(tab-)?/, "") : "";
+    const hashTab = rawHash === "pay" ? "payments" : rawHash;
+    const qTab = searchParams.get("tab") || hashTab;
     if (qTab && VALID_TABS.has(qTab)) {
       setActiveTab(qTab as TabId);
     }
@@ -321,6 +286,33 @@ export default function DoctorDashboardShell() {
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);
+
+
+  useEffect(() => {
+    if (!user?.id || !seminars.length) return;
+    let cancelled = false;
+    (async () => {
+      const entries = await Promise.all(
+        seminars.map(async (s: any) => {
+          try {
+            const res = await fetch(`/api/doctor/seminars/${s.id}/eligibility?userId=${encodeURIComponent(String(user.id))}`, { credentials: "include" });
+            if (!res.ok) return [Number(s.id), null] as const;
+            const data = await res.json();
+            return [Number(s.id), data] as const;
+          } catch {
+            return [Number(s.id), null] as const;
+          }
+        })
+      );
+      if (cancelled) return;
+      const map: Record<number, any> = {};
+      for (const [id, data] of entries) {
+        if (data) map[id] = data;
+      }
+      setEligibilityMap(map);
+    })();
+    return () => { cancelled = true; };
+  }, [user?.id, seminars]);
 
   const switchTab = useCallback((tab: TabId) => {
     setActiveTab(tab);
@@ -459,9 +451,10 @@ export default function DoctorDashboardShell() {
 
   useEffect(() => {
     if (!user?.id) return;
-    const url = user.user_id_string
-      ? `/api/doctor/portal-access/by-portal-id/${encodeURIComponent(user.user_id_string)}`
-      : `/api/doctor/portal-access/${user.id}`;
+    const url =
+      Number(user.id) > 0
+        ? `/api/doctor/portal-access/${user.id}`
+        : `/api/doctor/portal-access/by-portal-id/${encodeURIComponent(user.user_id_string || "")}`;
     safeJson(url, null).then((d: any) => {
       if (d && Array.isArray(d.allowedTabs)) setAllowedTabs(new Set(d.allowedTabs.map(String)));
     });
@@ -574,6 +567,7 @@ export default function DoctorDashboardShell() {
       const streamUrl = data.streamUrl || data.playUrl || data.url || data.playbackUrl || (data.token ? `/api/videos/stream/${encodeURIComponent(data.token)}` : "");
       if (!streamUrl) throw new Error("No playback stream URL returned by server.");
       setPlayingVideo({
+        id: video.id,
         title: video.title || "Seminar Recording",
         url: streamUrl,
         watermark: data.watermark || `Dr. ${fullName} · ${videoLicense || user.id}`,
@@ -610,7 +604,13 @@ export default function DoctorDashboardShell() {
     setTicketPreviewUrl(`/api/doctor/ticket-document/${encodeURIComponent(ticketId)}?userId=${user.id}`);
   }
 
-  async function downloadTicketHtml(ticketId: string) {
+  function downloadTicketHtml(ticketId: string) {
+    const w = window.open(`/api/doctor/ticket-document/${encodeURIComponent(ticketId)}?userId=${user?.id}`, "_blank");
+    if (w) w.addEventListener("load", () => window.setTimeout(() => w.print(), 400));
+    else void downloadTicketHtmlFile(ticketId);
+  }
+
+  async function downloadTicketHtmlFile(ticketId: string) {
     if (!user?.id) return;
     const url = `/api/doctor/ticket-document/${encodeURIComponent(ticketId)}?userId=${user.id}`;
     try {
@@ -637,20 +637,23 @@ export default function DoctorDashboardShell() {
     if (!user?.id) return;
     setSavingProfile(true);
     try {
-      const res = await fetch("/api/doctor/profile", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({
-          userId: user.id,
-          user_id: user.id,
-          ...profileForm,
-          experience_years: profileForm.experience_years ? Number(profileForm.experience_years) : 0,
-        }),
-      });
+      const fields: Record<string, string> = { userId: String(user.id), user_id: String(user.id), ...profileForm, experience_years: profileForm.experience_years ? String(Number(profileForm.experience_years)) : "0" };
+      let body: BodyInit;
+      const headers: Record<string, string> = {};
+      if (photoFile) {
+        const form = new FormData();
+        Object.entries(fields).forEach(([k, v]) => form.append(k, v));
+        form.append("profilePhoto", photoFile);
+        body = form;
+      } else {
+        headers["Content-Type"] = "application/json";
+        body = JSON.stringify({ ...fields, experience_years: Number(fields.experience_years) });
+      }
+      const res = await fetch("/api/doctor/profile", { method: "POST", headers, credentials: "include", body });
       const data = await res.json();
       if (!res.ok || data.error) throw new Error(data.error || "Failed to update profile");
       showToast("ok", "Profile updated successfully.");
+      setPhotoFile(null);
       loadPortalData(user.id);
     } catch (err: any) {
       showToast("err", err.message || "Could not save profile.");
@@ -714,6 +717,20 @@ export default function DoctorDashboardShell() {
     }
   }
 
+  useEffect(() => {
+    if (!user?.id) return;
+    safeJson("/api/public/feedback-form", null).then((cfg: any) => {
+      if (!cfg || !Array.isArray(cfg.fields)) return;
+      setFeedbackCfg(cfg);
+      const init: Record<string, any> = {};
+      cfg.fields.forEach((f: any) => (init[f.id] = f.type === "checkbox" ? Boolean(f.defaultChecked) : ""));
+      setFeedbackAnswers(init);
+    });
+    safeJson(`/api/doctor/supplemental-payments?userId=${encodeURIComponent(String(user.id))}`, []).then((rows: any) =>
+      setSupplementalPayments(Array.isArray(rows) ? rows : [])
+    );
+  }, [user]);
+
   async function handleSubmitFeedback(e: React.FormEvent) {
     e.preventDefault();
     if (!user?.id || !feedbackForm.seminarId) return;
@@ -723,17 +740,32 @@ export default function DoctorDashboardShell() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({
-          userId: user.id,
-          seminarId: Number(feedbackForm.seminarId),
-          rating: Number(feedbackForm.rating),
-          comments: feedbackForm.comments,
-          responses: { overall_rating: Number(feedbackForm.rating), comments: feedbackForm.comments },
-        }),
+        body: JSON.stringify(
+          feedbackCfg
+            ? {
+                userId: user.id,
+                seminarId: Number(feedbackForm.seminarId),
+                registrationId:
+                  Number(feedbackSeminars.find((x: any) => String(x.id) === String(feedbackForm.seminarId))?.registration_id) || null,
+                answers: feedbackAnswers,
+              }
+            : {
+                userId: user.id,
+                seminarId: Number(feedbackForm.seminarId),
+                rating: Number(feedbackForm.rating),
+                comments: feedbackForm.comments,
+                responses: { overall_rating: Number(feedbackForm.rating), comments: feedbackForm.comments },
+              }
+        ),
       });
       const data = await res.json();
       if (!res.ok || data.error) throw new Error(data.error || "Failed to submit feedback");
       setFeedbackForm({ seminarId: "", rating: "5", comments: "" });
+      if (feedbackCfg) {
+        const reset: Record<string, any> = {};
+        feedbackCfg.fields.forEach((f: any) => (reset[f.id] = f.type === "checkbox" ? Boolean(f.defaultChecked) : ""));
+        setFeedbackAnswers(reset);
+      }
       showToast("ok", "Thank you! Your seminar feedback was submitted.");
       loadPortalData(user.id);
     } catch (err: any) {
@@ -779,7 +811,7 @@ export default function DoctorDashboardShell() {
 
   if (!authChecked) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#FBF8F1] text-slate-500">
+      <div className="flex min-h-screen items-center justify-center bg-[#F8FAFC] text-slate-500">
         <Loader2 className="mr-2 h-5 w-5 animate-spin text-burgundy" /> Checking your Doctor session...
       </div>
     );
@@ -787,7 +819,7 @@ export default function DoctorDashboardShell() {
 
   if (!user) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[#FBF8F1] px-4 py-16 text-center">
+      <div className="flex min-h-screen flex-col items-center justify-center bg-[#F8FAFC] px-4 py-16 text-center">
         <div className="max-w-md rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
           <img src="/api/branding/logo/file" alt="VGMF Logo" className="mx-auto h-16 w-16 rounded-2xl border border-slate-200 bg-white object-contain p-1.5 shadow-xs" />
           <h1 className="mt-4 font-serif text-2xl font-bold text-ink">Doctor Portal Sign In</h1>
@@ -827,7 +859,7 @@ export default function DoctorDashboardShell() {
   const activeNav = NAV_ITEMS.find((n) => n.id === activeTab) || NAV_ITEMS[0];
 
   return (
-    <div className="min-h-screen bg-[#FBF8F1] text-slate-900">
+    <div className="min-h-screen bg-[#F8FAFC] text-slate-900">
       {registerSeminar && user && getSeminarRegistrationState(registerSeminar).open && (
         <DoctorSeminarRegistration
           seminar={registerSeminar}
@@ -848,7 +880,7 @@ export default function DoctorDashboardShell() {
       )}
       {payQr && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4 backdrop-blur-sm" onClick={() => setPayQr(null)}>
-          <div className="w-full max-w-sm rounded-3xl border border-[#E4D8C4] bg-[#FFFDF8] p-6 text-center shadow-2xl" onClick={(e) => e.stopPropagation()}>
+          <div className="w-full max-w-sm rounded-3xl border border-[#E4D8C4] bg-white p-6 text-center shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <h3 className="font-serif text-xl font-bold text-ink">Scan to pay{payQr.amount ? ` ₹${payQr.amount}` : ""}</h3>
             <img src={payQr.url} alt="Payment QR" className="mx-auto mt-4 w-56 rounded-xl border border-[#E4D8C4] bg-white p-2" />
             <p className="mt-3 text-xs text-[#5C5648]">{payQr.message}</p>
@@ -943,7 +975,7 @@ export default function DoctorDashboardShell() {
 
           <div className="border-t border-slate-100 p-2">
             <a
-              href="/doctor"
+              href="/doctor-classic"
               title="Open Classic Full Portal"
               className={`flex w-full items-center rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 ${
                 collapsed ? "justify-center" : "gap-2"
@@ -970,8 +1002,8 @@ export default function DoctorDashboardShell() {
         {mobileMenuOpen && (
           <div className="fixed inset-0 z-[60] flex lg:hidden">
             <div className="fixed inset-0 bg-[#0B1F3A]/45 backdrop-blur-[2px]" onClick={() => setMobileMenuOpen(false)} />
-            <div className="relative z-10 flex h-full w-[22rem] max-w-[90vw] flex-col bg-[#FFFDF8] shadow-2xl">
-              <div className="border-b border-border bg-gradient-to-br from-white to-[#F7F3EA] px-4 pb-4 pt-3.5">
+            <div className="relative z-10 flex h-full w-[22rem] max-w-[90vw] flex-col bg-white shadow-2xl">
+              <div className="border-b border-border bg-white px-4 pb-4 pt-3.5">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2.5">
                     <img src="/api/branding/logo/file" alt="VGMF Logo" className="h-9 w-9 rounded-xl border border-border bg-white object-contain p-0.5" />
@@ -1208,7 +1240,7 @@ export default function DoctorDashboardShell() {
                   <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
                     <div className="flex items-center justify-between">
                       <h3 className="font-serif text-lg font-bold text-ink">Quick Portal Modules</h3>
-                      <a href="/doctor" className="text-xs font-bold text-slate-500 hover:text-burgundy">
+                      <a href="/doctor-classic" className="text-xs font-bold text-slate-500 hover:text-burgundy">
                         Classic Mode ↗
                       </a>
                     </div>
@@ -1291,102 +1323,124 @@ export default function DoctorDashboardShell() {
                       const qrImgUrl = `/api/qrcode/${encodeURIComponent(qrPayload)}`;
                       const docUrl = `/api/doctor/ticket-document/${encodeURIComponent(tid)}?userId=${user.id}`;
                       return (
-                        <div key={tid} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-                          <div className="flex items-center justify-between border-b border-slate-100 bg-gradient-to-r from-[#FAF8F4] to-white px-5 py-3.5">
-                            <div>
-                              <span className="rounded-full bg-burgundy/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-burgundy">
-                                {tk._kind} E-Ticket
-                              </span>
-                              <h3 className="mt-1 font-serif text-lg font-bold text-ink">
-                                {tk.seminar_title || tk.title || "VGMF National Seminar"}
-                              </h3>
-                              {tk.day_title && <p className="text-xs text-slate-500">{tk.day_title}</p>}
+                        <div key={tid} className="overflow-hidden rounded-3xl border border-blue-100 bg-white shadow-md shadow-[#0F294D]/5 transition hover:border-burgundy/40">
+                          {/* Executive Navy Boarding-Pass Header */}
+                          <div className="flex items-start justify-between gap-3 bg-gradient-to-r from-[#091B36] via-[#0F294D] to-[#163A6B] px-5 py-4 text-white">
+                            <div className="flex items-center gap-3 min-w-0">
+                              <img
+                                src="/api/branding/logo/file"
+                                alt="VGMF"
+                                className="h-10 w-10 shrink-0 rounded-xl border border-white/20 bg-white object-contain p-0.5"
+                              />
+                              <div className="min-w-0">
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-blue-100">
+                                    {tk._kind} Pass
+                                  </span>
+                                  {tk.day_title && (
+                                    <span className="rounded-full bg-blue-500/30 px-2.5 py-0.5 text-[10px] font-bold text-white">
+                                      {tk.day_title}
+                                    </span>
+                                  )}
+                                </div>
+                                <h3 className="mt-1 truncate font-serif text-lg font-bold text-white">
+                                  {tk.seminar_title || tk.title || seminars.find((s: any) => Number(s.id) === Number(tk.seminar_id))?.title || "VGMF National Seminar"}
+                                </h3>
+                              </div>
                             </div>
                             <span
-                              className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${
-                                expired ? "bg-red-100 text-red-700" : "bg-emerald-100 text-emerald-800"
+                              className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider ${
+                                expired
+                                  ? "bg-red-500/20 text-red-100 ring-1 ring-red-300/40"
+                                  : "bg-emerald-400/20 text-emerald-100 ring-1 ring-emerald-300/40"
                               }`}
                             >
-                              {expired ? "Expired / Invalid" : tk.status || "Valid"}
+                              {expired ? "Expired" : tk.status || "Valid Pass"}
                             </span>
                           </div>
 
-                          <div className="flex flex-col items-center gap-5 p-5 sm:flex-row">
-                            {expired ? (
-                              <div className="flex h-32 w-32 shrink-0 flex-col items-center justify-center rounded-xl border border-dashed border-red-200 bg-red-50/70 p-3 text-center">
-                                <X className="h-7 w-7 text-red-500" />
-                                <p className="mt-1 text-[11px] font-bold text-red-700">QR Disabled</p>
-                                <p className="text-[10px] text-red-600">Ticket expired</p>
-                              </div>
-                            ) : (
-                              <div className="shrink-0 rounded-xl border border-slate-200 bg-white p-2 shadow-xs">
-                                <img
-                                  src={qrImgUrl}
-                                  alt={`QR Code for ${tid}`}
-                                  className="h-32 w-32 object-contain"
-                                />
-                              </div>
-                            )}
-                            <div className="min-w-0 flex-1 space-y-2 text-xs">
-                              <div>
-                                <p className="text-[10px] font-bold uppercase text-slate-400">Ticket ID</p>
-                                <p className="font-mono text-sm font-bold text-burgundy">{tid}</p>
-                              </div>
-                              {tk.application_no && (
+                          {/* Perforated Boarding-Pass Body */}
+                          <div className="relative flex flex-col items-center gap-5 p-5 sm:flex-row">
+                            <div className="min-w-0 flex-1 space-y-3 text-xs w-full">
+                              <div className="grid grid-cols-2 gap-3 rounded-2xl border border-slate-100 bg-[#F8FAFC] p-3.5">
                                 <div>
-                                  <p className="text-[10px] font-bold uppercase text-slate-400">Application No</p>
-                                  <p className="font-mono font-semibold text-ink">{tk.application_no}</p>
+                                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Pass / Ticket ID</p>
+                                  <p className="mt-0.5 font-mono text-sm font-extrabold text-[#0F294D] break-all">{tid}</p>
                                 </div>
-                              )}
-                              <div>
-                                <p className="text-[10px] font-bold uppercase text-slate-400">Holder</p>
-                                <p className="font-semibold text-ink">Dr. {fullName}</p>
+                                <div>
+                                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Delegate</p>
+                                  <p className="mt-0.5 font-bold text-ink truncate">{tk.holder_name || `Dr. ${fullName}`}</p>
+                                </div>
+                                {tk.application_no && (
+                                  <div>
+                                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Application #</p>
+                                    <p className="mt-0.5 font-mono font-semibold text-slate-700">{tk.application_no}</p>
+                                  </div>
+                                )}
+                                <div>
+                                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Gate Status</p>
+                                  <p className="mt-0.5 font-bold text-emerald-700">
+                                    {tk.is_scanned || Number(tk.scan_count || 0) > 0 ? "✓ Checked In" : expired ? "Closed" : "Ready for Scan"}
+                                  </p>
+                                </div>
                               </div>
                               {expired && (
-                                <p className="rounded-lg bg-red-50 px-2.5 py-1.5 text-[11px] font-medium text-red-700">
-                                  This ticket is expired or invalid{tk.ticket_expires_label ? ` (ended ${tk.ticket_expires_label})` : ""}. QR gate pass has been removed.
+                                <p className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[11px] font-semibold text-red-700">
+                                  This pass has expired{tk.ticket_expires_label ? ` (${tk.ticket_expires_label})` : ""}. QR gate entry is disabled.
                                 </p>
                               )}
                             </div>
+
+                            {expired ? (
+                              <div className="flex h-32 w-32 shrink-0 flex-col items-center justify-center rounded-2xl border-2 border-dashed border-red-200 bg-red-50/70 p-3 text-center">
+                                <X className="h-7 w-7 text-red-500" />
+                                <p className="mt-1 text-[11px] font-bold text-red-700">QR Disabled</p>
+                                <p className="text-[10px] text-red-600">Pass expired</p>
+                              </div>
+                            ) : (
+                              <div className="shrink-0 rounded-2xl border-2 border-[#0F294D]/15 bg-white p-2.5 text-center shadow-xs">
+                                <img
+                                  src={qrImgUrl}
+                                  alt={`QR Code for ${tid}`}
+                                  className="h-28 w-28 object-contain"
+                                />
+                                <p className="mt-1 text-[9px] font-bold uppercase tracking-widest text-[#0F294D]">Gate QR Pass</p>
+                              </div>
+                            )}
                           </div>
 
-                          <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 bg-slate-50 px-5 py-3">
+                          {/* Perforated Footer Action Bar */}
+                          <div className="relative flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-slate-200 bg-[#F8FAFC] px-5 py-3">
+                            <span className="pointer-events-none absolute -left-2.5 -top-2.5 h-5 w-5 rounded-full border border-slate-200 bg-[#F8FAFC]" />
+                            <span className="pointer-events-none absolute -right-2.5 -top-2.5 h-5 w-5 rounded-full border border-slate-200 bg-[#F8FAFC]" />
                             {expired ? (
                               <span className="text-xs font-semibold text-slate-500">
-                                Expired / invalid ticket — QR code and gate entry disabled.
+                                Archived pass — gate check-in &amp; QR code disabled.
                               </span>
                             ) : (
-                              <>
+                              <div className="flex flex-wrap items-center gap-2">
                                 <button
                                   type="button"
-                                  onClick={() => openTicketPreview(tid, `${tk._kind} E-Ticket — ${tid}`)}
-                                  className="inline-flex items-center gap-1.5 rounded-lg bg-burgundy px-3.5 py-2 text-xs font-bold text-white hover:bg-burgundy-dark"
+                                  onClick={() => openTicketPreview(tid, `${tk._kind} Pass — ${tid}`)}
+                                  className="inline-flex items-center gap-1.5 rounded-xl bg-burgundy px-3.5 py-2 text-xs font-bold text-white hover:bg-[#091B36]"
                                 >
-                                  <Ticket className="h-3.5 w-3.5" /> View Ticket
+                                  <Ticket className="h-3.5 w-3.5" /> Preview Pass
                                 </button>
                                 <a
-                                  href={docUrl}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-ink hover:border-burgundy hover:text-burgundy"
+                                  href={`${docUrl}&format=pdf&download=1`}
+                                  download={`VGMF-Pass-${tid}.pdf`}
+                                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#D1E7E0] bg-[#ECFDF5] px-3.5 py-2 text-xs font-bold text-[#0F294D] hover:bg-burgundy hover:text-white"
                                 >
-                                  <Printer className="h-3.5 w-3.5" /> Print / Open PDF
+                                  <Download className="h-3.5 w-3.5" /> Download PDF
                                 </a>
-                                <button
-                                  type="button"
-                                  onClick={() => downloadTicketHtml(tid)}
-                                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-ink hover:border-burgundy hover:text-burgundy"
-                                >
-                                  <Download className="h-3.5 w-3.5" /> Download Ticket
-                                </button>
                                 <a
                                   href={qrImgUrl}
                                   download={`QR-${tid}.png`}
-                                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:text-burgundy"
+                                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:border-[#0F294D] hover:text-[#0F294D]"
                                 >
                                   <QrCode className="h-3.5 w-3.5" /> Save QR
                                 </a>
-                              </>
+                              </div>
                             )}
                           </div>
                         </div>
@@ -1419,7 +1473,7 @@ export default function DoctorDashboardShell() {
                         const doneCount = stages.filter((s) => s.done).length;
                         const pct = Math.round((doneCount / stages.length) * 100);
                         return (
-                          <div key={idx} className="rounded-2xl border border-slate-200 bg-[#FBF8F1] p-4 space-y-4">
+                          <div key={idx} className="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-4 space-y-4">
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <div>
                                 <p className="font-serif text-base font-bold text-ink">{tr.seminarTitle}</p>
@@ -1445,6 +1499,19 @@ export default function DoctorDashboardShell() {
                   <h3 className="font-serif text-lg font-bold text-ink">
                     Issued Certificates ({certificates.length + volCertificates.length})
                   </h3>
+                  {(() => {
+                    const years = Array.from(new Set([...certificates, ...volCertificates].map(certYearOf).filter((y): y is number => Boolean(y)))).sort((a, b) => b - a);
+                    if (years.length < 2) return null;
+                    return (
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        {[null, ...years].map((y) => (
+                          <button key={String(y)} type="button" onClick={() => setCertYear(y)} className={`rounded-full border px-3 py-1 text-xs font-bold ${certYear === y ? "border-burgundy bg-burgundy text-white" : "border-slate-200 bg-white text-slate-700"}`}>
+                            {y ?? "All years"}
+                          </button>
+                        ))}
+                      </div>
+                    );
+                  })()}
                   {certificates.length + volCertificates.length === 0 ? (
                     <p className="mt-4 text-sm text-slate-500">No certificates issued yet.</p>
                   ) : (
@@ -1452,8 +1519,8 @@ export default function DoctorDashboardShell() {
                       {[
                         ...certificates.map((c) => ({ ...c, _type: "Participant", _q: `uc=${c.id}&uid=${user.id}` })),
                         ...volCertificates.map((c) => ({ ...c, _type: "Volunteer", _q: `vc=${c.id}&uid=${user.id}` })),
-                      ].map((cert: any) => (
-                        <div key={`${cert._type}-${cert.id}`} className="rounded-2xl border border-slate-200 bg-[#FBF8F1] p-5">
+                      ].filter((cert: any) => certYear === null || certYearOf(cert) === certYear).map((cert: any) => (
+                        <div key={`${cert._type}-${cert.id}`} className="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-5">
                           <div className="flex items-start justify-between gap-2">
                             <div>
                               <span className="rounded-full bg-burgundy/10 px-2.5 py-0.5 text-[10px] font-bold uppercase text-burgundy">
@@ -1481,6 +1548,13 @@ export default function DoctorDashboardShell() {
                             >
                               {loadingCertPreview ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Award className="h-3.5 w-3.5" />}
                               Preview Certificate
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => window.open(`/certificate/download.pdf?${cert._q}`, "_blank")}
+                              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:border-burgundy"
+                            >
+                              Print / PDF
                             </button>
                             <a
                               href={`/certificate/download.pdf?${cert._q}`}
@@ -1513,42 +1587,81 @@ export default function DoctorDashboardShell() {
                   {seminars.map((sem: any) => {
                     const regState = getSeminarRegistrationState(sem);
                     const fee = sem.price ?? sem.registration_fee ?? sem.fee ?? 0;
-                    const alreadyApplied = applications.some((a: any) => Number(a.seminar_id) === Number(sem.id));
+                    const matchedApp = applications.find((a: any) => Number(a.seminar_id) === Number(sem.id));
+                    const alreadyApplied = Boolean(matchedApp);
+                    const elig = eligibilityMap[Number(sem.id)];
+                    const eligPolicy = elig?.policy || null;
+                    const isRestricted = Boolean(eligPolicy && eligPolicy.allowPublic === false);
+                    const audienceBadge = isRestricted
+                      ? (eligPolicy.allowCheckedIn && eligPolicy.allowPaidNotAttended
+                          ? "Restricted · Paid & Checked-In Participants"
+                          : eligPolicy.allowCheckedIn
+                            ? "Exclusive · Checked-In Delegates"
+                            : eligPolicy.allowPaidNotAttended
+                              ? "Exclusive · Paid (Did Not Attend)"
+                              : "Invite Only")
+                      : null;
                     return (
                       <div key={sem.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${regState.open ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-700"}`}>
                             {regState.label}
                           </span>
-                          <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-bold text-slate-600">
-                            {sem.event_category || "National Seminar"}
-                          </span>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            {audienceBadge && (
+                              <span className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[10px] font-bold text-amber-800">
+                                {audienceBadge}
+                              </span>
+                            )}
+                            <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-bold text-slate-600">
+                              {sem.event_category || "National Seminar"}
+                            </span>
+                          </div>
                         </div>
                         <h3 className="mt-2.5 font-serif text-xl font-bold text-ink">{sem.title}</h3>
                         {sem.description && <p className="mt-1.5 text-xs text-slate-600">{sem.description}</p>}
+                        {sem.schedule_label && <p className="mt-1.5 text-xs font-medium text-[#0D5C4D]">{sem.schedule_label}</p>}
                         <div className="mt-4 grid grid-cols-2 gap-2 rounded-xl bg-slate-50 p-3 text-xs">
                           <div><strong>Event Date:</strong> {formatSeminarDate(sem.event_date)}</div>
                           <div><strong>Reg. Ends:</strong> {formatSeminarDate(sem.registration_end)}</div>
                           <div><strong>Fee:</strong> {fee > 0 ? `₹${Number(fee).toLocaleString("en-IN")}` : "Free"}</div>
-                          {sem.capacity ? <div><strong>Capacity:</strong> {sem.capacity} seats</div> : null}
+                          {(sem.venue_label || sem.location_text) ? <div><strong>Venue:</strong> {sem.venue_label || sem.location_text}</div> : null}
                         </div>
                         <div className="mt-4 flex flex-wrap items-center gap-2">
                           {alreadyApplied ? (
+                            <>
                             <button
                               type="button"
                               onClick={() => switchTab("applications")}
-                              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 px-4 py-2 text-xs font-bold text-white"
+                              className="inline-flex items-center gap-1.5 rounded-lg bg-burgundy px-4 py-2 text-xs font-bold text-white"
                             >
                               ✓ Already Registered · View Application
                             </button>
+                            {matchedApp && (
+                              <a
+                                href={`/api/doctor/applications/${matchedApp.id}/form-export?userId=${user.id}&format=pdf`}
+                                download={`VGMF-Registration-Form-${matchedApp.application_no || matchedApp.id}.pdf`}
+                                className="inline-flex items-center gap-1.5 rounded-lg border border-[#D1E7E0] bg-[#ECFDF5] px-3.5 py-2 text-xs font-bold text-burgundy hover:bg-burgundy hover:text-white"
+                              >
+                                <Download className="h-3.5 w-3.5" /> Registration Form PDF
+                              </a>
+                            )}
+                            </>
                           ) : regState.open ? (
-                            <button
-                              type="button"
-                              onClick={() => setRegisterSeminar(sem)}
-                              className="inline-flex items-center gap-1.5 rounded-lg bg-burgundy px-4 py-2 text-xs font-bold text-white hover:bg-burgundy-dark"
-                            >
-                              Register Now
-                            </button>
+                            elig && elig.eligible === false ? (
+                              <div className="w-full rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900">
+                                <p className="font-bold">🔒 Restricted Registration</p>
+                                <p className="mt-0.5 text-[11px] leading-relaxed">{elig.reason || "This event is restricted to eligible past seminar participants."}</p>
+                              </div>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => setRegisterSeminar(sem)}
+                                className="inline-flex items-center gap-1.5 rounded-lg bg-burgundy px-4 py-2 text-xs font-bold text-white hover:bg-burgundy-dark"
+                              >
+                                Register Now
+                              </button>
+                            )
                           ) : (
                             <span className="inline-flex items-center rounded-lg border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-bold text-red-700">
                               Registrations Closed
@@ -1623,13 +1736,15 @@ export default function DoctorDashboardShell() {
                           detail: matchedCert
                             ? `Issued to ${matchedCert.display_name || fullName}${matchedCert.certificate_id_string ? ` · Cert ID ${matchedCert.certificate_id_string}` : ""}`
                             : "Available once check-in & approval are complete",
-                          time: matchedCert?.created_at ? formatSeminarDate(matchedCert.created_at) : stepCert ? "Issued" : "Pending",
+                          time: matchedCert?.created_at
+                            ? formatSeminarDate([matchedCert.created_at, matchedTicket?.scan_time || matchedCert?.scan_time].filter(Boolean).sort((a: any, b: any) => new Date(a).getTime() - new Date(b).getTime()).pop())
+                            : stepCert ? "Issued" : "Pending",
                         },
                       ];
 
                       return (
                         <div key={app.id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-                          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 bg-[#FBF8F1] px-5 py-4">
+                          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 bg-[#ECFDF5]/60 px-5 py-4">
                             <div>
                               <span className="font-mono text-xs font-bold text-burgundy">Application #{app.application_no || app.id}</span>
                               <h4 className="mt-0.5 font-serif text-xl font-bold text-ink">
@@ -1705,6 +1820,25 @@ export default function DoctorDashboardShell() {
                             >
                               <Ticket className="h-3.5 w-3.5 text-burgundy" /> View e-Ticket
                             </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                previewCertificatePdf(
+                                  `/api/doctor/applications/${app.id}/form-export?userId=${user.id}&format=pdf`,
+                                  `Registration Form — #${app.application_no || app.id}`
+                                )
+                              }
+                              className="inline-flex items-center gap-1.5 rounded-lg border border-[#D1E7E0] bg-[#ECFDF5] px-3.5 py-1.5 text-xs font-bold text-burgundy hover:bg-burgundy hover:text-white"
+                            >
+                              <FileText className="h-3.5 w-3.5" /> Preview Form
+                            </button>
+                            <a
+                              href={`/api/doctor/applications/${app.id}/form-export?userId=${user.id}&format=pdf`}
+                              download={`VGMF-Registration-Form-${app.application_no || app.id}.pdf`}
+                              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-bold text-ink hover:border-burgundy"
+                            >
+                              <Download className="h-3.5 w-3.5 text-burgundy" /> Download Form PDF
+                            </a>
                             {matchedCert && (
                               <>
                                 <button
@@ -1740,15 +1874,34 @@ export default function DoctorDashboardShell() {
                     <h3 className="font-serif text-xl font-bold text-ink">Doctor Profile Details</h3>
                     <p className="text-xs text-slate-500">Keep your credentials updated for seminar registration prefill and certificates.</p>
                   </div>
-                  {profile?.profile_photo_path && (
+                  {(photoPreview || profile?.profile_photo_url || profile?.profile_photo_path) && (
                     <img
-                      src={profile.profile_photo_path}
+                      src={photoPreview || profile.profile_photo_url || profile.profile_photo_path}
                       alt={fullName}
                       className="h-14 w-14 rounded-full border border-slate-200 object-cover"
                     />
                   )}
                 </div>
 
+                <div className="grid gap-3 rounded-xl border border-slate-100 bg-slate-50 p-4 text-xs text-slate-600 sm:grid-cols-3">
+                  <p><strong className="block text-slate-800">Account created</strong>{accountInfo?.createdAt ? formatSeminarDate(accountInfo.createdAt) : "—"}</p>
+                  <p><strong className="block text-slate-800">Activated</strong>{accountInfo?.activatedAt ? formatSeminarDate(accountInfo.activatedAt) : accountInfo?.pendingActivation ? "Pending email verification" : "—"}</p>
+                  <p><strong className="block text-slate-800">Last login</strong>{accountInfo?.lastLoginAt ? formatSeminarDate(accountInfo.lastLoginAt) : "—"}</p>
+                  <p className="sm:col-span-3"><strong className="text-slate-800">Account mobile:</strong> {(user as any)?.phone || (user as any)?.mobile || profile?.contact_number || "—"} · <strong className="text-slate-800">Email:</strong> {user?.email || "—"}</p>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-600">Profile photo</label>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0] || null;
+                      setPhotoFile(file);
+                      setPhotoPreview(file ? URL.createObjectURL(file) : "");
+                    }}
+                    className="mt-1 block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-burgundy file:px-3 file:py-2 file:text-xs file:font-bold file:text-white"
+                  />
+                </div>
                 <div className="grid gap-4 sm:grid-cols-2">
                   {[
                     { key: "specialization", label: "Specialization" },
@@ -1812,33 +1965,27 @@ export default function DoctorDashboardShell() {
                   ) : (
                     <div className="mt-4 grid gap-4 md:grid-cols-2">
                       {volunteers.map((v: any) => (
-                        <div key={v.id} className="rounded-xl border border-slate-200 bg-[#FBF8F1] p-4">
+                        <div key={v.id} className="rounded-2xl border border-blue-100 bg-[#F8FAFC] p-4">
                           <div className="flex items-center justify-between">
                             <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold capitalize text-emerald-800">
                               {v.status || "approved"}
                             </span>
                             <span className="font-mono text-xs font-bold text-burgundy">{v.volunteer_ticket_id_string}</span>
                           </div>
-                          <p className="mt-2 font-serif text-base font-bold text-ink">{v.seminar_title || `Seminar #${v.seminar_id}`}</p>
+                          <p className="mt-2 font-serif text-base font-bold text-ink">
+                            {v.seminar_title || seminars.find((s: any) => Number(s.id) === Number(v.seminar_id))?.title || `Seminar #${v.seminar_id}`}
+                          </p>
                           {v.duties && <p className="mt-1 text-xs text-slate-600">Duties: {v.duties}</p>}
-                          {v.volunteer_ticket_id_string && (
-                            <div className="mt-3 flex gap-2">
-                              <button
-                                type="button"
-                                onClick={() => openTicketPreview(v.volunteer_ticket_id_string, `Volunteer Ticket ${v.volunteer_ticket_id_string}`)}
-                                className="rounded-lg bg-burgundy px-3 py-1.5 text-xs font-bold text-white"
-                              >
-                                View Volunteer Pass
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => downloadTicketHtml(v.volunteer_ticket_id_string)}
-                                className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-ink"
-                              >
-                                Download Pass
-                              </button>
-                            </div>
-                          )}
+                          <div className="mt-3 flex items-center justify-between gap-2 border-t border-blue-100 pt-3">
+                            <span className="text-[11px] font-medium text-slate-500">All Day 1 &amp; Day 2 volunteer passes are in My Tickets</span>
+                            <button
+                              type="button"
+                              onClick={() => switchTab("ticket")}
+                              className="inline-flex items-center gap-1 rounded-lg bg-burgundy px-3 py-1.5 text-xs font-bold text-white hover:bg-[#091B36]"
+                            >
+                              <Ticket className="h-3.5 w-3.5" /> Open My Tickets →
+                            </button>
+                          </div>
                         </div>
                       ))}
                     </div>
@@ -1866,6 +2013,60 @@ export default function DoctorDashboardShell() {
                     ))}
                   </select>
                 </div>
+                {feedbackCfg ? (
+                  feedbackCfg.fields.map((f: any) =>
+                    f.type === "checkbox" ? (
+                      <label key={f.id} className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+                        <input
+                          type="checkbox"
+                          checked={Boolean(feedbackAnswers[f.id])}
+                          onChange={(e) => setFeedbackAnswers({ ...feedbackAnswers, [f.id]: e.target.checked })}
+                          className="h-4 w-4 accent-burgundy"
+                        />
+                        {f.label}
+                      </label>
+                    ) : (
+                      <div key={f.id}>
+                        <label className="block text-xs font-bold text-slate-600">
+                          {f.label}
+                          {f.required && <span className="text-burgundy"> *</span>}
+                        </label>
+                        {f.type === "rating" ? (
+                          <select
+                            value={feedbackAnswers[f.id] ?? ""}
+                            required={Boolean(f.required)}
+                            onChange={(e) => setFeedbackAnswers({ ...feedbackAnswers, [f.id]: e.target.value })}
+                            className="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-ink"
+                          >
+                            <option value="">—</option>
+                            {Array.from({ length: (f.max || 5) - (f.min || 1) + 1 }, (_, k) => (f.max || 5) - k).map((n) => (
+                              <option key={n} value={n}>
+                                {"★".repeat(n)} ({n})
+                              </option>
+                            ))}
+                          </select>
+                        ) : f.type === "textarea" ? (
+                          <textarea
+                            rows={Math.max(3, f.rows || 2)}
+                            required={Boolean(f.required)}
+                            value={feedbackAnswers[f.id] ?? ""}
+                            onChange={(e) => setFeedbackAnswers({ ...feedbackAnswers, [f.id]: e.target.value })}
+                            className="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-ink"
+                          />
+                        ) : (
+                          <input
+                            type="text"
+                            required={Boolean(f.required)}
+                            value={feedbackAnswers[f.id] ?? ""}
+                            onChange={(e) => setFeedbackAnswers({ ...feedbackAnswers, [f.id]: e.target.value })}
+                            className="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-ink"
+                          />
+                        )}
+                      </div>
+                    )
+                  )
+                ) : (
+                  <>
                 <div>
                   <label className="block text-xs font-bold text-slate-600">Overall Rating (1 to 5)</label>
                   <select
@@ -1891,6 +2092,8 @@ export default function DoctorDashboardShell() {
                     className="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-ink"
                   />
                 </div>
+                  </>
+                )}
                 <button
                   type="submit"
                   disabled={submittingFeedback || feedbackSeminars.length === 0}
@@ -1942,7 +2145,7 @@ export default function DoctorDashboardShell() {
                                 {episodes.map((ep: any) => {
                                   const allowed = Boolean(ep.access?.allowed);
                                   return (
-                                    <div key={ep.id} className="flex flex-col justify-between gap-3 rounded-xl border border-slate-200 bg-[#FBF8F1] p-4">
+                                    <div key={ep.id} className="flex flex-col justify-between gap-3 rounded-xl border border-slate-200 bg-[#F8FAFC] p-4">
                                       <div>
                                         <div className="flex items-center justify-between gap-2">
                                           <span className="rounded bg-white px-2 py-0.5 text-[10px] font-bold text-slate-600 border border-slate-200">
@@ -1977,9 +2180,10 @@ export default function DoctorDashboardShell() {
                             {standalone.map((v: any) => {
                               const allowed = Boolean(v.access?.allowed);
                               return (
-                                <div key={v.id} className="flex flex-col justify-between gap-3 rounded-xl border border-slate-200 bg-[#FBF8F1] p-4">
+                                <div key={v.id} className="flex flex-col justify-between gap-3 rounded-xl border border-slate-200 bg-[#F8FAFC] p-4">
                                   <div>
                                     <p className="font-serif text-base font-bold text-ink">{v.title}</p>
+                                    {videoDuration(v.duration_sec) && <p className="text-[11px] font-semibold text-slate-500">Duration {videoDuration(v.duration_sec)}</p>}
                                     <p className="text-xs text-slate-500">{v.seminarTitle || yr.title}</p>
                                   </div>
                                   <button
@@ -2012,7 +2216,7 @@ export default function DoctorDashboardShell() {
                 ) : (
                   <div className="grid gap-4 md:grid-cols-2">
                     {videoLibrary.map((yr: any) => (
-                      <div key={yr.year} className="rounded-xl border border-slate-200 bg-[#FBF8F1] p-4">
+                      <div key={yr.year} className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-4">
                         <div className="flex items-center justify-between">
                           <h4 className="font-serif text-base font-bold text-ink">{yr.title || `Seminar ${yr.year}`}</h4>
                           <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${yr.allAllowed ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}>
@@ -2062,7 +2266,7 @@ export default function DoctorDashboardShell() {
               <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
                 <h3 className="font-serif text-xl font-bold text-ink">My Video License ID &amp; Portal Account</h3>
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="rounded-xl border border-burgundy/20 bg-[#FBF8F1] p-5">
+                  <div className="rounded-xl border border-burgundy/20 bg-[#F8FAFC] p-5">
                     <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">DRM Video License ID</p>
                     <p className="mt-2 font-mono text-2xl font-bold tracking-widest text-burgundy">{videoLicense || "Not Generated"}</p>
                     {videoLicense && (
@@ -2098,6 +2302,39 @@ export default function DoctorDashboardShell() {
                     ? `Refund & Cancellation Tracking (${refunds.length})`
                     : `Orders, Payments & Receipts (${orders.length})`}
                 </h3>
+
+                {activeTab === "payments" && supplementalPayments.length > 0 && (
+                  <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50/40 p-4">
+                    <h4 className="text-sm font-bold text-ink">Additional payments ({supplementalPayments.length})</h4>
+                    <div className="mt-3 space-y-2">
+                      {supplementalPayments.map((r: any) => {
+                        const paid = String(r.status || "").toLowerCase() === "paid";
+                        return (
+                          <div key={r.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm">
+                            <div>
+                              <p className="font-bold text-ink">{r.title || "—"}</p>
+                              {r.description && <p className="text-xs text-slate-500">{r.description}</p>}
+                              <p className="text-xs text-slate-500">{r.seminar_title || "—"}</p>
+                            </div>
+                            <div className="flex items-center gap-3">
+                              <span className="font-bold text-ink">₹{r.amount ?? "—"}</span>
+                              <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${paid ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}>
+                                {paid ? "Paid" : "Pending"}
+                              </span>
+                              {paid ? (
+                                <span className="font-mono text-[11px] text-slate-500">{r.order_id_string || ""}</span>
+                              ) : (
+                                <a href="/doctor-classic#payments" className="text-xs font-bold text-burgundy hover:underline">
+                                  Pay now
+                                </a>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
 
                 {activeTab === "refunds" ? (
                   refunds.length === 0 ? (
@@ -2143,13 +2380,27 @@ export default function DoctorDashboardShell() {
                               </span>
                             </td>
                             <td className="py-3 text-right">
-                              <button
-                                type="button"
-                                onClick={() => setReceiptOrder(o)}
-                                className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-bold text-ink hover:border-burgundy hover:text-burgundy"
-                              >
-                                <Receipt className="h-3.5 w-3.5" /> Receipt
-                              </button>
+                              <div className="inline-flex flex-wrap justify-end gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    previewCertificatePdf(
+                                      `/api/doctor/orders/${o.id}/receipt?userId=${user.id}&format=pdf`,
+                                      `Payment Receipt — ${o.order_id_string || o.id}`
+                                    )
+                                  }
+                                  className="inline-flex items-center gap-1 rounded-lg border border-[#D1E7E0] bg-[#ECFDF5] px-2.5 py-1.5 font-bold text-burgundy hover:bg-burgundy hover:text-white"
+                                >
+                                  <Receipt className="h-3.5 w-3.5" /> Preview
+                                </button>
+                                <a
+                                  href={`/api/doctor/orders/${o.id}/receipt?userId=${user.id}&format=pdf`}
+                                  download={`VGMF-Receipt-${o.order_id_string || o.id}.pdf`}
+                                  className="inline-flex items-center gap-1 rounded-lg bg-burgundy px-2.5 py-1.5 font-bold text-white hover:bg-burgundy-dark"
+                                >
+                                  <Download className="h-3.5 w-3.5" /> PDF
+                                </a>
+                              </div>
                             </td>
                           </tr>
                         ))}
@@ -2162,119 +2413,244 @@ export default function DoctorDashboardShell() {
 
             {/* 21. SUPPORT TICKETS */}
             {activeTab === "support" && (
-              <div className="grid gap-6 lg:grid-cols-12">
-                <form onSubmit={handleCreateSupportTicket} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-3.5 lg:col-span-5">
-                  <h3 className="font-serif text-lg font-bold text-ink">Raise a Support Ticket</h3>
+              <div className="space-y-4">
+                {/* Executive Helpdesk Header Bar */}
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-xs">
                   <div>
-                    <label className="block text-xs font-bold text-slate-600">Category</label>
-                    <select
-                      value={newTicket.category}
-                      onChange={(e) => setNewTicket({ ...newTicket, category: e.target.value })}
-                      className="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm"
-                    >
-                      <option value="general">General Help</option>
-                      <option value="registration">Seminar Registration</option>
-                      <option value="payment">Payment / Receipt</option>
-                      <option value="certificate">Certificate Issue</option>
-                      <option value="ticket">QR e-Ticket</option>
-                      <option value="videos">Seminar Videos</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold text-slate-600">Subject</label>
-                    <input
-                      type="text"
-                      required
-                      value={newTicket.subject}
-                      onChange={(e) => setNewTicket({ ...newTicket, subject: e.target.value })}
-                      placeholder="Brief summary of your issue"
-                      className="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold text-slate-600">Description</label>
-                    <textarea
-                      rows={4}
-                      required
-                      value={newTicket.description}
-                      onChange={(e) => setNewTicket({ ...newTicket, description: e.target.value })}
-                      placeholder="Describe how our team can help..."
-                      className="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm"
-                    />
+                    <h3 className="font-serif text-xl font-bold text-ink">Support Helpdesk</h3>
+                    <p className="text-xs text-slate-500">
+                      {supportTickets.length} total tickets ·{" "}
+                      {supportTickets.filter((t: any) => !/closed|resolved/i.test(String(t.status || ""))).length} open ·{" "}
+                      {supportTickets.filter((t: any) => /closed|resolved/i.test(String(t.status || ""))).length} resolved/closed
+                    </p>
                   </div>
                   <button
-                    type="submit"
-                    disabled={creatingTicket}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-burgundy px-4 py-2.5 text-sm font-bold text-white hover:bg-burgundy-dark disabled:opacity-50"
+                    type="button"
+                    onClick={() => setShowNewTicketModal(true)}
+                    className="inline-flex items-center gap-2 rounded-xl bg-burgundy px-4 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-[#091B36]"
                   >
-                    {creatingTicket ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-                    Submit Ticket
+                    <Send className="h-3.5 w-3.5" /> + Raise New Ticket
                   </button>
-                </form>
+                </div>
 
-                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-7">
-                  <h3 className="font-serif text-lg font-bold text-ink">Your Support Tickets ({supportTickets.length})</h3>
-                  {supportTickets.length === 0 ? (
-                    <p className="mt-4 text-sm text-slate-500">No support tickets raised yet.</p>
-                  ) : (
-                    <div className="mt-4 space-y-2.5">
-                      {supportTickets.map((st: any) => (
-                        <button
-                          key={st.id}
-                          type="button"
-                          onClick={() => openSupportThread(st.id)}
-                          className="flex w-full items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-left transition hover:border-burgundy"
-                        >
-                          <div className="min-w-0">
-                            <p className="truncate text-sm font-bold text-ink">#{st.id} · {st.subject}</p>
-                            <p className="mt-0.5 truncate text-xs text-slate-500">{st.description}</p>
-                          </div>
-                          <span className="shrink-0 rounded-full bg-burgundy/10 px-2.5 py-0.5 text-[11px] font-bold capitalize text-burgundy">
-                            {st.status}
-                          </span>
-                        </button>
-                      ))}
+                {/* 2-Column Helpdesk Split Inbox */}
+                <div className="grid overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xs lg:grid-cols-12">
+                  {/* Left: Ticket List */}
+                  <div className="border-b border-slate-200 bg-[#F8FAFC] lg:col-span-5 lg:border-b-0 lg:border-r">
+                    <div className="border-b border-slate-200 bg-white px-4 py-3">
+                      <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                        Your Tickets ({supportTickets.length})
+                      </p>
                     </div>
-                  )}
+                    {supportTickets.length === 0 ? (
+                      <div className="p-8 text-center text-xs text-slate-500">
+                        No support tickets raised yet. Click <strong>+ Raise New Ticket</strong> above if you need assistance.
+                      </div>
+                    ) : (
+                      <div className="max-h-[540px] divide-y divide-slate-200/70 overflow-y-auto">
+                        {supportTickets.map((st: any) => {
+                          const activeId = selectedSupportTicket?.id || selectedSupportTicket?.ticket?.id;
+                          const isSelected = Number(activeId) === Number(st.id);
+                          const stLow = String(st.status || "open").toLowerCase();
+                          const badgeCls =
+                            stLow === "resolved"
+                              ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                              : stLow === "closed"
+                              ? "bg-slate-100 text-slate-600 border-slate-200"
+                              : "bg-amber-50 text-amber-700 border-amber-200";
+                          return (
+                            <button
+                              key={st.id}
+                              type="button"
+                              onClick={() => openSupportThread(st.id)}
+                              className={`flex w-full items-start justify-between gap-3 px-4 py-3.5 text-left transition ${
+                                isSelected
+                                  ? "border-l-4 border-l-[#0F294D] bg-[#ECFDF5]"
+                                  : "bg-white hover:bg-[#F8FAFC]"
+                              }`}
+                            >
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-center gap-2">
+                                  <span className="font-mono text-[11px] font-bold text-[#0F294D]">{st.ticket_id || `#${st.id}`}</span>
+                                  <p className="truncate text-sm font-bold text-ink">{st.subject}</p>
+                                </div>
+                                <p className="mt-1 line-clamp-1 text-xs text-slate-500">{st.description}</p>
+                              </div>
+                              <span className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[10px] font-bold capitalize ${badgeCls}`}>
+                                {st.status}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
 
-                  {selectedSupportTicket && (
-                    <div className="mt-5 rounded-xl border border-burgundy/20 bg-[#FBF8F1] p-4">
-                      <div className="flex items-center justify-between">
-                        <h4 className="font-bold text-ink">
-                          Ticket #{selectedSupportTicket.id || selectedSupportTicket.ticket?.id}:{" "}
-                          {selectedSupportTicket.subject || selectedSupportTicket.ticket?.subject}
-                        </h4>
-                        <button type="button" onClick={() => setSelectedSupportTicket(null)} className="text-xs font-bold text-slate-500">
-                          Close
+                  {/* Right: Live Conversation Thread */}
+                  <div className="flex min-h-[460px] flex-col bg-white lg:col-span-7">
+                    {selectedSupportTicket ? (
+                      <>
+                        {/* Thread Header */}
+                        <div className="flex items-center justify-between gap-3 bg-burgundy px-5 py-3.5 text-white">
+                          <div className="min-w-0">
+                            <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-blue-200">
+                              Ticket {selectedSupportTicket.ticket_id || selectedSupportTicket.ticket?.ticket_id || `#${selectedSupportTicket.id || selectedSupportTicket.ticket?.id}`} ·{" "}
+                              {selectedSupportTicket.status || selectedSupportTicket.ticket?.status || "Active"}
+                            </span>
+                            <h4 className="truncate font-serif text-base font-bold text-white">
+                              {selectedSupportTicket.subject || selectedSupportTicket.ticket?.subject}
+                            </h4>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setSelectedSupportTicket(null)}
+                            className="rounded-lg bg-white/15 px-3 py-1.5 text-xs font-bold text-white hover:bg-white/25"
+                          >
+                            Close
+                          </button>
+                        </div>
+
+                        {/* Chat Bubbles */}
+                        <div className="flex-1 space-y-3 overflow-y-auto bg-[#F8FAFC] p-5 max-h-[380px]">
+                          {(selectedSupportTicket.messages || selectedSupportTicket.replies || []).length === 0 ? (
+                            <p className="text-center text-xs text-slate-500">No messages in this thread yet.</p>
+                          ) : (
+                            (selectedSupportTicket.messages || selectedSupportTicket.replies || []).map((m: any, idx: number) => {
+                              const isDoctor = /user|doctor/i.test(String(m.sender_type || ""));
+                              return (
+                                <div key={idx} className={`flex flex-col ${isDoctor ? "items-end" : "items-start"}`}>
+                                  <span className="mb-1 px-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                                    {isDoctor ? "You" : "VGMF Support"}
+                                  </span>
+                                  <div
+                                    className={`max-w-[82%] rounded-2xl px-4 py-2.5 text-xs leading-relaxed shadow-2xs ${
+                                      isDoctor
+                                        ? "rounded-br-sm bg-burgundy text-white"
+                                        : "rounded-bl-sm border border-blue-100 bg-[#ECFDF5] text-slate-800"
+                                    }`}
+                                  >
+                                    <p className="whitespace-pre-line">{m.message || m.body}</p>
+                                  </div>
+                                </div>
+                              );
+                            })
+                          )}
+                        </div>
+
+                        {/* Reply Composer */}
+                        <form onSubmit={handleReplySupport} className="flex items-center gap-2 border-t border-slate-200 bg-white p-3.5">
+                          <input
+                            type="text"
+                            value={replyText}
+                            onChange={(e) => setReplyText(e.target.value)}
+                            placeholder="Write a reply to VGMF Support..."
+                            className="flex-1 rounded-xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5 text-xs text-ink outline-none focus:border-[#0F294D] focus:bg-white"
+                          />
+                          <button
+                            type="submit"
+                            disabled={sendingReply || !replyText.trim()}
+                            className="inline-flex items-center gap-1.5 rounded-xl bg-burgundy px-4 py-2.5 text-xs font-bold text-white hover:bg-[#091B36] disabled:opacity-50"
+                          >
+                            {sendingReply ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
+                            Send
+                          </button>
+                        </form>
+                      </>
+                    ) : (
+                      <div className="flex flex-1 flex-col items-center justify-center p-10 text-center">
+                        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#ECFDF5] text-[#0F294D]">
+                          <LifeBuoy className="h-6 w-6" />
+                        </div>
+                        <h4 className="mt-3 font-serif text-lg font-bold text-ink">Select a Support Conversation</h4>
+                        <p className="mt-1 max-w-sm text-xs text-slate-500">
+                          Click any ticket on the left to read replies from VGMF Support or send a follow-up message.
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Raise New Ticket Modal */}
+                {showNewTicketModal && (
+                  <div
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-[#091B36]/70 p-4 backdrop-blur-xs"
+                    onClick={() => setShowNewTicketModal(false)}
+                  >
+                    <form
+                      onSubmit={async (e) => {
+                        await handleCreateSupportTicket(e);
+                        setShowNewTicketModal(false);
+                      }}
+                      onClick={(e) => e.stopPropagation()}
+                      className="w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl space-y-4"
+                    >
+                      <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <h3 className="font-serif text-xl font-bold text-ink">Raise a Support Ticket</h3>
+                        <button
+                          type="button"
+                          onClick={() => setShowNewTicketModal(false)}
+                          className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-ink"
+                        >
+                          <X className="h-5 w-5" />
                         </button>
                       </div>
-                      <div className="mt-3 max-h-48 space-y-2 overflow-y-auto text-xs">
-                        {(selectedSupportTicket.messages || selectedSupportTicket.replies || []).map((m: any, idx: number) => (
-                          <div key={idx} className="rounded-lg bg-white p-2.5 border border-slate-200">
-                            <p className="font-bold text-burgundy capitalize">{m.sender_type || "Reply"}</p>
-                            <p className="mt-0.5 text-slate-700">{m.message || m.body}</p>
-                          </div>
-                        ))}
+                      <div>
+                        <label className="block text-xs font-bold text-slate-600">Category</label>
+                        <select
+                          value={newTicket.category}
+                          onChange={(e) => setNewTicket({ ...newTicket, category: e.target.value })}
+                          className="mt-1 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2.5 text-sm"
+                        >
+                          <option value="general">General Help</option>
+                          <option value="registration">Seminar Registration</option>
+                          <option value="payment">Payment / Receipt</option>
+                          <option value="certificate">Certificate Issue</option>
+                          <option value="ticket">QR e-Ticket</option>
+                          <option value="videos">Seminar Videos</option>
+                        </select>
                       </div>
-                      <form onSubmit={handleReplySupport} className="mt-3 flex gap-2">
+                      <div>
+                        <label className="block text-xs font-bold text-slate-600">Subject</label>
                         <input
                           type="text"
-                          value={replyText}
-                          onChange={(e) => setReplyText(e.target.value)}
-                          placeholder="Write a reply..."
-                          className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs"
+                          required
+                          value={newTicket.subject}
+                          onChange={(e) => setNewTicket({ ...newTicket, subject: e.target.value })}
+                          placeholder="Brief summary of your issue"
+                          className="mt-1 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5 text-sm outline-none focus:border-[#0F294D] focus:bg-white"
                         />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold text-slate-600">Description</label>
+                        <textarea
+                          rows={4}
+                          required
+                          value={newTicket.description}
+                          onChange={(e) => setNewTicket({ ...newTicket, description: e.target.value })}
+                          placeholder="Describe how our team can help..."
+                          className="mt-1 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] p-3 text-sm outline-none focus:border-[#0F294D] focus:bg-white"
+                        />
+                      </div>
+                      <div className="flex justify-end gap-2 border-t border-slate-100 pt-3">
+                        <button
+                          type="button"
+                          onClick={() => setShowNewTicketModal(false)}
+                          className="rounded-xl border border-slate-300 px-4 py-2 text-xs font-bold text-slate-700"
+                        >
+                          Cancel
+                        </button>
                         <button
                           type="submit"
-                          disabled={sendingReply}
-                          className="rounded-lg bg-burgundy px-4 py-2 text-xs font-bold text-white"
+                          disabled={creatingTicket}
+                          className="inline-flex items-center gap-2 rounded-xl bg-burgundy px-5 py-2 text-xs font-bold text-white hover:bg-[#091B36] disabled:opacity-50"
                         >
-                          Send
+                          {creatingTicket ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                          Submit Ticket
                         </button>
-                      </form>
-                    </div>
-                  )}
-                </div>
+                      </div>
+                    </form>
+                  </div>
+                )}
               </div>
             )}
 
@@ -2402,7 +2778,7 @@ export default function DoctorDashboardShell() {
             <iframe
               src={ticketPreviewUrl}
               title={ticketPreviewTitle}
-              className="h-full w-full flex-1 border-0 bg-[#FBF8F1]"
+              className="h-full w-full flex-1 border-0 bg-[#F8FAFC]"
             />
           </div>
         </div>
@@ -2427,6 +2803,19 @@ export default function DoctorDashboardShell() {
                 controls
                 autoPlay
                 controlsList="nodownload"
+                onLoadedMetadata={(e) => {
+                  const saved = Number(localStorage.getItem(`seminar_video_pos_${playingVideo.id ?? playingVideo.title}`) || 0);
+                  const el = e.currentTarget;
+                  if (saved > 5 && saved < (el.duration || Infinity) - 5) {
+                    el.currentTime = saved;
+                    showToast("ok", `Resumed from ${videoDuration(saved)}`);
+                  }
+                }}
+                onTimeUpdate={(e) => {
+                  const t = Math.floor(e.currentTarget.currentTime);
+                  if (t % 5 === 0) localStorage.setItem(`seminar_video_pos_${playingVideo.id ?? playingVideo.title}`, String(t));
+                }}
+                onEnded={() => localStorage.removeItem(`seminar_video_pos_${playingVideo.id ?? playingVideo.title}`)}
                 onContextMenu={(e) => e.preventDefault()}
                 className="max-h-[75vh] w-full"
               />
@@ -2461,6 +2850,13 @@ export default function DoctorDashboardShell() {
               <p><strong>Status:</strong> <span className="font-bold uppercase text-emerald-700">{receiptOrder.status}</span></p>
             </div>
             <div className="mt-6 flex justify-end gap-2">
+              <a
+                href={`/api/doctor/orders/${receiptOrder.id}/receipt?userId=${user.id}&format=pdf`}
+                download={`VGMF-Receipt-${receiptOrder.order_id_string || receiptOrder.id}.pdf`}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-burgundy px-4 py-2 text-xs font-bold text-white hover:bg-burgundy-dark"
+              >
+                <Download className="h-3.5 w-3.5" /> Download Receipt PDF
+              </a>
               <button
                 type="button"
                 onClick={() => window.print()}

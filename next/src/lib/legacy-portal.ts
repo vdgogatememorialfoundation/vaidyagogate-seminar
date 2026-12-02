@@ -5,7 +5,7 @@ const ORIGIN = process.env.SEMINAR_API_ORIGIN || "http://127.0.0.1:3000";
 const THEME =
   '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>' +
   '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Outfit:wght@400;500;600;700;800&display=swap">' +
-  '<link rel="stylesheet" href="/portal-theme.css?v=6">';
+  '<link rel="stylesheet" href="/portal-theme.css?v=10">';
 
 /**
  * Serves a legacy portal page (admin, doctor, judge, …) from Next.js: the existing server renders it,
@@ -37,7 +37,8 @@ export async function legacyResponse(request: Request, pagePath: string): Promis
     return new Response(upstream.body, { status: upstream.status, headers: out });
   }
   let html = recolor(routeAssets(await upstream.text()));
-  html = /<\/head>/i.test(html) ? html.replace(/<\/head>/i, `${THEME}</head>`) : THEME + html;
+  html = html.replace(/fa-file-invoice-dollar|fa-dollar-sign/gi, "fa-rupee-sign");
+  html = /<\/head>/i.test(html) ? html.replace(/<\/head>/i, `${THEME}<script defer src="/portal-eligibility.js?v=4"></script></head>`) : THEME + html;
   out.set("content-type", "text/html; charset=utf-8");
   return new Response(html, { status: upstream.status, headers: out });
 }

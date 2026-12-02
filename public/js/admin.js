@@ -11371,13 +11371,15 @@ function renderContactInquiriesTable() {
 function renderFeedbackTable() {
     const tbody = document.getElementById('feedback-list');
     if (!tbody) return;
-    const seminarId = document.getElementById('feedback-seminar-filter')?.value;
-    if (!seminarId) {
+    const seminarId = document.getElementById('feedback-seminar-filter')?.value || currentFeedbackSeminarId;
+    const all = __adminFeedbackCache || [];
+    // The API response is authoritative; do not hide already-loaded responses just
+    // because the seminar select is being repopulated asynchronously.
+    if (!seminarId && !all.length) {
         tbody.innerHTML =
             '<tr><td colspan="6" style="text-align: center;">Select a seminar to view feedback</td></tr>';
         return;
     }
-    const all = __adminFeedbackCache || [];
     const q = adminSearchQ('feedback-search');
     const rows = adminSearchFilter(all, q, (f) =>
         [f.first_name, f.last_name, f.overall_experience, f.rating].join(' ').toLowerCase()
@@ -15807,6 +15809,12 @@ function openCreateSeminarModal() {
     document.getElementById('seminar-form').reset();
     loadSeatMapUi(null, '');
     document.getElementById('seminar-id').value = '';
+    const pastReopenMode = document.getElementById('seminar-past-reopening-mode');
+    if (pastReopenMode) pastReopenMode.value = 'none';
+    const pastReopenStart = document.getElementById('seminar-past-reopening-start');
+    if (pastReopenStart) pastReopenStart.value = '';
+    const pastReopenEnd = document.getElementById('seminar-past-reopening-end');
+    if (pastReopenEnd) pastReopenEnd.value = '';
     const otpCh = document.getElementById('seminar-otp-app');
     if (otpCh) otpCh.checked = true;
     const otpS1 = document.getElementById('seminar-otp-step1');
@@ -16107,6 +16115,12 @@ function editSeminar(index) {
     if (allowEditCh) allowEditCh.checked = Number(s.allow_application_edit) === 1;
     const autoConfirmCh = document.getElementById('seminar-auto-confirm-enabled');
     if (autoConfirmCh) autoConfirmCh.checked = Number(s.auto_confirm_registration) === 1;
+    const pastReopenMode = document.getElementById('seminar-past-reopening-mode');
+    if (pastReopenMode) pastReopenMode.value = s.past_reopening_mode || 'none';
+    const pastReopenStart = document.getElementById('seminar-past-reopening-start');
+    if (pastReopenStart) pastReopenStart.value = formatDt(s.past_reopening_start);
+    const pastReopenEnd = document.getElementById('seminar-past-reopening-end');
+    if (pastReopenEnd) pastReopenEnd.value = formatDt(s.past_reopening_end);
     document.getElementById('seminar-event-date').value = formatDt(s.event_date);
     const evEndEl = document.getElementById('seminar-event-end-date');
     if (evEndEl) evEndEl.value = formatDt(s.event_end_date);
@@ -16224,6 +16238,9 @@ async function saveSeminar(e) {
         waiting_list_enabled: document.getElementById('seminar-waitlist-enabled')?.checked === true,
         allow_application_edit: document.getElementById('seminar-allow-application-edit')?.checked === true,
         auto_confirm_registration: document.getElementById('seminar-auto-confirm-enabled')?.checked === true,
+        past_reopening_mode: document.getElementById('seminar-past-reopening-mode')?.value || 'none',
+        past_reopening_start: (() => { const v = document.getElementById('seminar-past-reopening-start')?.value || ''; return v ? (window.PortalDateTime ? window.PortalDateTime.fromDatetimeLocal(v) : v) : null; })(),
+        past_reopening_end: (() => { const v = document.getElementById('seminar-past-reopening-end')?.value || ''; return v ? (window.PortalDateTime ? window.PortalDateTime.fromDatetimeLocal(v) : v) : null; })(),
         event_date: window.PortalDateTime
             ? window.PortalDateTime.fromDatetimeLocal(document.getElementById('seminar-event-date').value)
             : document.getElementById('seminar-event-date').value,
@@ -16636,11 +16653,15 @@ async function loadFeedbackSeminars() {
         const res = await fetch('/api/admin/seminars/all');
         const seminars = await res.json();
         const select = document.getElementById('feedback-seminar-filter');
+        const keepSelected = String(currentFeedbackSeminarId || select.value || '');
         select.innerHTML = '<option value="">-- Select Seminar --</option>';
         
         seminars.forEach(s => {
             select.innerHTML += `<option value="${s.id}">${s.title}</option>`;
         });
+        if (keepSelected && Array.from(select.options).some(o => o.value === keepSelected)) {
+            select.value = keepSelected;
+        }
     } catch(err) { console.error(err); }
 }
 
@@ -16659,12 +16680,16 @@ async function loadFeedbackForSeminar() {
         const statsRes = await fetch(`/api/admin/feedback/stats/${seminarId}`);
         const stats = await statsRes.json();
         
-        const totalPercent = stats.total_feedbacks > 0 ? Math.round((stats.would_attend_again_count / stats.total_feedbacks) * 100) : 0;
-        
-        document.getElementById('stat-total-feedback').innerText = stats.total_feedbacks || 0;
-        document.getElementById('stat-avg-rating').innerText = (stats.avg_rating ? stats.avg_rating.toFixed(1) : 0) + '/5';
-        document.getElementById('stat-content-quality').innerText = (stats.avg_content_quality ? stats.avg_content_quality.toFixed(1) : 0) + '/5';
-        document.getElementById('stat-speaker-quality').innerText = (stats.avg_speaker_quality ? stats.avg_speaker_quality.toFixed(1) : 0) + '/5';
+        const totalFeedback = Number(stats.total_feedbacks) || 0;
+        const wouldAttendAgain = Number(stats.would_attend_again_count) || 0;
+        const avgRating = Number(stats.avg_rating) || 0;
+        const avgContentQuality = Number(stats.avg_content_quality) || 0;
+        const avgSpeakerQuality = Number(stats.avg_speaker_quality) || 0;
+        const totalPercent = totalFeedback > 0 ? Math.round((wouldAttendAgain / totalFeedback) * 100) : 0;
+        document.getElementById('stat-total-feedback').innerText = totalFeedback;
+        document.getElementById('stat-avg-rating').innerText = avgRating.toFixed(1) + '/5';
+        document.getElementById('stat-content-quality').innerText = avgContentQuality.toFixed(1) + '/5';
+        document.getElementById('stat-speaker-quality').innerText = avgSpeakerQuality.toFixed(1) + '/5';
         document.getElementById('stat-would-attend').innerText = totalPercent + '%';
         
         // Load feedback details

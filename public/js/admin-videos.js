@@ -6,6 +6,81 @@
     let priceUser = null;
     let pollTimer = null;
     let uploads = {}; // videoId -> { paused, abort }
+
+    /* Uploads survive leaving the page: the file is kept in IndexedDB and the upload resumes from the last chunk when Admin opens again. */
+    const UP_DB = 'vgmf-video-uploads';
+    function idb(mode, fn) {
+        return new Promise((resolve) => {
+            if (!window.indexedDB) return resolve(null);
+            const req = indexedDB.open(UP_DB, 1);
+            req.onupgradeneeded = () => req.result.createObjectStore('files');
+            req.onerror = () => resolve(null);
+            req.onsuccess = () => {
+                try {
+                    const tx = req.result.transaction('files', mode);
+                    const out = fn(tx.objectStore('files'));
+                    tx.oncomplete = () => resolve(out && 'result' in out ? out.result : null);
+                    tx.onerror = () => resolve(null);
+                } catch (_) {
+                    resolve(null);
+                }
+            };
+        });
+    }
+    function idbSave(videoId, file) {
+        return idb('readwrite', (st) => st.put({ videoId, file, savedAt: Date.now() }, String(videoId)));
+    }
+    function idbDrop(videoId) {
+        return idb('readwrite', (st) => st.delete(String(videoId)));
+    }
+    function idbAll() {
+        return idb('readonly', (st) => st.getAll()).then((rows) => rows || []);
+    }
+    function activeUploads() {
+        return Object.keys(uploads).filter((k) => uploads[k] && !uploads[k].paused);
+    }
+    function uploadPill() {
+        let pill = document.getElementById('vl-upload-pill');
+        const ids = Object.keys(uploads);
+        if (!ids.length) {
+            if (pill) pill.remove();
+            return;
+        }
+        if (!pill) {
+            pill = document.createElement('div');
+            pill.id = 'vl-upload-pill';
+            pill.style.cssText = 'position:fixed;left:16px;bottom:16px;z-index:9999;background:#fff;border:1px solid #e4d8c4;border-left:4px solid #8f2d2d;border-radius:12px;box-shadow:0 8px 24px rgba(11,31,58,.15);padding:10px 14px;font:600 12px/1.4 Outfit,system-ui,sans-serif;color:#0b1f3a;max-width:320px';
+            document.body.appendChild(pill);
+        }
+        pill.innerHTML = ids
+            .map((k) => {
+                const u = uploads[k];
+                return '<div><i class="fas fa-cloud-upload-alt" style="color:#8f2d2d"></i> ' + esc(u.file.name) + ' — ' + Math.round((u.fraction || 0) * 100) + '%' + (u.paused ? ' (paused)' : '') + '</div>';
+            })
+            .join('') + '<div style="font-weight:400;color:#5c5648;margin-top:2px">Keeps uploading while you use other Admin sections. If you close the page it resumes when Admin is opened again; processing then runs on the server.</div>';
+    }
+    window.addEventListener('beforeunload', (ev) => {
+        if (!activeUploads().length) return;
+        ev.preventDefault();
+        ev.returnValue = 'A video is still uploading. It will resume from where it stopped when you open Admin again.';
+    });
+    let resumingSaved = false;
+    async function resumeSavedUploads() {
+        if (resumingSaved || !adminId()) return;
+        resumingSaved = true;
+        try {
+            for (const row of await idbAll()) {
+                if (!row || !row.file || uploads[row.videoId]) continue;
+                if (Date.now() - (row.savedAt || 0) > 7 * 24 * 3600 * 1000) {
+                    idbDrop(row.videoId);
+                    continue;
+                }
+                startUpload(row.videoId, row.file);
+            }
+        } finally {
+            resumingSaved = false;
+        }
+    }
     let chosenUser = null;
 
     function esc(s) {
@@ -460,7 +535,7 @@
                                 : '') +
                             (v.status === 'ready' && v.storage !== 'r2' && state.cloud && state.cloud.ready ? '<button type="button" class="vl-btn is-ghost is-small" data-vl-act="offload" data-id="' + v.id + '">Move to cloud</button>' : '') +
                             '<button type="button" class="vl-btn is-ghost is-small" data-vl-act="edit" data-id="' + v.id + '">Edit</button>' +
-                            '<button type="button" class="vl-btn is-danger is-small" data-vl-act="delete" data-id="' + v.id + '">Delete</button>' +
+                            '<button type="button" class="vl-btn is-danger is-small" data-vl-act="delete" data-id="' + v.id + '">' + (v.status === 'processing' ? 'Cancel & delete' : 'Delete') + '</button>' +
                             '</div></td></tr>'
                         );
                     })
@@ -621,7 +696,8 @@
                 const out = await api('/api/admin/videos/' + id + '/offload', { method: 'POST', body: {} });
                 if (!out.moved) alert('The video was not moved. Check the status line for the reason.');
             } else if (kind === 'delete') {
-                if (!confirm('Delete "' + v.title + '" and its encrypted files? Doctors lose access to this video.')) return;
+                const deletingActive = v.status === 'processing';
+                if (!confirm((deletingActive ? 'Cancel processing and permanently delete ' : 'Delete ') + '"' + v.title + '" and its video files? Doctors lose access to this video.')) return;
                 await api('/api/admin/videos/' + id, { method: 'DELETE' });
             } else if (kind === 'edit') {
                 return editVideo(v);
@@ -754,9 +830,12 @@
             up.chunkBytes = start.chunkBytes;
             up.nextIndex = start.chunksDone || 0;
             localStorage.setItem(resumeKey(videoId, file), start.uploadId);
+            idbSave(videoId, file);
             await pump(videoId);
         } catch (e) {
             delete uploads[videoId];
+            uploadPill();
+            if (/not found|album|already/i.test(e.message)) idbDrop(videoId);
             alert('Upload failed: ' + e.message);
             await load();
         }
@@ -813,12 +892,15 @@
             up.fraction = up.nextIndex / total;
             up.text = 'Uploading ' + fmtBytes(Math.min(up.file.size, up.nextIndex * up.chunkBytes)) + ' of ' + fmtBytes(up.file.size) + ' (' + Math.round(up.fraction * 100) + '%)';
             if (up.nextIndex % 4 === 0 || up.nextIndex === total) renderVideos();
+            uploadPill();
         }
         up.text = 'Finishing…';
         renderVideos();
         const done = await api('/api/admin/videos/upload/' + up.uploadId + '/complete', { method: 'POST', body: {} });
         localStorage.removeItem(resumeKey(videoId, up.file));
         delete uploads[videoId];
+        idbDrop(videoId);
+        uploadPill();
         if (done.warning) alert(done.warning);
         await load();
     }
@@ -1423,6 +1505,8 @@
     if (txSearch) txSearch.addEventListener('input', debounce(() => loadTransactions(), 300));
 
     window.loadVideoLibraryAdmin = function (focus) {
+        resumeSavedUploads();
         return load(focus);
     };
+    setTimeout(resumeSavedUploads, 2500);
 })();

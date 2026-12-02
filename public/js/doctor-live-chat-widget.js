@@ -445,17 +445,19 @@
         root.id = 'vgmf-doctor-live-root';
         root.innerHTML =
             '<button type="button" id="vgmf-doctor-live-launcher" aria-label="Open live chat" style="position:fixed;bottom:22px;right:22px;z-index:10050;width:56px;height:56px;border-radius:50%;border:none;background:#0f766e;color:#fff;box-shadow:0 8px 24px rgba(15,118,110,0.35);cursor:pointer;font-size:1.35rem;"><i class="fas fa-comments"></i></button>' +
-            '<div id="vgmf-doctor-live-panel" class="hidden" style="position:fixed;bottom:90px;right:22px;z-index:10051;width:min(380px,calc(100vw - 24px));max-height:min(520px,calc(100vh - 120px));background:#fff;border-radius:16px;box-shadow:0 16px 40px rgba(15,23,42,0.18);border:1px solid #99f6e4;display:flex;flex-direction:column;overflow:hidden;">' +
-            '<div style="padding:14px 16px;background:linear-gradient(135deg,#0f766e,#115e59);color:#fff;"><strong>Live chat</strong><div id="vgmf-doctor-live-hours" style="font-size:0.78rem;opacity:0.9;margin-top:4px;">Loading…</div><div id="vgmf-doctor-live-meta" class="hidden" style="font-size:0.72rem;opacity:0.92;margin-top:6px;"></div><div id="vgmf-doctor-live-wait-timer" class="hidden" style="font-size:0.72rem;opacity:0.95;margin-top:6px;font-weight:600;"></div></div>' +
-            '<div id="vgmf-doctor-live-messages" style="flex:1;overflow-y:auto;padding:12px;font-size:0.88rem;background:#f8fafc;min-height:180px;"><p data-live-placeholder style="color:#64748b;text-align:center;margin:40px 0;font-size:0.88rem;">Tap below to connect with a support agent.</p></div>' +
+            '<div id="vgmf-doctor-live-panel" class="hidden" style="position:fixed;bottom:90px;right:22px;z-index:10051;width:min(380px,calc(100vw - 24px));max-height:min(680px,calc(100vh - 80px));background:#fff;border-radius:16px;box-shadow:0 16px 40px rgba(15,23,42,0.18);border:1px solid #99f6e4;display:flex;flex-direction:column;overflow:hidden;">' +
+            '<div style="padding:14px 16px;background:linear-gradient(135deg,#0f766e,#115e59);color:#fff;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;"><div><strong style="font-size:1rem;">Live chat</strong><div id="vgmf-doctor-live-hours" style="font-size:0.78rem;opacity:0.9;margin-top:4px;">Loading…</div><div id="vgmf-doctor-live-meta" class="hidden" style="font-size:0.72rem;opacity:0.92;margin-top:6px;"></div><div id="vgmf-doctor-live-wait-timer" class="hidden" style="font-size:0.72rem;opacity:0.95;margin-top:6px;font-weight:600;"></div></div><button type="button" id="vgmf-doctor-live-close" aria-label="Close live chat" title="Close" style="border:0;background:rgba(255,255,255,0.16);color:#fff;width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:1.1rem;line-height:1;">&times;</button></div>' +
+            '<div id="vgmf-doctor-live-messages" style="flex:1;overflow-y:auto;padding:12px;font-size:0.88rem;background:#f8fafc;min-height:120px;"><p data-live-placeholder style="color:#64748b;text-align:center;margin:40px 0;font-size:0.88rem;">Tap below to connect with a support agent.</p></div>' +
             '<div style="padding:10px 12px;border-top:1px solid #e2e8f0;background:#fff;">' +
             '<button type="button" id="vgmf-doctor-live-start" style="width:100%;margin-bottom:8px;padding:8px;border:none;border-radius:8px;background:#115e59;color:#fff;font-weight:700;cursor:pointer;"><i class="fas fa-headset"></i> Talk to support agent</button>' +
-            '<div id="vgmf-doctor-offline-form" class="hidden" style="margin-bottom:8px;font-size:0.82rem;">' +
-            '<p style="margin:0 0 8px;color:#92400e;">Agents are offline. Send a message and we will reach out.</p>' +
-            '<input type="text" id="vgmf-doctor-offline-subj" placeholder="Subject" style="width:100%;padding:7px 9px;margin-bottom:6px;border:1px solid #cbd5e1;border-radius:6px;box-sizing:border-box;">' +
-            '<textarea id="vgmf-doctor-offline-msg" rows="3" placeholder="Describe your issue" style="width:100%;padding:7px 9px;margin-bottom:6px;border:1px solid #cbd5e1;border-radius:6px;box-sizing:border-box;resize:vertical;"></textarea>' +
-            '<button type="button" id="vgmf-doctor-offline-send" style="width:100%;padding:8px;border:none;border-radius:6px;background:#115e59;color:#fff;font-weight:700;cursor:pointer;">Send — we will reach out</button>' +
-            '<p id="vgmf-doctor-offline-status" style="margin:6px 0 0;font-size:0.75rem;"></p></div>' +
+            '<div id="vgmf-doctor-offline-form" class="hidden" style="margin:0 0 10px;padding:13px;border:1px solid #bfdbfe;border-radius:12px;background:linear-gradient(180deg,#eff6ff,#fff);font-size:0.82rem;">' +
+            '<div style="display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;"><div style="width:32px;height:32px;display:grid;place-items:center;border-radius:9px;background:#dbeafe;color:#1d4ed8;"><i class="fas fa-file-alt"></i></div><div><strong style="display:block;color:#1e3a8a;font-size:0.9rem;">Formal support request</strong><span style="display:block;color:#475569;font-size:0.76rem;line-height:1.4;margin-top:2px;">Live agents are offline. Submit your issue and our support desk will follow up.</span></div></div>' +
+            '<label style="display:block;font-size:0.74rem;font-weight:700;color:#334155;margin:0 0 4px;">Subject</label>' +
+            '<input type="text" id="vgmf-doctor-offline-subj" placeholder="e.g. Payment or certificate issue" style="width:100%;padding:9px 10px;margin-bottom:8px;border:1px solid #cbd5e1;border-radius:8px;box-sizing:border-box;">' +
+            '<label style="display:block;font-size:0.74rem;font-weight:700;color:#334155;margin:0 0 4px;">Message</label>' +
+            '<textarea id="vgmf-doctor-offline-msg" rows="3" placeholder="Describe your issue clearly…" style="width:100%;padding:9px 10px;margin-bottom:8px;border:1px solid #cbd5e1;border-radius:8px;box-sizing:border-box;resize:vertical;"></textarea>' +
+            '<button type="button" id="vgmf-doctor-offline-send" style="width:100%;padding:9px;border:none;border-radius:8px;background:#1d4ed8;color:#fff;font-weight:700;cursor:pointer;"><i class="fas fa-paper-plane"></i> Submit formal request</button>' +
+            '<p id="vgmf-doctor-offline-status" style="margin:8px 0 0;font-size:0.75rem;line-height:1.4;"></p></div>' +
             '<div id="vgmf-doctor-live-input-row" class="hidden" style="display:flex;gap:8px;margin-bottom:6px;"><input type="text" id="vgmf-doctor-live-input" placeholder="Type your message…" style="flex:1;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:0.85rem;"><button type="button" id="vgmf-doctor-live-send" style="padding:8px 14px;border:none;border-radius:8px;background:#0f766e;color:#fff;font-weight:700;cursor:pointer;">Send</button></div>' +
             '<p style="font-size:0.72rem;color:#64748b;margin:0;">Formal requests: <a href="#" id="vgmf-doctor-live-tickets-link" style="color:#0f766e;font-weight:600;">Support tickets</a></p></div></div>';
         document.body.appendChild(root);
@@ -472,6 +474,9 @@
 
         launcher.addEventListener('click', function () {
             panel.classList.toggle('hidden');
+        });
+        document.getElementById('vgmf-doctor-live-close').addEventListener('click', function () {
+            panel.classList.add('hidden');
         });
         startBtn.addEventListener('click', startChat);
         document.getElementById('vgmf-doctor-live-send').addEventListener('click', sendMessage);
